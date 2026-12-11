@@ -1624,6 +1624,35 @@ def main() -> None:
             _log(f"wrote {os.path.join(args.out_dir, 'run_manifest.json')} "
                 f"({len(args.seeds)} seed(s), {rollup['total_records_all_seeds']} total records)")
 
+        # ---- automatic parse-recovery audit -------------------------------
+        # Every decision record stores its raw text whatever the parse outcome,
+        # so a run-time parse failure can be re-read afterwards. What that buys
+        # differs by game, and the difference decides what this audit can do:
+        #
+        #   PCG / CSG  each decision is a one-shot call no other agent sees, so
+        #              re-parsing fully repairs the record set. That repair is
+        #              already applied automatically at score time by
+        #              `scoring.coop_rescue`; nothing is needed here.
+        #   PGGP       periods feed forward: a failure at period k means the
+        #              other members of that group saw a fallback screen at
+        #              k+1..n that never really happened. Recovering the value
+        #              cannot undo what they already acted on, so the group is
+        #              CONTAMINATED and the run has to be repeated. Repairing it
+        #              silently would hide that, so we only report.
+        try:
+            from runner.reparse import build_recovery_table, print_recovery_table
+            _rec = build_recovery_table(args.out_dir, [args.model_name])
+            if _rec:
+                print_recovery_table(_rec)
+                _rerun = [r for r in _rec if r.needs_rerun]
+                if _rerun:
+                    _log("PARSE RECOVERY: " + ", ".join(sorted(r.game for r in _rerun))
+                         + " need a re-run -- contaminated groups, see contam_grp above.")
+                else:
+                    _log("PARSE RECOVERY: no contaminated groups; records are usable as scored.")
+        except Exception as exc:                      # never fail a finished run
+            _log(f"parse-recovery audit skipped ({exc!r})")
+
         # Only set once the try body above has run to completion with no
         # exception -- every record for this invocation is now durably on
         # disk (see `_should_force_exit_offline`/`_force_exit_offline_backstop`).

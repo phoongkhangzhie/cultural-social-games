@@ -92,6 +92,17 @@ Long runs checkpoint and resume: re-invoking the same command picks up where it
 stopped. `CSB_OFFLINE_CHUNK` sets checkpoint granularity (default 1000; the retired
 cluster scripts used 500 for finer-grained recovery).
 
+Each run ends with a parse-recovery audit. Every decision record stores its raw
+text whatever the parse outcome, so a run-time parse failure can be re-read
+afterwards -- but what that buys differs by game. PCG and CSG decisions are
+one-shot calls no other agent observes, so re-parsing repairs them completely,
+and that repair is applied automatically at score time. PGGP feeds each period
+forward to the next, so a failure at period `k` means the rest of the group
+acted on a fallback screen at `k+1..n`; recovering the value cannot undo that.
+The audit therefore reports PGGP contamination rather than repairing it, and a
+flagged group needs the run repeated. `python -m runner.reparse --runs-dir <dir>`
+runs the same audit over existing records.
+
 Invariants the runners hold, which tests enforce:
 
 - Prompt blocks are byte-stable (cache-safe) and neutral. They never name the outcome
