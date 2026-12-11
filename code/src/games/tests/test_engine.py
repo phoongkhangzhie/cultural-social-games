@@ -10,7 +10,7 @@ from games.engine import (
     conversation_to_openai_messages,
     step_batch,
 )
-from llm.client import ModelResponse
+from llm.messages import ModelResponse
 
 
 class _FakeConversationClient:

@@ -74,8 +74,11 @@ canonical one. Pass the explicit path above, and pass the same path to `run_full
 
 `games/` holds everything needed to play a game: the shared engine plus the
 per-game modules, prefixed `pgg_*` (Herrmann) and `coop_*` (Romano and Dorrough).
-`llm/` holds the model-interface layer the games call into: API clients, the
-in-process vLLM backend, the server launcher, and the per-model run-config registry.
+`llm/` holds the inference backend the games call into: the wire types, the
+in-process vLLM runtime, the server launcher, and the per-model run-config
+registry. Every evaluated model is open-weight, so there is no hosted-API
+client; `--backend server` will talk to any OpenAI-compatible endpoint, which is
+the seam to use for a hosted model.
 
 Single model:
 
@@ -107,8 +110,6 @@ readiness, and shuts it down at the end; pass `--skip-launch` to point `--port`
 at a server you brought up yourself, or at any other OpenAI-compatible endpoint.
 The two backends apply the same run-config transforms and are tested for output
 parity.
-
-Models reached through a hosted API go through `llm/` instead and need no vLLM.
 
 `runner.run` is the only entry point and depends on no particular compute
 environment. It runs one model end to end and writes records to
@@ -245,6 +246,6 @@ src/
                   run.py      THE entry point
                   freeze.py   persona freezing
                   design.py, reparse.py
-  llm/         model interface: the wire format, clients, vLLM backends
+  llm/         inference backend: wire types, vLLM runtime + launcher, decode config
   text_repair.py
 ```

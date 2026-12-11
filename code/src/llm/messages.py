@@ -1,12 +1,13 @@
 """The wire format: one prompt bundle, and the two message shapes it sends as.
 
-`PromptBundle` holds the three blocks with their cache scope recorded; the
-converters turn it into an Anthropic request (explicit `cache_control`
-breakpoints) or an OpenAI-compatible message array (automatic prefix caching, so
-the static blocks merge into one system message).
+`PromptBundle` holds a call's three blocks with their cache scope recorded,
+`to_openai_messages` turns it into the message array every OpenAI-compatible
+surface takes (the static blocks merge into one system message, since these
+servers prefix-cache automatically), and `ModelResponse` is what comes back.
 
 Each game builds its own blocks -- see `games/pgg_prompt.py` and
-`games/coop_prompt.py` -- and they all send through this.
+`games/coop_prompt.py` -- and both this package and `games/` share these three
+types, which is why they live here and depend on nothing.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -40,25 +41,6 @@ class PromptBundle:
 
 
 
-def to_anthropic_messages(bundle: PromptBundle) -> dict:
-    """Map the bundle to an Anthropic Messages payload with cache breakpoints.
-
-    Block 1 and Block 2 go in `system` as separate text blocks, each marked
-    cache_control=ephemeral (breakpoint after each); Block 3 is the user turn and is
-    never cached. The two system blocks are ordered global-then-persona so the
-    run-wide prefix is the outermost cache key.
-    """
-    return {
-        "system": [
-            {"type": "text", "text": bundle.block1,
-             "cache_control": {"type": "ephemeral"}},
-            {"type": "text", "text": bundle.block2,
-             "cache_control": {"type": "ephemeral"}},
-        ],
-        "messages": [
-            {"role": "user", "content": bundle.block3},
-        ],
-    }
 
 
 def to_openai_messages(bundle: PromptBundle) -> list[dict]:
@@ -74,3 +56,11 @@ def to_openai_messages(bundle: PromptBundle) -> list[dict]:
         {"role": "system", "content": f"{bundle.block1}\n\n{bundle.block2}"},
         {"role": "user", "content": bundle.block3},
     ]
+
+
+@dataclass
+class ModelResponse:
+    text: str                       # concatenated assistant text (the JSON, ideally)
+    stop_reason: Optional[str] = None
+    usage: Optional[dict] = None    # token usage incl. cache_read/cache_write if available
+    raw: Any = None                 # provider-native response object, for debugging

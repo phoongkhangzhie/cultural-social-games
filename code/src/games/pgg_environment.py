@@ -226,7 +226,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
     after EVERY round (not just at the end), with PER-CONDITION progress (`completed_by_cond`).
     A crash then loses <=1 round; relaunch with resume=<that checkpoint> + prior_records=<the
     partial records> and each condition continues from its own last completed round. Pair with
-    the connection-retry in the batch client (llm.client._retry_read) — that rides through
+    the connection-retry in the batch client (llm.vllm_backendry_read) — that rides through
     transient blips; this survives hard death (process kill, machine sleep, long outage).
 
     Two horizon notions are deliberately separate (+ the

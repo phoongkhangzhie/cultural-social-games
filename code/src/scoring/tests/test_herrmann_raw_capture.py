@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import random
 
-from llm.client import ModelResponse
+from llm.messages import ModelResponse
 from personas.build import build_personas
 from games.pgg_environment import run_herrmann, _LABELS
 

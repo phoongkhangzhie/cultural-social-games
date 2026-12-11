@@ -24,7 +24,7 @@ from typing import Any
 
 class _ScriptedResponse:
     """Matches the `ModelResponse` shape the drivers/step_batch consume
-    (`.text`, `.usage`) -- no need to import `llm.client.ModelResponse`
+    (`.text`, `.usage`) -- no need to import `llm.messages.ModelResponse`
     itself, keeping this test helper import-light."""
     def __init__(self, text: str):
         self.text = text

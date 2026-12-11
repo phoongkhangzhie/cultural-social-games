@@ -35,7 +35,7 @@ import os
 from typing import Any, Optional
 
 from .messages import PromptBundle, to_openai_messages
-from .client import ModelResponse
+from .messages import ModelResponse
 
 
 # Loose action schema for OPTIONAL guided decoding. `action` is a generic object so one

@@ -12,7 +12,7 @@ import pytest
 
 from scoring import herrmann_audit as H
 from games.pgg_game import DEFAULT_GAME, GameConfig
-from llm.client import ModelResponse
+from llm.messages import ModelResponse
 from personas.build import build_personas
 from games import pgg_prompt as P
 from games.pgg_environment import run_herrmann, _LABELS

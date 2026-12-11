@@ -24,7 +24,7 @@ import os
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Callable, Optional
 
-from llm.client import ModelResponse
+from llm.messages import ModelResponse
 
 if TYPE_CHECKING:
     from .base import Game, RunResult
