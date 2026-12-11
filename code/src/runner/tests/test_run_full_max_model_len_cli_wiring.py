@@ -68,13 +68,6 @@ def test_offline_client_uses_resolved_effective_not_raw_args_max_model_len():
 
 
 
-def test_hardware_provenance_capture_uses_resolved_effective():
-    src = _main_source()
-    m = re.search(r"hw = capture_hardware_provenance\((.*?)\)\n", src, re.DOTALL)
-    assert m, "could not locate the capture_hardware_provenance(...) call"
-    call_args = m.group(1)
-    assert "max_model_len=effective" in call_args
-    assert "args.max_model_len" not in call_args
 
 
 def test_manifests_record_the_resolved_per_game_breakdown():

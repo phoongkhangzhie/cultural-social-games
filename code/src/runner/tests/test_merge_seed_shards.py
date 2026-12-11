@@ -31,7 +31,6 @@ def _write_shard(seed_dir, game, shard_index, shard_count, n_records, *,
         "token_totals": {"input_tokens": 10 * n_records, "output_tokens": 5 * n_records,
                         "n_records_with_usage": n_records},
         "branch": "feat/dp-readiness-fix", "git_sha": "deadbeef",
-        "hardware_provenance": {"gpu": f"fake-{game}-shard{shard_index}"},
     }
     if n_groups_herrmann is not None:
         manifest["n_groups_herrmann"] = n_groups_herrmann
@@ -53,7 +52,6 @@ def _write_bare(seed_dir, game, n_records, *, wall_clock_s=1.0, seed=0, model_id
         "token_totals": {"input_tokens": 10 * n_records, "output_tokens": 5 * n_records,
                         "n_records_with_usage": n_records},
         "branch": "feat/dp-readiness-fix", "git_sha": "deadbeef",
-        "hardware_provenance": {"gpu": f"fake-{game}"},
     }
     with open(os.path.join(seed_dir, f"{game}_manifest.json"), "w") as fh:
         json.dump(manifest, fh)

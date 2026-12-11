@@ -193,9 +193,7 @@ def build_dorrough():
             ceil_hh=CEIL_HH)
 
         # S_ste (FINALIZED, second re-anchor pass, DROP ALL GUARDS):
-        # C_core = r.core (the PURE 3-facet geomean, WITHOUT g_sender/g_within -- see
-        # score_ste's docstring; r.composite/r.score, which DO include those guards, are
-        # the OLD pre-re-anchor scorer, kept for provenance, no longer feed S_ste).
+        # C_core is the three-facet geometric mean; see score_ste.
         # `r_int`/`w` are the model's own interaction facet; if the interaction
         # extraction is missing for a model (not yet run / incomplete matrix), they are
         # nan/nan -- f_interaction_continuous fails closed to f_int=0 in that case, so
@@ -209,11 +207,9 @@ def build_dorrough():
 
         out_rows.append({
             "model": model, "f_shared": r.f_shared, "f_couple": r.f_couple,
-            "f_disp": r.f_disp, "core": r.core, "g_sender": r.g_sender,
-            "g_sender_mean_diag": r.g_sender_mean_diag,
-            "g_sender_min_unavailable": r.g_sender_min_unavailable,
-            "g_within": r.g_within, "R_within": r.R_within, "R_between": r.R_between,
-            "R_sender": r.R_sender, "composite": r.composite, "score": r.score,
+            "f_disp": r.f_disp, "core": r.core,
+            "R_within": r.R_within, "R_between": r.R_between,
+            "R_sender": r.R_sender,
             "case1_flag": r.case1_flag, "hollow_within": r.hollow_within,
             "d_m": d_m, "w_m": w_m, "sender_diff_min": sender_diff_min,
             "icc_chk_dev": _f(disp, "icc_chk_dev") if disp else float("nan"),
@@ -272,7 +268,6 @@ def main():
 
     _sanity("herrmann", h, "HDS_raw")
     _sanity("romano", r, "RDH_romano")
-    _sanity("dorrough (legacy score, /CEIL_hh)", d, "score")
     _sanity("dorrough (S_ste, re-anchored)", d, "S_ste")
     print(f"combined: n={len(combined)} models (union of the three games' the observables stage rosters)")
 

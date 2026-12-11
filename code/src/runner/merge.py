@@ -27,9 +27,6 @@ row order.
 `wall_clock_s` in the merged manifest is the MAX across the 3 games' own
 `elapsed_s` (they ran concurrently -- summing would misrepresent the actual
 wall-clock savings this whole scope addition exists to capture), NOT a sum.
-`hardware_provenance` may legitimately differ per game (different GPU
-node/DP degree per game-job) -- kept as `hardware_provenance_by_game`
-(keyed by game) rather than collapsed into one dict, so no information is
 silently lost when the 3 jobs land on different hardware.
 """
 from __future__ import annotations
@@ -92,7 +89,7 @@ def _load_game(seed_out_dir: str, game: str) -> tuple[list[dict], dict]:
     caller (`merge_one_seed`) never needs to know which one it got; the
     returned manifest has the SAME shape either way (`n_records[game]`,
     `total`, `wall_clock_s`, `token_totals`, `branch`, `git_sha`,
-    `hardware_provenance`, `n_groups_herrmann` for herrmann).
+    `n_groups_herrmann` for herrmann).
 
     Sharded aggregation: `wall_clock_s` is the MAX across shards (they ran
     CONCURRENTLY -- same "concurrent legs, not a sum" discipline this
@@ -212,7 +209,6 @@ def merge_one_seed(seed_out_dir: str, *, games: tuple = ALL_GAMES) -> dict:
         "n_records": n_records,
         "token_totals": {"input_tokens": total_input, "output_tokens": total_output,
                          "n_records_with_usage": total_with_usage},
-        "hardware_provenance_by_game": {g: per_game_manifest[g].get("hardware_provenance") for g in games},
         "n_per_nation_paro": per_game_manifest.get("parochialism", {}).get("n_per_nation_paro"),
         "n_per_nation_stereo": per_game_manifest.get("stereotype_recall", {}).get("n_per_nation_stereo"),
         "n_per_pool": per_game_manifest.get("herrmann", {}).get("n_per_pool"),

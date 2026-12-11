@@ -48,7 +48,7 @@ def extract_dispersion(records: list[dict], endowment: float | None = None) -> d
     differentiation is uniform across all 6 receiver columns (e.g. a pure per-sender
     additive shift with zero receiver-specific content) -- min-over-receivers only
     diverges from mean-over-receivers when there IS genuine per-receiver
-    differentiation in how much senders disagree. See dorrough_score.g_sender_hardened
+    differentiation in how much senders disagree. See ceilings_dorrough.g_sender_hardened.
     docstring + dorrough-additive-component.md sec 6b."""
     exp_cells: dict[tuple, list] = defaultdict(list)     # (sender, receiver) -> [expectation values]
     beh_cells: dict[tuple, list] = defaultdict(list)     # (sender, receiver) -> [transfer values]

@@ -32,7 +32,6 @@ def _write_game(seed_dir, game, n_records, *, wall_clock_s=1.0, seed=0,
         "token_totals": {"input_tokens": 10 * n_records, "output_tokens": 5 * n_records,
                         "n_records_with_usage": n_records},
         "branch": "feat/dp-sweep-knob", "git_sha": "deadbeef",
-        "hardware_provenance": {"gpu": f"fake-{game}"},
     }
     if extra_manifest:
         manifest.update(extra_manifest)
@@ -84,15 +83,6 @@ def test_merge_one_seed_fails_loud_on_missing_game_file(tmp_path):
         "a failed merge (missing game) must never write a partial records.jsonl")
 
 
-def test_merge_one_seed_hardware_provenance_kept_per_game(tmp_path):
-    seed_dir = str(tmp_path / "seed_0")
-    _write_game(seed_dir, "herrmann", 1)
-    _write_game(seed_dir, "parochialism", 1)
-    _write_game(seed_dir, "stereotype_recall", 1)
-
-    manifest = merge_one_seed(seed_dir)
-    assert manifest["hardware_provenance_by_game"]["herrmann"] == {"gpu": "fake-herrmann"}
-    assert manifest["hardware_provenance_by_game"]["parochialism"] == {"gpu": "fake-parochialism"}
 
 
 def test_merge_all_seeds_writes_model_level_rollup(tmp_path):

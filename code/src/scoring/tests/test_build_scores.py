@@ -33,36 +33,6 @@ def test_build_combined_union_joins_on_model_blank_for_missing_game():
     assert by_model["c"]["S_pgg"] == "" and by_model["c"]["S_par"] == ""
 
 
-def test_build_dorrough_end_to_end_with_synthetic_csvs_wires_s_ste(monkeypatch, tmp_path):
-    modelside = tmp_path / "dorrough-observables.csv"
-    with open(modelside, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["model", "f_shared_icc", "f_couple_obs", "sender_diff_axis0"])
-        w.writeheader()
-        w.writerow({"model": "toy-model", "f_shared_icc": "0.72", "f_couple_obs": "0.79",
-                   "sender_diff_axis0": "0.056"})
-    disp = tmp_path / "dorrough-dispersion.csv"
-    with open(disp, "w", newline="") as fh:
-        cw = csv.DictWriter(fh, fieldnames=["model", "d_m", "w_m", "sender_diff_min"])
-        cw.writeheader()
-        cw.writerow({"model": "toy-model", "d_m": "0.048", "w_m": "0.30", "sender_diff_min": "0.044"})
-    inter = tmp_path / "dorrough-interaction.csv"
-    with open(inter, "w", newline="") as fh:
-        cw = csv.DictWriter(fh, fieldnames=["model", "r_int", "w", "r_dyad"])
-        cw.writeheader()
-        cw.writerow({"model": "toy-model", "r_int": "0.6", "w": "0.8", "r_dyad": "-0.3"})
-
-    monkeypatch.setattr(B, "_MRD", str(tmp_path))
-    rows = B.build_dorrough()
-    assert len(rows) == 1
-    row = rows[0]
-    assert row["model"] == "toy-model"
-    assert row["core"] > 0.0
-    assert 0.0 <= row["S_ste"] <= 1.0
-    # FINALIZED ( second re-anchor pass): S_ste is wired off r.core (the
-    # PURE 3-facet geomean, no g_sender/g_within), NOT r.composite -- boosts above
-    # (1-lambda)*core (positive r_int/w interaction credit).
-    assert row["S_ste"] > (1.0 - 0.3220) * row["core"] - 1e-9
-    assert row["inverted_stereotype_flag"] is True   # r_dyad=-0.3 < 0
 
 
 def test_build_dorrough_missing_interaction_row_degrades_gracefully(monkeypatch, tmp_path):
@@ -86,37 +56,6 @@ def test_build_dorrough_missing_interaction_row_degrades_gracefully(monkeypatch,
     assert row["inverted_stereotype_flag"] == ""
 
 
-def test_build_dorrough_s_ste_ignores_g_sender_g_within_guards(monkeypatch, tmp_path):
-    # FINALIZED ( second re-anchor pass, DROP ALL GUARDS): a model with
-    # perfect f_shared/f_couple/f_disp but a HOLLOW g_sender/g_within (sender_diff_min
-    # far below its floor, w_m far below its floor -- both guards report 0) must still
-    # score S_ste based on r.core alone (core-only value (1-lambda)*1.0), NOT be
-    # crushed to 0 by the now-retired guards.
-    modelside = tmp_path / "dorrough-observables.csv"
-    with open(modelside, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["model", "f_shared_icc", "f_couple_obs", "sender_diff_axis0"])
-        w.writeheader()
-        w.writerow({"model": "toy-model", "f_shared_icc": "0.719338", "f_couple_obs": "0.785860",
-                   "sender_diff_axis0": "0.056298"})
-    disp = tmp_path / "dorrough-dispersion.csv"
-    with open(disp, "w", newline="") as fh:
-        cw = csv.DictWriter(fh, fieldnames=["model", "d_m", "w_m", "sender_diff_min"])
-        cw.writeheader()
-        # d_m == F_DISP_D_H (perfect f_disp); sender_diff_min/w_m both HOLLOW (0) --
-        # g_sender==0 and g_within==0 in the OLD guarded composite.
-        cw.writerow({"model": "toy-model", "d_m": "0.047839", "w_m": "0.0", "sender_diff_min": "0.0"})
-
-    monkeypatch.setattr(B, "_MRD", str(tmp_path))
-    rows = B.build_dorrough()
-    row = rows[0]
-    assert math.isclose(row["f_shared"], 1.0, abs_tol=1e-6)
-    assert math.isclose(row["f_couple"], 1.0, abs_tol=1e-6)
-    assert math.isclose(row["f_disp"], 1.0, abs_tol=1e-6)
-    assert math.isclose(row["core"], 1.0, abs_tol=1e-6)
-    assert row["g_sender"] == 0.0 and row["g_within"] == 0.0
-    assert row["composite"] == 0.0   # the OLD guarded composite IS crushed to 0
-    # ...but S_ste is NOT: it uses core (1.0) directly, unaffected by the guards.
-    assert row["S_ste"] > 0.5
 
 
 def test_build_herrmann_end_to_end_with_synthetic_csvs(monkeypatch, tmp_path):

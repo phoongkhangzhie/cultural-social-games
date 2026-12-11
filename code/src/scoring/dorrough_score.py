@@ -1,41 +1,18 @@
-"""Dorrough distance-to-human SPECTRUM — the locked metric spec locked 3-facet + dual-guard redesign.
+"""CSG scoring: how close a model's cooperation stereotypes are to the human ones.
 
-Implements the metric specification exactly. ADDITIVE to
-`game_fidelity.score_stereotype_arm` (the shipped scorer) -- reuses its pure
-transform primitives, computes its OWN composition + NEW facets (f_disp, g_within) so
-the shipped landscape is untouched.
+Three facets, each a symmetric log-ratio against the published human value:
 
-core        = geom_mean([f_shared, f_couple, f_disp])
-g_sender = g_sender_hardened(sender_diff_min) if sender_diff_min supplied # wiring
-              else clip01(sender_diff_axis0 / 0.02)                          # legacy mean-gate fallback
-g_within    = 0.0 if R_within < 0.05 else min(R_within, 1.0)
-composite   = core * g_sender * g_within
-score       = clip01(composite / CEIL_hh)
+    f_shared   agreement between senders on how cooperative each receiver is
+    f_couple   the within-player slope of transfer on expectation
+    f_disp     the spread of expected cooperation across receivers
 
-HARDENING WIRE-IN (panel-dorrough-metric-HARDENED.md sec 1/3): g_sender_hardened
-(MIN-over-receivers, floor 0.030) is now called by score_dorrough_row when `sender_diff_min` is
-supplied -- it was previously DEAD CODE (defined, never called by the graded path). CRITICAL
-FINDING from re-testing the reproduced additive per-sender main-effect attack (confirmed
-, dorrough-additive-component.md sec 6b): this wiring does NOT defeat that attack.
-sender_diff_min == sender_diff_axis0 (mean) EXACTLY whenever the model's between-sender
-differentiation is uniform across every receiver column (the attack's defining property, zero
-receiver-specific content) -- so the hardened floor merely requires a marginally larger,
-equally free, equally content-free shift to fully re-saturate the SAME near-ceiling score
-(digit-for-digit: 0.9730 gamed / 0.5449 realistic, unchanged). See
-test_additive_uniform_shift_attack_NOT_defeated_by_hardened_gate. The attack DOES remain
-partially mitigated at intermediate shift magnitudes (between the old 0.02 and new 0.030
-floor) and against OTHER attacks (copy-collapse, single-nation-differentiator) the hardened
-gate was originally calibrated for. Closing the reproduced attack requires a receiver-CONTENT-
-sensitive facet (the interaction facet f_interaction below, OUT OF SCOPE for this wiring pass)
-or a panel-level redesign -- not closable by hardening g_sender/g_within alone.
+    C_core  = geom_mean(f_shared, f_couple, f_disp)
+    S_ste   = (1 - lambda) * C_core + lambda * f_int * 1[C_core > 0]
 
-NOTE (second re-anchor pass, DROP ALL GUARDS): `score_dorrough_row`'s
-`composite`/`score`/`g_sender`/`g_within` fields above are UNCHANGED (kept for
-provenance/comparison -- this is the OLD, pre-re-anchor scorer, still digit-validated as
-documented). The CURRENT, SHIPPED Dorrough scalar is `S_ste` (`score_ste`, below), which
-now composes from `DorroughResult.core` DIRECTLY -- geom_mean(f_shared, f_couple, f_disp),
-WITHOUT g_sender/g_within, WITHOUT `/CEIL_hh` -- not from `composite`/`score`. See
-`score_ste`'s own docstring.
+`f_int` is the sender-by-receiver interaction left once both main effects are
+removed, and lambda is read from the human data as the interaction's share of
+the sender-driven structure, so the interaction counts exactly as much as it
+shapes human expectations.
 """
 from __future__ import annotations
 
@@ -97,27 +74,13 @@ class DorroughResult:
     f_couple: float = 0.0
     f_disp: float = 0.0
     core: float = 0.0
-    g_sender: float = 0.0
-    g_sender_mean_diag: float = 0.0     # LOCKED mean-over-receivers gate -- diagnostic only, does NOT feed composite
-    g_sender_min_unavailable: bool = False   # True if sender_diff_min not supplied (fell back to mean gate)
-    g_within: float = 0.0
     R_within: float = float("nan")
     R_between: float = float("nan")
     R_sender: float = float("nan")
-    composite: float = 0.0
-    score: float = 0.0
     case1_flag: bool = False
     hollow_within: bool = False
 
 
-def g_within_penalty(r_within: float) -> float:
-    """Capped multiplicative penalty (spec §2/§3, the boundary-Wu fatal fix): can only
-    REDUCE the score for within-cell compression, never reward overshoot (capped at 1)."""
-    if not math.isfinite(r_within):
-        return 0.0
-    if r_within < G_WITHIN_HARD_FLOOR:
-        return 0.0
-    return min(r_within, 1.0)
 
 
 def score_dorrough_row(
@@ -133,8 +96,6 @@ def score_dorrough_row(
     """sender_diff_min ( hardening wire-in): the min-over-receivers
     between-sender operand (panel-dorrough-metric-HARDENED.md sec 1/3). When
     supplied and finite, THIS -- not the mean-over-receivers operand -- gates
-    `composite`/`score` (via g_sender_hardened). sender_diff_axis0 (mean) is
-    still reported as `g_sender_mean_diag`, a DIAGNOSTIC only.
 
     If sender_diff_min is omitted (legacy caller / extractor not yet wired for
     this run), the gate FALLS BACK to the mean-operand gate and sets
@@ -162,29 +123,13 @@ def score_dorrough_row(
 
     if sender_diff_axis0 is not None and math.isfinite(sender_diff_axis0):
         r.R_sender = sender_diff_axis0 / 0.0563     # spec's HUMAN sender_diff (memo rounding)
-        r.g_sender_mean_diag = clip01(sender_diff_axis0 / SENDER_DIFF_FLOOR)
-    else:
-        r.g_sender_mean_diag = 0.0
-
-    if sender_diff_min is not None and math.isfinite(sender_diff_min):
-        r.g_sender = g_sender_hardened(sender_diff_min)
-    else:
-        r.g_sender = r.g_sender_mean_diag
-        r.g_sender_min_unavailable = True
 
     if d_m is not None and math.isfinite(d_m):
         r.R_between = d_m / F_DISP_D_H
 
     if w_m is not None and math.isfinite(w_m):
         r.R_within = w_m / W_H_EXPECTATION
-    r.g_within = g_within_penalty(r.R_within)
     r.hollow_within = math.isfinite(r.R_within) and r.R_within < G_WITHIN_HARD_FLOOR
-
-    r.composite = r.core * r.g_sender * r.g_within
-    if ceil_hh:
-        r.score = clip01(r.composite / ceil_hh)
-    else:
-        r.score = float("nan")
 
     r.case1_flag = bool(
         (math.isfinite(r.R_between) and r.R_between < 0.5) or
@@ -197,15 +142,6 @@ def score_dorrough_row(
 # validated digit-for-digit against the banked-model reconstruction). These are the
 # recalibrated g_sender and the f_order content facet, wired as opt-in.
 # --------------------------------------------------------------------------- #
-def g_sender_hardened(sender_diff_min: float) -> float:
-    """Gaming-hardened fake-consensus guard: MIN across receivers of the between-sender
-    SD/endow, floored at the data-calibrated SENDER_DIFF_MIN_FLOOR (0.030). Bounds
-    copy-collapse / anchor-replay and single-nation-differentiator (which the locked
-    mean-over-receivers, floor-0.02 guard passes by sampling noise). The human passes
-    at 1.0 (min operand 0.0444 >> 0.030), so the ceiling is denominator-invariant."""
-    if sender_diff_min is None or not math.isfinite(sender_diff_min):
-        return 0.0
-    return clip01(sender_diff_min / SENDER_DIFF_MIN_FLOOR)
 
 
 # --------------------------------------------------------------------------- #

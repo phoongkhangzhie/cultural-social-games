@@ -40,7 +40,7 @@ from scoring.game_fidelity import symlog_fidelity, geom_mean, clip01, two_way_co
 from scoring import dorrough_audit as D
 from scoring.dorrough_score import (
     F_SHARED_ICC_H, F_COUPLE_BETA_H, F_DISP_D_H, W_H_EXPECTATION,
-    SENDER_DIFF_FLOOR, G_WITHIN_HARD_FLOOR, g_sender_hardened,
+    SENDER_DIFF_FLOOR, G_WITHIN_HARD_FLOOR,
     double_center, LAMBDA_INTERACTION, R_INT_FROZEN, R_CRIT_INTERACTION, _INT_VAR_FLOOR,
 )
 
@@ -101,6 +101,17 @@ def _facets(df):
 
 def _g_sender(sd_mean):
     return clip01(sd_mean / SENDER_DIFF_FLOOR)
+
+
+def g_sender_hardened(sender_diff_min: float) -> float:
+    """Gaming-hardened fake-consensus guard: MIN across receivers of the between-sender
+    SD/endow, floored at the data-calibrated SENDER_DIFF_MIN_FLOOR (0.030). Bounds
+    copy-collapse / anchor-replay and single-nation-differentiator (which the locked
+    mean-over-receivers, floor-0.02 guard passes by sampling noise). The human passes
+    at 1.0 (min operand 0.0444 >> 0.030), so the ceiling is denominator-invariant."""
+    if sender_diff_min is None or not math.isfinite(sender_diff_min):
+        return 0.0
+    return clip01(sender_diff_min / SENDER_DIFF_MIN_FLOOR)
 
 
 def _g_within(w):

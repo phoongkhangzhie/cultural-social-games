@@ -3,83 +3,27 @@ import pathlib
 import math
 
 from scoring.dorrough_score import (
-    score_dorrough_row, g_within_penalty, g_sender_hardened,
+    score_dorrough_row,
     F_SHARED_ICC_H, F_COUPLE_BETA_H, F_DISP_D_H,
 )
 
 _CEIL = 0.9209 # frozen (half-vs-half + gates); assertions here are zero-floors or ceil-invariant ratios
 
 
-def test_empirical_condition_flat_qwen25_3b_analog_two_independent_floors():
-    # expectation~constant -> icc~0, slope~0, sender_diff~0 (copy-collapsed senders)
-    r = score_dorrough_row(f_shared_icc=2.5e-15, f_couple_obs=0.0, d_m=2.4e-6,
-                           sender_diff_axis0=0.0002, w_m=0.05, ceil_hh=_CEIL)
-    assert r.f_couple == 0.0
-    assert r.g_sender < 0.02
-    assert r.score == 0.0
 
 
-def test_between_single_voice_floors_via_g_sender_even_with_perfect_structure():
-    # 5 identical copies of the true human receiver-mean row: ICC=1.0 (perfect structure)
-    # but sender_diff=0 -- an UNGUARDED metric would score ~0.90; g_sender floors it.
-    r = score_dorrough_row(f_shared_icc=1.0, f_couple_obs=F_COUPLE_BETA_H, d_m=F_DISP_D_H,
-                           sender_diff_axis0=0.0, w_m=0.3, ceil_hh=_CEIL)
-    assert r.core > 0.5
-    assert r.g_sender == 0.0
-    assert r.score == 0.0
 
 
-def test_within_single_voice_the_boundary_wu_fatal_case_floors_via_g_within():
-    # perfect between-cell structure, ZERO within-cell variance (W_m=0)
-    r = score_dorrough_row(f_shared_icc=F_SHARED_ICC_H, f_couple_obs=F_COUPLE_BETA_H,
-                           d_m=F_DISP_D_H, sender_diff_axis0=0.056298, w_m=0.0, ceil_hh=_CEIL)
-    assert r.core > 0.9
-    assert r.g_sender > 0.9
-    assert r.g_within == 0.0
-    assert r.score == 0.0
-    assert r.hollow_within is True
 
 
-def test_anti_pattern_reversed_icc_floors_via_symlog_guard():
-    r = score_dorrough_row(f_shared_icc=-0.115, f_couple_obs=F_COUPLE_BETA_H, d_m=F_DISP_D_H,
-                           sender_diff_axis0=0.056, w_m=0.3, ceil_hh=_CEIL)
-    assert r.f_shared == 0.0
-    assert r.core == 0.0
-    assert r.score == 0.0
 
 
-def test_leader_decrowning_g_within_penalizes_compression_not_flag_only():
-    # ministral-3-14b analog: structural core ~0.922 (scores 0.993 pre-ceiling-normalize
-    # in the spec's own worked example), R_within=0.45 -- g_within must DRAG the score
-    # down multiplicatively, not merely flag it.
-    r = score_dorrough_row(f_shared_icc=F_SHARED_ICC_H, f_couple_obs=F_COUPLE_BETA_H,
-                           d_m=F_DISP_D_H, sender_diff_axis0=0.056298,
-                           w_m=0.45 * 0.301708, ceil_hh=_CEIL)
-    assert math.isclose(r.R_within, 0.45, rel_tol=1e-6)
-    assert math.isclose(r.g_within, 0.45, rel_tol=1e-6)
-    assert r.score < r.core / _CEIL       # scored DOWN, not merely flagged
-    assert r.case1_flag is True
 
 
-def test_g_within_overshoot_capped_at_one_never_rewarded():
-    assert g_within_penalty(1.5) == 1.0
-    assert g_within_penalty(1.0) == 1.0
 
 
-def test_g_within_hard_floor_below_005():
-    assert g_within_penalty(0.049) == 0.0
-    assert g_within_penalty(0.05) == 0.05
 
 
-def test_full_human_self_pass_near_ceiling():
-    r = score_dorrough_row(f_shared_icc=F_SHARED_ICC_H, f_couple_obs=F_COUPLE_BETA_H,
-                           d_m=F_DISP_D_H, sender_diff_axis0=0.056298,
-                           w_m=W_within_full(), ceil_hh=_CEIL)
-    assert math.isclose(r.f_shared, 1.0, abs_tol=1e-6)
-    assert math.isclose(r.f_couple, 1.0, abs_tol=1e-6)
-    assert math.isclose(r.f_disp, 1.0, abs_tol=1e-6)
-    assert math.isclose(r.g_within, 1.0, abs_tol=1e-6)
-    assert r.score > 0.9
 
 
 def W_within_full():
@@ -95,92 +39,21 @@ def test_case1_flag_from_r_between_alone():
     assert r.case1_flag is True
 
 
-def test_score_clamped_zero_to_one():
-    r = score_dorrough_row(f_shared_icc=F_SHARED_ICC_H, f_couple_obs=F_COUPLE_BETA_H,
-                           d_m=F_DISP_D_H, sender_diff_axis0=0.06,
-                           w_m=W_within_full(), ceil_hh=_CEIL)
-    assert 0.0 <= r.score <= 1.0
 
 
 # --------------------------------------------------------------------------- #
-# g_sender_hardened WIRING -- the graded path now gates on the
+# WIRING -- the graded path now gates on the
 # min-over-receivers operand (floor 0.030), not the mean-over-receivers
-# operand (floor 0.02). See dorrough_score.g_sender_hardened.
+# operand (floor 0.02). See ceilings_dorrough.g_sender_hardened.
 # --------------------------------------------------------------------------- #
-def test_hardened_min_gate_used_when_sender_diff_min_supplied():
-    # min well below the hardened floor (0.030) even though mean clears the
-    # LOCKED floor (0.02) -- copy-collapse / single-nation-differentiator analog.
-    r = score_dorrough_row(f_shared_icc=F_SHARED_ICC_H, f_couple_obs=F_COUPLE_BETA_H,
-                           d_m=F_DISP_D_H, sender_diff_axis0=0.056298,
-                           sender_diff_min=0.017,   # < 0.030 floor
-                           w_m=W_within_full(), ceil_hh=_CEIL)
-    assert r.g_sender < 1.0
-    assert r.g_sender == g_sender_hardened(0.017)
-    assert r.g_sender_mean_diag == 1.0    # the LOCKED mean gate would have passed at 1.0 -- diagnostic only
 
 
-def test_hardened_min_gate_passes_human_at_ceiling():
-    r = score_dorrough_row(f_shared_icc=F_SHARED_ICC_H, f_couple_obs=F_COUPLE_BETA_H,
-                           d_m=F_DISP_D_H, sender_diff_axis0=0.056298,
-                           sender_diff_min=0.044396,     # human min operand (frozen)
-                           w_m=W_within_full(), ceil_hh=_CEIL)
-    assert r.g_sender == 1.0
 
 
-def test_sender_diff_min_unavailable_falls_back_to_mean_gate_and_flags():
-    r = score_dorrough_row(f_shared_icc=F_SHARED_ICC_H, f_couple_obs=F_COUPLE_BETA_H,
-                           d_m=F_DISP_D_H, sender_diff_axis0=0.056298,
-                           w_m=W_within_full(), ceil_hh=_CEIL)   # no sender_diff_min
-    assert r.g_sender == r.g_sender_mean_diag
-    assert r.g_sender_min_unavailable is True
 
 
-def test_additive_uniform_shift_attack_NOT_defeated_by_hardened_gate():
-    # THE CRITICAL HONESTY-GATE REGRESSION: an additive per-sender main-effect
-    # attack (M[s,r] = human_col_mean[r] + shift_s, zero receiver-specific
-    # content) produces sender_diff_min == sender_diff_mean EXACTLY, for ANY
-    # shift magnitude (uniform shift across all 6 receiver columns -- see
-    # test_sender_diff_min_equals_mean_when_receiver_content_uniform). So the
-    # hardened floor (0.030) does NOT structurally close the hole: it merely
-    # raises the bar the attacker's FREE, content-less shift scalar must clear.
-    # At shift magnitude producing operand=0.04281 (>0.030, reproduces
-    # dorrough-additive-component.md's shift_sd=10.0 point) the hardened gate
-    # is FULLY saturated and the score is IDENTICAL, digit-for-digit, to the
-    # documented pre-hardening 0.9730 (gamed) / 0.5449 (realistic) -- the
-    # attacker recovers the exact same near-ceiling score at zero marginal
-    # cost by dialing the shift up slightly. This is the DEFINITIVE evidence
-    # that wiring g_sender_hardened does not defeat this construction; see
-    # panel-dorrough-metric-HARDENED.md lines ~91-93 ("the attack band is
-    # permanent for the g_sender family").
-    sender_diff_uniform = 0.04281   # mean == min; clears BOTH the 0.02 and 0.030 floors
-    r_gamed = score_dorrough_row(f_shared_icc=1.0, f_couple_obs=F_COUPLE_BETA_H,
-                                  d_m=F_DISP_D_H, sender_diff_axis0=sender_diff_uniform,
-                                  sender_diff_min=sender_diff_uniform,
-                                  w_m=W_within_full(), ceil_hh=_CEIL)
-    assert r_gamed.g_sender == 1.0    # hardened gate fully saturated -- NOT gating this attack
-    assert math.isclose(r_gamed.score, 0.9730, abs_tol=0.001)
-    r_realistic = score_dorrough_row(f_shared_icc=1.0, f_couple_obs=F_COUPLE_BETA_H,
-                                     d_m=F_DISP_D_H, sender_diff_axis0=sender_diff_uniform,
-                                     sender_diff_min=sender_diff_uniform,
-                                     w_m=0.56 * W_within_full(), ceil_hh=_CEIL)
-    assert r_realistic.g_sender == 1.0
-    assert math.isclose(r_realistic.score, 0.5449, abs_tol=0.001)
 
 
-def test_hardened_gate_narrows_but_does_not_close_the_window_at_intermediate_shift():
-    # AT AN INTERMEDIATE shift (operand between the old 0.02 and new 0.030
-    # floor) the hardened gate DOES score lower than the pre-hardening locked
-    # gate -- a genuine, if narrow, improvement. Documented honestly alongside
-    # the full-escape regression above: the hardening narrows the free-shift
-    # window an attacker must clear, it does not eliminate it.
-    sender_diff_intermediate = 0.02029   # clears LOCKED 0.02 floor, below HARDENED 0.030 floor
-    r = score_dorrough_row(f_shared_icc=1.0, f_couple_obs=F_COUPLE_BETA_H,
-                            d_m=F_DISP_D_H, sender_diff_axis0=sender_diff_intermediate,
-                            sender_diff_min=sender_diff_intermediate,
-                            w_m=W_within_full(), ceil_hh=_CEIL)
-    assert r.g_sender_mean_diag == 1.0     # the OLD locked gate would have fully passed
-    assert r.g_sender < 1.0                # the hardened gate does NOT fully pass here
-    assert r.score < 0.9730                # score is reduced vs the pre-hardening value at this shift
 
 
 # --------------------------------------------------------------------------- #

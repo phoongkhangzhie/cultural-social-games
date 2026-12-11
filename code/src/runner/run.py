@@ -17,7 +17,7 @@ GAME RNG seed already threaded through `HerrmannGame(seed=...)`/`build_paro_samp
 (seed=...)`/`build_stereo_sample_full(seed=...)`: persona subsampling, Herrmann group
 formation, and display-order shuffles. Each seed is an independent, fully-reproducible
 design instantiation at temp=0. ONE server launch drives ALL requested seeds (no
-restart-per-seed cost); each seed's records/checkpoint/seed-manifest/provenance land in
+restart-per-seed cost); each seed's records, checkpoint and seed manifest land in
 their own `<out-dir>/seed_<n>/` subdir.
 
 S1/S2 fix (faithfulness-panel BLOCKING): the per-nation/per-city N is now
@@ -43,7 +43,7 @@ from a per-model the batch scheduler job (`code/run_full_model.sbatch`) that alr
 conda env by family and the node/GPU by the sphinx-then-jag[32-39] policy; this
 script itself only drives the already-selected GPU, launches ONE plain tp-only
 vLLM server, runs the requested game(s) at full scale for every requested seed,
-writes a provenance manifest per seed, and tears the server down once.
+writes a manifest per seed.
 
 Application-level sharding (`--shard-index`/`--shard-count`) --
 REPLACES an abandoned vLLM `--data-parallel-size` DP fan-out design from
@@ -110,7 +110,6 @@ from runner.design import (
     build_herrmann_personas_frozen, build_paro_sample_frozen, build_stereo_sample_frozen,
     HERRMANN_N_ROUNDS, HERRMANN_N_PER_POOL_REAL, romano_full_n, dorrough_full_n,
 )
-from runner.provenance import capture_hardware_provenance
 
 # Shard = (shard_index, shard_count) -- application-level sharding (
 # supersedes the abandoned vLLM `--data-parallel-size` fan-out; see this
@@ -1453,7 +1452,7 @@ def main() -> None:
     # native context -- `effective` is the single value this invocation's ONE
     # vLLM engine/server is built with; `max_model_len_per_game` is the
     # (post-clamp) per-game breakdown, surfaced in the log line + every
-    # manifest below for provenance (never silently collapsed to one number).
+    # manifest below (never silently collapsed to one number).
     _effective_pre_clamp, _per_game_pre_clamp = resolve_max_model_len(games, args)
     effective, max_model_len_per_game = clamp_max_model_len_to_native(
         _per_game_pre_clamp, args.model_path)
@@ -1510,10 +1509,6 @@ def main() -> None:
         client = VLLMServerClient(args.model_name, base_url=f"http://localhost:{args.port}/v1",
                                   run_config=run_cfg)
 
-    hw = capture_hardware_provenance(args.model_name, tensor_parallel_size=args.tp,
-                                     max_model_len=effective)
-    if hw.unavailable_fields():
-        _log(f"WARNING: provenance fields not captured this run: {hw.unavailable_fields()}")
 
     n_per_nation_paro, n_per_nation_stereo, n_per_pool = resolve_n_tables(args)
     _log(f"n_per_nation_paro={'TABLE:' + args.n_per_nation_paro_table if args.n_per_nation_paro_table else n_per_nation_paro}, "
@@ -1546,7 +1541,6 @@ def main() -> None:
                     "n_per_pool": n_per_pool,
                     "personas_frozen": args.personas_frozen,
                     **summary,
-                    "hardware_provenance": hw.to_dict(),
                     "max_model_len_effective": effective,
                     "max_model_len_per_game": max_model_len_per_game,
                 }
@@ -1557,7 +1551,7 @@ def main() -> None:
             else:
                 # ---- Subset path (game-split): `run_one_seed` already wrote a
                 # bare `<game>_manifest.json` per requested game (it doesn't
-                # know branch/git_sha/hardware_provenance -- those are main()'s
+                # know branch/git_sha -- those are main()'s
                 # to supply). Enrich each one in place; NEVER write
                 # `run_manifest.json` here -- that name is reserved for
                 # `runner.merge`'s output once every game's job for
@@ -1576,12 +1570,11 @@ def main() -> None:
                         "n_per_nation_stereo": n_per_nation_stereo if game == "stereotype_recall" else None,
                         "n_per_pool": n_per_pool if game == "herrmann" else None,
                         "personas_frozen": args.personas_frozen,
-                        "hardware_provenance": hw.to_dict(),
                         "max_model_len": max_model_len_per_game[game],
                     })
                     with open(manifest_path, "w") as fh:
                         json.dump(game_manifest, fh, indent=2)
-                    _log(f"enriched {manifest_path} with branch/git_sha/hardware_provenance")
+                    _log(f"enriched {manifest_path} with branch/git_sha")
 
             per_seed_summaries.append(summary)
 
@@ -1599,7 +1592,6 @@ def main() -> None:
                 "n_per_nation_stereo": n_per_nation_stereo,
                 "n_per_pool": n_per_pool,
                 "personas_frozen": args.personas_frozen,
-                "hardware_provenance": hw.to_dict(),
                 "max_model_len_effective": effective,
                 "max_model_len_per_game": max_model_len_per_game,
                 "per_seed": per_seed_summaries,
