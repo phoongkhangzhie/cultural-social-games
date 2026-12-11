@@ -52,6 +52,7 @@ from personas.build import build_personas
 from llm.game import DEFAULT_GAME
 
 from games.client import VLLMServerClient
+from llm.vllm_server_launch import launch_server_for_model, wait_ready, shutdown_server
 from games.engine import JsonlCheckpointSink, Runner
 from games.herrmann import HerrmannGame
 from games.parochialism import ParochialismGame
@@ -68,6 +69,7 @@ from runner.design import (
 
 # vLLM server readiness timeout: a safety margin for the cold-start /
 # flashinfer-JIT case on a genuinely fresh node.
+WAIT_READY_TIMEOUT_S = 2700
 
 
 # Canonical game order -- the ORDER a
@@ -1255,6 +1257,7 @@ def main() -> None:
     if run_cfg.risky:
         _log(f"NOTE: {args.model_name!r} is in the RISKY (Group C) tier -- {run_cfg.notes}")
 
+    proc = None
     offline_client = None
     if args.backend == "offline":
         # Offline backend (additive/flag-gated): no `vllm serve`
@@ -1272,12 +1275,24 @@ def main() -> None:
         _log("offline engine ready.")
     else:
         if not args.skip_launch:
-            # The server is started outside this runner: bring up `vllm serve`
-            # (or any OpenAI-compatible endpoint) for the model yourself, then
-            # point --port at it. Keeping the launch out of the pipeline avoids
-            # baking one site's serving setup into the code.
-            _log(f"expecting an OpenAI-compatible server for {args.model_path} "
-                 f"on port {args.port} (tp={args.tp}, max_model_len={effective})")
+            # One server per invocation. Concurrent invocations over different
+            # games share an out_dir, so the log name carries the game subset
+            # rather than clobbering whichever process wrote last.
+            log_suffix = "" if set(games) == set(ALL_GAMES) else f"_{'-'.join(games)}"
+            log_path = os.path.join(args.out_dir, f"vllm_server{log_suffix}.log")
+            _log(f"launching vllm serve {args.model_path} on port {args.port} "
+                f"(tp={args.tp}, max_model_len={effective}) ...")
+            proc = launch_server_for_model(
+                args.model_path, args.model_name, port=args.port,
+                tensor_parallel_size=args.tp,
+                max_model_len=effective,
+                log_path=log_path, run_config=run_cfg)
+            ok = wait_ready(port=args.port, timeout_s=WAIT_READY_TIMEOUT_S)
+            if not ok:
+                _log("server did not become ready in time; see " + log_path)
+                shutdown_server(proc)
+                sys.exit(1)
+            _log("server ready.")
 
         client = VLLMServerClient(args.model_name, base_url=f"http://localhost:{args.port}/v1",
                                   run_config=run_cfg)
@@ -1374,6 +1389,8 @@ def main() -> None:
         # disk (see `_should_force_exit_offline`/`_force_exit_offline_backstop`).
         completed = True
     finally:
+        if proc is not None:
+            shutdown_server(proc)
         if offline_client is not None:
             offline_client.close()
 

@@ -83,13 +83,32 @@ Single model:
 cd code/src
 python -m runner.run \
     --model-name <name> --model-path <hf id or local path> \
-    --backend vllm --tp 1 --seeds 0 \
+    --backend offline --tp 1 --seeds 0 \
     --personas-frozen ../../data/personas-frozen.jsonl \
     --wvs <path to WVS .dta> --evs <path to EVS .dta>
 ```
 
 `--games` restricts which of the three run; omitting `--seeds` uses the frozen
 default set rather than seed 0 alone.
+
+Two backends serve open-weight models, and both need vLLM installed, which is
+not a declared dependency here because it pins CUDA:
+
+```bash
+uv pip install vllm
+```
+
+`--backend offline` builds the engine in this process (vLLM's `LLM` class), one
+model at a time on the local GPU. Nothing to launch, and `--port`/`--skip-launch`
+are ignored. This is what produced the paper's open-weight numbers.
+
+`--backend server` (the default) launches `vllm serve` itself, waits for
+readiness, and shuts it down at the end; pass `--skip-launch` to point `--port`
+at a server you brought up yourself, or at any other OpenAI-compatible endpoint.
+The two backends apply the same run-config transforms and are tested for output
+parity.
+
+Models reached through a hosted API go through `llm/` instead and need no vLLM.
 
 `runner.run` is the only entry point and depends on no particular compute
 environment. It runs one model end to end and writes records to
