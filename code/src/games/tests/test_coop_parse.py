@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from games.coop_game import CoopGameConfig, Observation, STEREOTYPE_COOP_GAME
+from games.coop_design import CoopGameConfig, Observation, STEREOTYPE_COOP_GAME
 from games.coop_parse import parse_response, OK, REFUSAL, PARSE_ERROR, SCHEMA_ERROR
 
 

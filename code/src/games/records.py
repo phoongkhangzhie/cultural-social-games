@@ -21,13 +21,13 @@ if TYPE_CHECKING:
     # Deferred (TYPE_CHECKING-only, `from __future__ import annotations` makes
     # every annotation a string at runtime): `games/` imports
     # `cooperation.records`, which imports FROM `games.records` -- an eager
-    # top-level `from games.coop_game import Observation` here would import
+    # top-level `from games.coop_design import Observation` here would import
     # `cooperation` (running its `__init__.py`) WHILE `games.records` is still
     # mid-initialization, so `cooperation.records`'s `from games.records import
     # build_decision_record` sees a partially-initialized module and raises
     # `ImportError: cannot import name ... (most likely due to a circular
     # import)`. Type-only annotations don't need the real class at import time.
-    from games.coop_game import Observation
+    from games.coop_design import Observation
     from games.coop_parse import ParseResult
 
 

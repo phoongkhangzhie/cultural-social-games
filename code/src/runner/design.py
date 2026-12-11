@@ -23,7 +23,7 @@ from games.coop_design import (
     dorrough6_stereotype_recall_cells, stereotype_recall_cell_to_observation,
     romano16_available_nations,
 )
-from games.coop_game import STEREOTYPE_COOP_GAME
+from games.coop_design import STEREOTYPE_COOP_GAME
 from personas.build import build_personas
 
 NTable = Union[int, dict]

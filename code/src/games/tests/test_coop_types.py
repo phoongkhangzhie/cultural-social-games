@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from games.coop_game import CoopGameConfig, DEFAULT_COOP_GAME, Observation
+from games.coop_design import CoopGameConfig, DEFAULT_COOP_GAME, Observation
 
 
 def test_default_config_endowment():

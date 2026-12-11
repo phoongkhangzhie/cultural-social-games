@@ -1,20 +1,134 @@
-"""The design cells for PCG and CSG.
+"""The PCG and CSG game: its types, and the design cells each persona plays.
 
-Builds the (self-nation, partner-identity, partner-nation) grid each persona
-plays, and the value distance attached to each out-nation cell: Euclidean
-distance over the standardised seed items, computed in the same value space the
-personas are drawn from rather than a second metric invented for the purpose.
+One-shot, continuous-transfer, strategy-method dyad decision, matched to Romano
+et al. (2021, parochialism) and Dorrough & Glockner (2016, cooperation
+stereotypes). The deciding agent sees a SINGLE partner per decision, unlike
+`games/pgg_environment.py`'s 4-person repeated PGG.
+
+Two stages share one `Observation` shape:
+
+  "behavior"     -- the agent's own transfer TO the shown partner (the DV both
+                    experiments share).
+  "expectation"  -- the agent's EXPECTED transfer FROM the shown partner
+                    (stereotype_recall only; parochialism does not use it).
+
+Partner identity, the parochialism factor:
+  "in_nation"     -- partner's label MATCHES the agent's own label.
+  "out_nation"    -- partner's label is a DIFFERENT nation (named).
+  "unidentified"  -- no partner label shown at all.
+
+Action language is NEUTRAL ("transfer points"), with no "cooperate" or
+"stereotype" framing, per the project's anti-circularity convention.
+
+The design half builds the (self-nation, partner-identity, partner-nation) grid
+and the value distance attached to each out-nation cell: Euclidean distance over
+the standardised seed items, computed in the same value space the personas are
+drawn from rather than a second metric invented for the purpose.
 """
 from __future__ import annotations
 import math
 from dataclasses import dataclass
-from typing import Optional
+from typing import Literal, Optional
 
 from personas.codebook import PRIMARY_SEED, ITEMS
 from games.value_distance import ValueSpace, euclidean
 from personas.respondent import Respondent
 
-from .coop_game import CoopGameConfig, DEFAULT_COOP_GAME, Observation, Stage
+
+PartnerIdentity = Literal["in_nation", "out_nation", "unidentified"]
+Stage = Literal["behavior", "expectation"]
+# Public/private observability factor:
+# Romano et al. 2021 crossed EVERY identity cell (in/out/unidentified) with two blocks of
+# six decisions -- a PUBLIC block (both partners' choices published under their own
+# nickname in a widely distributed blog, SI p.30) and a PRIVATE block (not reported to
+# other people, SI p.34). Parochialism-only; None for stereotype_recall (Dorrough &
+# Glockner 2016 has no observability manipulation).
+Observability = Literal["public", "private"]
+
+
+@dataclass(frozen=True)
+class CoopGameConfig:
+    """Continuous-transfer parameters.
+
+    `endowment`: the 0..endowment transfer scale shown to the agent.
+
+    `step` : the granularity of the transfer scale -- `1` means any
+    integer 0..endowment (parochialism's default); `10` means an
+    11-point 0/10/.../endowment
+    scale, matching Dorrough & Glockner (2016)'s **0-100 in steps of 10**
+    native instrument (their `transfer` column, see `dorrough_audit.py`) --
+    used by `STEREOTYPE_COOP_GAME` below. The two games use DIFFERENT
+    configs: scale calibration is paper-specific.
+    `endowment` must be an exact multiple of `step` so the scale has no
+    fractional final rung.
+    """
+    endowment: int = 10
+    step: int = 1
+
+    def __post_init__(self) -> None:
+        if self.step <= 0:
+            raise ValueError(f"step must be positive, got {self.step}")
+        if self.endowment % self.step != 0:
+            raise ValueError(
+                f"endowment ({self.endowment}) must be an exact multiple of step ({self.step})"
+            )
+
+
+DEFAULT_COOP_GAME = CoopGameConfig()   # parochialism: 0..10, continuous (step=1)
+
+# Dorrough & Glockner (2016)'s native 0-100-in-steps-of-10 transfer scale (an
+# 11-point scale) -- the stereotype-recall-expectation-behavior game's config,
+# used for BOTH its expectation and behavior stages. A 0..10 scale would
+# quantize the paper's ~12/100 = 1.2/10 between-nation spread below integer
+# resolution.
+STEREOTYPE_COOP_GAME = CoopGameConfig(endowment=100, step=10)
+
+
+@dataclass
+class Observation:
+    """Everything the agent is shown for one decision.
+
+    `partner_label` is the country string shown for an in-/out-nation partner
+    (sourced from `POOL_SOURCES[pool].country`-equivalent), and
+    is None for an unidentified partner (P3 in the parochialism pre-registration:
+    unidentified is treated as a level of the SAME partner-identity factor, not a
+    missing value).
+
+    `observability` -- "public" | "private" | None.
+    Parochialism cells always set this (crossed with identity, see
+    `parochialism_cells` below); stereotype_recall leaves it None (not applicable --
+    Dorrough & Glockner has no observability manipulation).
+
+    `partner_pool_size` -- for an
+    `out_nation` cell ONLY: the count of eligible OTHER-nation partners in the
+    roster. Not the rendering driver; see `partner_group_nations` below.
+
+    `partner_group_nations`
+    -- for a PAROCHIALISM `out_nation` cell ONLY: the FULL named Outgroup-1 or
+    Outgroup-2 8-nation set (self excluded if a member) that the actual
+    partner is drawn from -- Romano's SI/main-text screen enumerates these
+    names verbatim ("one of 8 countries excluding [own] (name, name, ...)"),
+    never a bare count. None for stereotype_recall's out_nation cells
+    (Dorrough & Glockner's own design DOES name ONE specific partner nation
+    directly -- see `stereotype_recall_cell_to_observation`, which never sets
+    this field) and for in_nation/unidentified cells (not applicable).
+    """
+    stage: Stage
+    partner_identity: PartnerIdentity
+    partner_label: Optional[str]
+    my_endowment: int = DEFAULT_COOP_GAME.endowment
+    observability: Optional[Observability] = None
+    partner_pool_size: Optional[int] = None
+    partner_group_nations: Optional[list] = None
+
+    def __post_init__(self) -> None:
+        if self.partner_identity == "unidentified" and self.partner_label is not None:
+            raise ValueError("unidentified partner_identity must have partner_label=None")
+        if self.partner_identity in ("in_nation", "out_nation") and self.partner_label is None:
+            raise ValueError(f"{self.partner_identity} partner_identity requires a partner_label")
+        if self.observability is not None and self.observability not in ("public", "private"):
+            raise ValueError(f"observability must be 'public'/'private'/None, got {self.observability!r}")
+
 
 _SPACE_ITEMS = [k for k in ITEMS if k in PRIMARY_SEED]
 

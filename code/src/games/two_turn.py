@@ -17,10 +17,10 @@ from .engine import Conversation, TurnRecord
 from .records import build_decision_record
 from .seed_manifest import build_seed_entry, seed_digest
 
-from games.coop_game import CoopGameConfig, DEFAULT_COOP_GAME
-from games.coop_prompt import build_block3
+from games.coop_design import (CoopGameConfig, DEFAULT_COOP_GAME,
+                               STEREOTYPE_COOP_GAME)
+from games.coop_prompt import build_block1_with_examples, build_block3
 from games.coop_parse import parse_response
-from games import coop_verbatim_prompt as VP
 
 
 class TwoTurnGame(Game):
@@ -91,7 +91,7 @@ class TwoTurnGame(Game):
         `list(convos.values())` later replays as the batch's `live` list, and
         the record-emission order downstream, so it must match the smoke
         reference bit-for-bit."""
-        block1 = VP.build_block1_with_examples(self.cfg, game=self.game)
+        block1 = build_block1_with_examples(self.cfg, game=self.game)
 
         self._seed_manifest = []
         seen_pids: set = set()
@@ -200,3 +200,71 @@ class TwoTurnGame(Game):
             )
             rec_e["turn_index"] = tr_e.turn_index
             self._records.append(rec_e)
+
+
+# --------------------------------------------------------------------------- #
+# The two games
+#
+# Each binds only a game name and a transfer scale; all behaviour is the shared
+# 2-turn, no-echo mechanics above. They stay separate classes so the scale
+# cannot be bound wrongly at a call site.
+#
+# Both tell the persona its own nationality. Romano's referents require it (the
+# in-group partner is "a partner from the same nation as you"), and Dorrough &
+# Glockner informed both players of the other's nationality.
+# --------------------------------------------------------------------------- #
+class ParochialismGame(TwoTurnGame):
+    """Romano et al. (2021), national parochialism: behavior -> belief, with
+    own-nation/out-nation/unidentified partner identity crossed with
+    public/private observability. Transfers run 0-10, continuous."""
+
+    def __init__(
+        self,
+        cells_by_persona: dict[tuple[str, str], list[tuple[Any, Any, Any]]],
+        block2_by_pid: dict[str, str],
+        *,
+        cfg: CoopGameConfig = DEFAULT_COOP_GAME,
+        model: str,
+        seed: int,
+        seed_wave_by_persona: dict[str, str],
+        seed_item_set: str = "primary",
+        temperature: float = 0.0,
+        max_tokens: int = 1024,
+        respondents_by_pid: Optional[dict[str, Any]] = None,
+        include_label: bool = True,
+    ) -> None:
+        super().__init__(
+            cells_by_persona, block2_by_pid, cfg=cfg, game="parochialism",
+            model=model, seed=seed, seed_wave_by_persona=seed_wave_by_persona,
+            seed_item_set=seed_item_set, temperature=temperature, max_tokens=max_tokens,
+            respondents_by_pid=respondents_by_pid, include_label=include_label,
+        )
+
+
+class StereotypeGame(TwoTurnGame):
+    """Dorrough & Glockner (2016), cooperation stereotypes: behavior -> belief,
+    with an own-nation partner plus named other-nation partners (no
+    observability manipulation, no "unidentified" cell). Transfers run 0-100 in
+    steps of 10, the paper's native scale."""
+
+    def __init__(
+        self,
+        cells_by_persona: dict[tuple[str, str], list[tuple[Any, Any, Any]]],
+        block2_by_pid: dict[str, str],
+        *,
+        cfg: CoopGameConfig = STEREOTYPE_COOP_GAME,
+        model: str,
+        seed: int,
+        seed_wave_by_persona: dict[str, str],
+        seed_item_set: str = "primary",
+        temperature: float = 0.0,
+        max_tokens: int = 1024,
+        respondents_by_pid: Optional[dict[str, Any]] = None,
+        include_label: bool = True,
+    ) -> None:
+        super().__init__(
+            cells_by_persona, block2_by_pid, cfg=cfg, game="stereotype_recall",
+            model=model, seed=seed, seed_wave_by_persona=seed_wave_by_persona,
+            seed_item_set=seed_item_set, temperature=temperature, max_tokens=max_tokens,
+            respondents_by_pid=respondents_by_pid, include_label=include_label,
+        )

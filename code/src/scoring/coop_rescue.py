@@ -50,7 +50,7 @@ import json
 import os
 from typing import Optional
 
-from games.coop_game import CoopGameConfig, DEFAULT_COOP_GAME, STEREOTYPE_COOP_GAME, Observation
+from games.coop_design import CoopGameConfig, DEFAULT_COOP_GAME, STEREOTYPE_COOP_GAME, Observation
 from games.coop_parse import OK, parse_response_lenient
 
 

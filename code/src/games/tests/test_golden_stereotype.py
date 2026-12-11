@@ -1,6 +1,6 @@
 """
 Golden-master characterization test for the `Game`-ABC PORT of Dorrough &
-Glockner (stereotype_recall) -- `games.stereotype.StereotypeGame` driven by
+Glockner (stereotype_recall) -- `games.two_turn.StereotypeGame` driven by
 `games.engine.Runner`
 . Asserts BYTE-IDENTICAL (prompts, records) against the
 frozen golden fixtures captured from the pre-refactor
@@ -13,9 +13,9 @@ import json
 import os
 
 from games.coop_design import StereotypeRecallCell, stereotype_recall_cell_to_observation
-from games.coop_game import STEREOTYPE_COOP_GAME
+from games.coop_design import STEREOTYPE_COOP_GAME
 from games.engine import Runner
-from games.stereotype import StereotypeGame
+from games.two_turn import StereotypeGame
 from personas.render import render_seed
 from personas.codebook import PRIMARY_SEED
 from personas.examples import make

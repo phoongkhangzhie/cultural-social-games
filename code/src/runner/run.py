@@ -55,8 +55,8 @@ from games.client import VLLMServerClient
 from llm.vllm_server_launch import launch_server_for_model, wait_ready, shutdown_server
 from games.engine import JsonlCheckpointSink, Runner
 from games.herrmann import HerrmannGame
-from games.parochialism import ParochialismGame
-from games.stereotype import StereotypeGame
+from games.two_turn import ParochialismGame
+from games.two_turn import StereotypeGame
 from games.seed_manifest import write_seed_manifest, build_seed_entry
 
 from games.pgg_environment import build_fixed_groups
@@ -281,7 +281,7 @@ def resolve_n_tables(args) -> tuple:
 # Measured via the REAL code path: real persona block2 text read
 # back from `data/personas-frozen.jsonl` (byte-identity-checked against the
 # frozen artifact by `load_frozen_units`, same personas herrmann's fix used),
-# real block1 (`games.coop_verbatim_prompt.build_block1_with_examples`), real
+# real block1 (`games.coop_prompt.build_block1_with_examples`), real
 # block3 for the worst-case-legitimate Observation (out_nation, public
 # observability, the FULL named 8-country Romano Outgroup-1 set --
 # `games.coop_design.ROMANO_OUTGROUP_1` -- the longest partner-clause

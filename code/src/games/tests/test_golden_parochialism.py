@@ -1,6 +1,6 @@
 """
 Golden-master characterization test for the `Game`-ABC PORT of Romano
-(parochialism) -- `games.parochialism.ParochialismGame` driven by
+(parochialism) -- `games.two_turn.ParochialismGame` driven by
 `games.engine.Runner`
 . Asserts BYTE-IDENTICAL (prompts, records) against the
 frozen golden fixtures captured from the pre-refactor
@@ -14,7 +14,7 @@ import os
 
 from games.coop_design import parochialism_cells_for_launch, parochialism_cell_to_observation
 from games.engine import Runner
-from games.parochialism import ParochialismGame
+from games.two_turn import ParochialismGame
 from personas.render import render_seed
 from personas.codebook import PRIMARY_SEED
 from personas.examples import make

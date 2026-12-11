@@ -16,7 +16,7 @@ import os
 
 import pytest
 
-from games.coop_game import Observation
+from games.coop_design import Observation
 from games.tests.scripted_client import ScriptedClient
 from personas.respondent import Respondent
 

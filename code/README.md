@@ -202,12 +202,12 @@ Underneath, each game separates its *mechanics* from its *adapter*:
 | game | mechanics | adapter |
 |---|---|---|
 | PGGP | `pgg_environment.py` — fixed groups, 10 periods, N and P conditions, per-round relabelling | `herrmann.py` |
-| PCG | `two_turn.py` + `coop_game.py` — the shared two-turn act-then-expect engine and its payoff configs | `parochialism.py` |
-| CSG | the same two-turn engine, different payoff config | `stereotype.py` |
+| PCG | `coop_design.py` — the game's types, payoff configs and design cells | `two_turn.py` (`ParochialismGame`) |
+| CSG | the same, different payoff config | `two_turn.py` (`StereotypeGame`) |
 
-PCG and CSG share one engine because both are two-turn games, so their adapters are
-only a few dozen lines each: they fix the game name and the payoff config, and
-everything else is inherited.
+PCG and CSG share one engine because both are two-turn games. Each adapter binds
+only a game name and a transfer scale, so both live beside the engine in
+`two_turn.py`; everything else is inherited.
 
 ## Layout
 
@@ -220,8 +220,9 @@ src/
   games/       2. define and play the three games
                   base.py, engine.py, client.py, records.py   shared contract + transport
                   pgg_environment.py, herrmann.py             PGGP mechanics + adapter
-                  two_turn.py, coop_game.py                   shared two-turn engine
-                  parochialism.py, stereotype.py              PCG and CSG adapters
+                  coop_design.py                              PCG/CSG types + design cells
+                  coop_prompt.py, coop_parse.py               their prompts + responses
+                  two_turn.py                                 the shared engine + both games
   scoring/     3. score fidelity against the human experiments
                   __main__.py                 the whole pipeline, in order
                   herrmann_*/romano_*/dorrough_*  per-game observables and scorers
@@ -231,7 +232,7 @@ src/
   runner/      the compute-agnostic harness that drives stages 1 and 2
                   run.py      THE entry point
                   freeze.py   persona freezing
-                  design.py, merge.py, reparse.py, provenance.py
+                  design.py, reparse.py
   llm/         model interface: prompt assembly, parsing, clients, vLLM backends
   text_repair.py
 ```

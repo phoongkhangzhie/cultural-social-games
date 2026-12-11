@@ -402,7 +402,7 @@ def dorrough6_nations() -> list[str]:
 
 def dorrough6_partner_nations() -> list[str]:
     """The full 6 Dorrough-6 nations as PARTNER LABELS (seeded + dropped) -- a
-    partner needs no IVS microdata, only a label string (`games.coop_game`/
+    partner needs no IVS microdata, only a label string (`games.coop_design`/
     `games.coop_prompt` accept and render any nation string). Israel is
     INCLUDED here even though it's excluded from `dorrough6_nations()` (the
     seedable self-nation set): dropping Israel from both the self- and

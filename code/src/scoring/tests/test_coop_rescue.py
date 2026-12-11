@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import os
 
-from games.coop_game import DEFAULT_COOP_GAME, STEREOTYPE_COOP_GAME
+from games.coop_design import DEFAULT_COOP_GAME, STEREOTYPE_COOP_GAME
 from games.coop_parse import OK, SCHEMA_ERROR, PARSE_ERROR
 from scoring.coop_rescue import cfg_for_game, cfg_for_path, rescue_record, rescue_file
 

@@ -9,8 +9,9 @@ The shared vocabulary:
 
 And the games themselves. `herrmann.py` implements the repeated public-goods
 game over the mechanics in `pgg_environment.py`. `two_turn.py` implements the
-act-then-expect flow shared by PCG and CSG, which `parochialism.py` and
-`stereotype.py` specialise with their own payoff configuration.
+act-then-expect flow shared by PCG and CSG, plus the two classes that specialise
+it with their own payoff configuration, over the types and design cells in
+`coop_design.py`.
 
 Every game runs through `Runner` and is asserted byte-identical against the
 recorded transcripts in `games/tests/golden/`.

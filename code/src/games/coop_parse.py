@@ -25,7 +25,7 @@ from typing import Optional
 
 import text_repair
 
-from .coop_game import CoopGameConfig, DEFAULT_COOP_GAME, Observation
+from .coop_design import CoopGameConfig, DEFAULT_COOP_GAME, Observation
 
 OK = "ok"
 REFUSAL = "refusal"

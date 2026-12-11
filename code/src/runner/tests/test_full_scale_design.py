@@ -84,7 +84,7 @@ def test_build_stereo_sample_full_observations_carry_the_real_100_endowment():
     """every stereotype_recall
     Observation built by the launch path must have `my_endowment == 100`
     (STEREOTYPE_COOP_GAME), never the Romano/parochialism default of 10."""
-    from games.coop_game import STEREOTYPE_COOP_GAME
+    from games.coop_design import STEREOTYPE_COOP_GAME
     cells_by_persona, *_ = FS.build_stereo_sample_full(
         wvs="x.dta", evs="y.dta", seed=0, self_nations=["Germany"], n_per_nation=2,
     )

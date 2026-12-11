@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from games.coop_game import Observation
+from games.coop_design import Observation
 from games.coop_parse import ParseResult, OK, REFUSAL
 from games.records import build_decision_record, git_commit, dataset_hash, RunManifest
 

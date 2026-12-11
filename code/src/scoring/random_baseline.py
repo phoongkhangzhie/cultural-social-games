@@ -41,9 +41,9 @@ Action spaces pinned from the harness (NOT guessed):
         endowment=20, max_deduct_per_target=10, n_players=4 (=> 3 others/period),
         10 periods x {N,P}. Contribution ~ U{0..20}; punishment per other player
         (P condition only) ~ U{0..10}.
-  * Parochialism (games.coop_game DEFAULT_COOP_GAME): endowment=10, step=1.
+  * Parochialism (games.coop_design DEFAULT_COOP_GAME): endowment=10, step=1.
         Transfer ~ U{0..10}.
-  * Stereotype   (games.coop_game STEREOTYPE_COOP_GAME): endowment=100, step=10.
+  * Stereotype   (games.coop_design STEREOTYPE_COOP_GAME): endowment=100, step=10.
         Transfer/expectation ~ U{0,10,20,...,100}.
 
 Design faithfulness: the exact design GRID (nations, pools, groups, periods,
@@ -82,9 +82,9 @@ _RUNS = str(_SWEEP)
 # ---- pinned action spaces (from the harness; see module docstring) ---- #
 HERRMANN_ENDOWMENT = 20          # games.herrmann DEFAULT_GAME.endowment
 HERRMANN_MAX_DEDUCT = 10         # games.herrmann DEFAULT_GAME.max_deduct_per_target
-PARO_ENDOWMENT = 10              # games.coop_game DEFAULT_COOP_GAME.endowment (step 1)
-STEREO_ENDOWMENT = 100           # games.coop_game STEREOTYPE_COOP_GAME.endowment
-STEREO_STEP = 10                 # games.coop_game STEREOTYPE_COOP_GAME.step
+PARO_ENDOWMENT = 10              # games.coop_design DEFAULT_COOP_GAME.endowment (step 1)
+STEREO_ENDOWMENT = 100           # games.coop_design STEREOTYPE_COOP_GAME.endowment
+STEREO_STEP = 10                 # games.coop_design STEREOTYPE_COOP_GAME.step
 
 GEN_SEED = 20260728              # base numpy seed; seed_k = GEN_SEED + k, k=0..K-1 (recorded)
 BOOT_SEED = 0                    # matches the model bootstrap (null_defense boot_seed=0)

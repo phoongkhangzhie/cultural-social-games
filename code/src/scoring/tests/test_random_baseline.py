@@ -19,7 +19,7 @@ def test_action_space_constants_match_harness():
     import sys
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
     from games.pgg_environment import DEFAULT_GAME as HG
-    from games.coop_game import DEFAULT_COOP_GAME, STEREOTYPE_COOP_GAME
+    from games.coop_design import DEFAULT_COOP_GAME, STEREOTYPE_COOP_GAME
 
     assert rb.HERRMANN_ENDOWMENT == HG.endowment == 20
     assert rb.HERRMANN_MAX_DEDUCT == HG.max_deduct_per_target == 10

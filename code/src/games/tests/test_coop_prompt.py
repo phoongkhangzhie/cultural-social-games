@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from games.coop_game import CoopGameConfig, Observation
+from games.coop_design import CoopGameConfig, Observation
 from games.coop_prompt import build_block1, build_block3, build_bundle, EXPECTATION_WORDING
 
 
