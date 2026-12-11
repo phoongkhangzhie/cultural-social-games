@@ -1,9 +1,0 @@
-# Phase-2 open-weight inference — GPU required. Install SEPARATELY from the API phase
-# (vllm pulls a large torch/CUDA stack you don't want on an API-only box):
-#
-#   pip install -r code/probe/requirements-vllm.txt
-#
-# Pin to taste; >=0.6.3 has llm.chat() batching, automatic prefix caching, and
-# GuidedDecodingParams(json=...). Models: Qwen/Qwen2.5-{7B,72B}-Instruct,
-# meta-llama/Llama-3.1-8B-Instruct, meta-llama/Llama-3.3-70B-Instruct.
-vllm>=0.6.3

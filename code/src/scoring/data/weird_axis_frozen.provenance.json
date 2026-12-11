@@ -1,11 +1,11 @@
 {
   "artifact": "weird_axis_frozen.csv",
-  "description": "Frozen per-country WEIRD-distance-from-US axis table (CFst primary, IW distance secondary), reproducible via wvs_persona.cultural_distance.weird_axis_table over data/personas-frozen.jsonl.",
+  "description": "Frozen per-country WEIRD-distance-from-US axis table (CFst), the cultural-distance axis the WEIRD analysis orders countries by. Reproducible via `scoring.weird_axis.weird_axis_table` over the frozen persona roster.",
   "generated": "2026-07-24",
   "provenance": {
-    "personas": "data/personas-frozen.jsonl (frozen; value_items + iw_value_items, 24 seedable IVS items)",
-    "codebook": "code/src/wvs_persona/codebook.py (ITEMS + IW_ITEMS, 24 items total: 5 binary, 19 ordinal)",
-    "iw_pipeline": "code/src/wvs_persona/iw_axis.py (fit_iw_axes/national_means, per-game pooled fit)",
+    "personas": "the frozen persona roster (value_items, 24 seedable IVS items)",
+    "codebook": "code/src/personas/codebook.py (ITEMS, 24 items: 5 binary, 19 ordinal)",
+    "generator": "code/src/scoring/weird_axis.py (cfst_from_us / weird_axis_table)",
     "us_reference": {
       "herrmann": "Boston",
       "parochialism": "United States",
@@ -13,12 +13,13 @@
     },
     "min_n_per_group": 10,
     "min_items": 8,
-    "external_validator": "Muthukrishna et al. 2020, \"Beyond WEIRD Psychology,\" Psychological Science 31(6), Table 1 \"American scale\" CFst-from-US, transcribed from papers/llm-social-sim/cultural-distance.pdf pp.686-687 -- the published_american_scale_cfst column."
+    "external_validator": "Muthukrishna et al. 2020, \"Beyond WEIRD Psychology,\" Psychological Science 31(6), Table 1 \"American scale\" CFst-from-US -- the published_american_scale_cfst column, for validation only."
   },
   "caveats": [
-    "PROVISIONAL scope carried over from the report-only source: this table reflects the persona corpus and item availability at generation time, not a re-run over every subsequent persona-freeze.",
-    "Muscat/Riyadh carry no IVS microdata and are not in any roster -> absent from this table (consistent with the dropped Herrmann-Muscat/Riyadh decision).",
-    "Herrmann CFst is the weakest axis (validation rho ~+0.50 vs published; city-level, EVS2008 pools carry only 17 of 24 items for some cities). Romano (parochialism) is the clean 24-item, WVS7/EVS roster and is the certification set (rho ~+0.74)."
+    "Reflects the persona corpus and item availability at generation time, not a re-run over every subsequent persona freeze.",
+    "Nations with no IVS microdata are absent from this table.",
+    "Herrmann CFst is the weakest axis (rho ~+0.50 against the published scale; city-level, and some EVS2008 pools carry only 17 of the 24 items). Parochialism is the clean 24-item WVS7/EVS roster at rho ~+0.74, and is the axis the paper reports."
   ],
-  "regenerate_with": "wvs_persona.cultural_distance.weird_axis_table(respondents_by_nation, us_nation, iw_fit) per game, then join the published_american_scale_cfst column by hand from a fresh retrieval of Muthukrishna 2020 Table 1 if re-validating against the external scale."
+  "regenerate_with": "scoring.weird_axis.weird_axis_table(respondents_by_nation, us_nation) per game. The published_american_scale_cfst column is joined by hand from Muthukrishna 2020 Table 1 and is only needed to re-validate against the external scale.",
+  "columns": "game, country, cfst_from_us, cfst_paper_literal_s1, iw_dist_from_us, n_items, n_personas, published_american_scale_cfst. iw_dist_from_us is a legacy column: the Inglehart-Welzel secondary axis was removed and is no longer computed."
 }
