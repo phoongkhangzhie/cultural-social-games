@@ -1,6 +1,6 @@
-"""Dorrough distance-to-human SPECTRUM — Phase-C locked 3-facet + dual-guard redesign.
+"""Dorrough distance-to-human SPECTRUM — the locked metric spec locked 3-facet + dual-guard redesign.
 
-Implements `methodology/metric-redesign/phaseC-dorrough-spec.md` exactly. ADDITIVE to
+Implements the metric specification exactly. ADDITIVE to
 `game_fidelity.score_stereotype_arm` (the shipped scorer) -- reuses its pure
 transform primitives, computes its OWN composition + NEW facets (f_disp, g_within) so
 the shipped landscape is untouched.
@@ -83,7 +83,7 @@ CEIL_HH: float | None = 0.9209
 # the earlier hand-pinned value of the same number (0.9193), which was flagged PROVISIONAL
 # in panel-dorrough-metric-HARDENED.md sec 3 because its only prior generator lived in an
 # uncommitted scratchpad -- it now reproduces digit-for-digit from committed code. NOT yet
-# wired as score_dorrough_row's default `ceil_hh` (see build_phaseD_scored.py -- the hardened
+# wired as score_dorrough_row's default `ceil_hh` (see build_scores.py -- the hardened
 # g_sender gate is opt-in via `sender_diff_min`, and this ceiling must travel WITH it if/when
 # the hardened path becomes the graded default). CEIL_HH_HARDENED_PLUS_FORDER (0.9322,
 # f_order folded in) remains a locked-facet-set change pending human-go, untouched here.
@@ -147,7 +147,7 @@ def score_dorrough_row(
     additive per-sender main-effect attack (M[s,r] = human_col_mean[r] +
     shift_s). For that construction this hardening provides NO additional
     defense over the pre-existing mean gate; see
-    methodology/metric-redesign/dorrough-additive-component.md sec 6b and the
+    dorrough-additive-component.md sec 6b and the
     regression test test_additive_uniform_shift_attack_NOT_defeated_by_hardened_gate."""
     r = DorroughResult()
 
@@ -213,7 +213,7 @@ def g_sender_hardened(sender_diff_min: float) -> float:
 # main-effect attack. Reads the sender x receiver INTERACTION (double-centered
 # residual), the one signal every current facet is blind to. Opt-in; does NOT
 # touch score_dorrough_row (digit-validated). See
-# methodology/metric-redesign/dorrough-interaction-facet.md for the full
+# dorrough-interaction-facet.md for the full
 # validation + frozen constants + red-team disposition.
 # --------------------------------------------------------------------------- #
 INT_H = 0.023900              # human interaction magnitude (DC SD / endow), raw xls

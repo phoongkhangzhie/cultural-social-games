@@ -1,5 +1,5 @@
 """Hermetic tests for the conversation engine (games/engine.py) -- no
-network, no model. Covers the invariants methodology/multi-turn-game-build-
+network, no model. Covers the invariants -
 spec.md Section 2 requires of the transport: append-only accumulation, the
 provider-payload seam, and `step_batch`'s one-batched-turn contract."""
 from __future__ import annotations

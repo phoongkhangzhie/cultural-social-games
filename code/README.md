@@ -25,10 +25,21 @@ cd code && uv sync
 API keys go in `code/.env` (git-ignored) as `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`.
 Open-weight models run in-process through vLLM and need no key.
 
-Source datasets are **not** in this repo (large and licensed). Loaders default to
-`~/research_vault/datasets/` with per-dataset env-var overrides: `CSB_IVS_DIR`,
-`CSB_HERRMANN_DIR`, `CSB_ENGEL_DIR`, `ROMANO_DATA_DIR`. On a machine without that
-layout, pass explicit paths (for example `--wvs` / `--evs` below).
+Source datasets are **not** in this repo (large, and separately licensed). Each
+loader looks under `data/<dataset>/` at the repository root, and each can be
+redirected with an environment variable:
+
+| variable | dataset |
+|---|---|
+| `CSB_IVS_DIR` | Integrated Values Survey (WVS + EVS) |
+| `CSB_HERRMANN_DIR` | Herrmann, Thöni & Gächter (2008) |
+| `ROMANO_DATA_DIR` | Romano et al. (2021) |
+| `CSB_ENGEL_DIR` | Engel (2011) dictator meta-analysis |
+| `CSB_SWEEP_DIR` | banked run records (default `results/`) |
+| `CSB_METRICS_DIR` | metric CSVs, read and written (default `metrics/`) |
+
+Tests that need a dataset skip cleanly when it is absent, so a fresh clone runs
+green; point the variables at your copies to enable them.
 
 Run modules from `code/src/`, since `-m` only adds the working directory to the path:
 

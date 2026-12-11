@@ -2,7 +2,7 @@
 
 Routes each Herrmann pool to its source wave via ``POOL_SOURCES``, reads the IVS
 harmonized columns (``IVS_VARS``), maps each survey row to a ``Respondent`` with the
-X025 education band applied, and provides two Phase-0 analyses:
+X025 education band applied, and provides two the persona build analyses:
 
   * ``coverage_report`` — non-missing % per seed item per pool, validating the
     ``SOURCE_ITEMS`` map against *real respondents* (not just the dictionary).

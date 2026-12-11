@@ -1,6 +1,6 @@
 """
 The `Game` ABC -- the shared vocabulary every game (Herrmann, Romano/
-parochialism, Dorrough/stereotype) is ported onto (methodology/games-engine-
+parochialism, Dorrough/stereotype) is ported onto (-
 architecture.md Section 2.2).
 
 `HerrmannGame` (`games/herrmann.py`, migration Step 2) and `TwoTurnGame` +

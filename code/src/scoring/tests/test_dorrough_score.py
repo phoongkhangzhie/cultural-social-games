@@ -1,3 +1,5 @@
+import pytest
+import pathlib
 import math
 
 from scoring.dorrough_score import (
@@ -309,6 +311,12 @@ def test_inverted_stereotype_sign_diagnostic_report_only():
     assert "r_dyad" not in inspect.signature(score_ste).parameters
 
 
+_RAW_AVAILABLE = (pathlib.Path(__file__).resolve().parents[3]
+                  / "data" / "dorrough-glockner-2016-cooperation").exists()
+
+
+@pytest.mark.skipif(not _RAW_AVAILABLE,
+                    reason="raw Dorrough dataset not present; see the README")
 def test_ceil_combined_hardened_reproduces_from_raw():
     """RE-DERIVE (not hand-copy) CEIL_combined_hardened from the raw xls, same discipline
     as CEIL_HH_HARDENED_GSENDER's own freeze. Full 20-seed x 200-split x B=1000 protocol

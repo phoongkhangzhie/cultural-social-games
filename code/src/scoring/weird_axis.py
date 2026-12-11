@@ -4,9 +4,9 @@ Cultural-distance-from-US axis: CFst (Muthukrishna et al. 2020) + IW-distance.
 Ported from a validated report-only scratchpad (`scratchpad/cfst.py` +
 `scratchpad/gradient.py`, session ) into a committed, tested module,
 so the axis is reproducible in the pipeline rather than living only in a
-one-off script. See `methodology/metric-redesign/weird-axis.md` for the full
+one-off script. See `weird-axis.md` for the full
 write-up (validation Spearman, agreement-with-IW-axis, gradient re-run) and
-`methodology/metric-redesign/weird-axis-values.csv` for the frozen per-country
+`weird-axis-values.csv` for the frozen per-country
 table this module reproduces.
 
 Two independently-constructed axes, both distance-from-a-US-reference-group:

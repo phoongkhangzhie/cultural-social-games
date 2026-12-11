@@ -206,7 +206,7 @@ def test_twelve_corrected_models_sanity_band_under_reanchored_form():
     # form; re-deriving HDS_raw under the FINALIZED equal-weight-geomean combination
     # (no ceiling divisor, no coverage multiplier) from the SAME facet inputs is still
     # an ordering sanity check, not a claim of final re-anchored numbers (those come
-    # from the fresh build_phaseD_scored.py rescore against raw rho_ap/ap_level/cv_ap
+    # from the fresh build_scores.py rescore against raw rho_ap/ap_level/cv_ap
     # inputs -- coverage/vpools no longer enters this helper at all).
     rows = [
         ("gemma-4-e4b-it", 0.669, 0.968, 0.836),

@@ -1,7 +1,7 @@
 """
 `ParochialismGame` -- Romano et al. (2021) national-parochialism-dissociation,
-ported onto `TwoTurnGame` (methodology/games-engine-architecture.md Section
-2.3, migration Step 3). Thin subclass: fixes `game="parochialism"` and
+ported onto `TwoTurnGame`
+. Thin subclass: fixes `game="parochialism"` and
 defaults `cfg=DEFAULT_COOP_GAME` (the 0..10 continuous transfer scale) --
 all behavior lives in `TwoTurnGame`, shared with `StereotypeGame`.
 

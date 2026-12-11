@@ -1,6 +1,6 @@
 """
 Guard tests for the persona-redesign (locked rich formula):
-methodology/persona-redesign/persona-formula-final.md /
+ /
 persona-implementation-spec.md. Covers the §9 test/guard checklist in the
 implementation spec, one test per checklist item (docstrings cite the item).
 
@@ -9,6 +9,7 @@ in this checkout (same pattern as personas/tests/test_load_nation_respondents.py
 """
 from __future__ import annotations
 
+import pathlib
 import os
 
 import pytest
@@ -23,7 +24,7 @@ from games.value_distance import ValueSpace
 from personas.examples import ATHENS_LIKE
 
 _REPO_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-_IVS_DIR = os.environ.get("CSB_IVS_DIR", os.path.expanduser("~/research_vault/datasets/ivs"))
+_IVS_DIR = os.environ.get("CSB_IVS_DIR", str(pathlib.Path(__file__).resolve().parents[3] / "data" / "ivs"))
 WVS_PATH = os.path.join(_IVS_DIR, "Trends_VS_1981_2022_Stata_v4_1.dta")
 EVS_PATH = os.path.join(_IVS_DIR, "ZA7503_v3-0-0.dta")
 _HAVE_IVS = os.path.isfile(WVS_PATH) and os.path.isfile(EVS_PATH)

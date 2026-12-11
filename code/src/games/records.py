@@ -1,6 +1,6 @@
 """
-The scorer-compatible record builders (methodology/games-engine-architecture.md
-Section 3) -- the sole home for both scorer-facing record schemas.
+The scorer-compatible record builders
+ -- the sole home for both scorer-facing record schemas.
 
 `build_decision_record`/`RunManifest`/`git_commit`/`dataset_hash` MOVED VERBATIM
 from `games/records.py` (migration Step 1; the shim there has since been

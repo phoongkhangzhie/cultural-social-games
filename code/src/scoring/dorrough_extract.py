@@ -3,7 +3,7 @@
 expectation SD) -- the "REQUIRED NEW record-level extraction" blocking the cross-game
 correlation. One streaming pass over stereotype_recall records per model, with
 the icc_chk_dev<1e-4 cross-validation guard (recomputes f_shared_icc independently from
-these records and compares it against the phaseB CSV's own f_shared_icc column).
+these records and compares it against the the observables stage CSV's own f_shared_icc column).
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def _load_stereotype_records(path: str) -> list[dict]:
 
 def extract_dispersion(records: list[dict], endowment: float | None = None) -> dict:
     """Returns dict with f_disp (D_m), W_m (expectation-channel), W_m_transfer, endow,
-    icc_chk (recomputed 5x6 ICC, for cross-validation against phaseB's f_shared_icc),
+    icc_chk (recomputed 5x6 ICC, for cross-validation against the observables stage's f_shared_icc),
     and sender_diff_mean/sender_diff_min -- the g_sender operands (mean-over-receivers
     LOCKED; min-over-receivers HARDENED per panel-dorrough-metric-HARDENED.md sec 1/3).
     Both are computed from the SAME cell-mean matrix as icc_chk/d_m (same-code-on-
@@ -49,7 +49,7 @@ def extract_dispersion(records: list[dict], endowment: float | None = None) -> d
     additive shift with zero receiver-specific content) -- min-over-receivers only
     diverges from mean-over-receivers when there IS genuine per-receiver
     differentiation in how much senders disagree. See dorrough_score.g_sender_hardened
-    docstring + methodology/metric-redesign/dorrough-additive-component.md sec 6b."""
+    docstring + dorrough-additive-component.md sec 6b."""
     exp_cells: dict[tuple, list] = defaultdict(list)     # (sender, receiver) -> [expectation values]
     beh_cells: dict[tuple, list] = defaultdict(list)     # (sender, receiver) -> [transfer values]
     endow = endowment
@@ -118,16 +118,16 @@ def main() -> None:
     import csv
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--runs-dir", default=str(SWEEP_DIR))
-    ap.add_argument("--out", default=metric("phaseD-dorrough-dispersion.csv"))
-    ap.add_argument("--phaseb-csv", default=metric("phaseB-dorrough-modelside.csv"))
+    ap.add_argument("--out", default=metric("dorrough-dispersion.csv"))
+    ap.add_argument("--observables-csv", default=metric("dorrough-observables.csv"))
     args = ap.parse_args()
 
-    phaseb_icc = {}
-    if os.path.exists(args.phaseb_csv):
-        with open(args.phaseb_csv) as fh:
+    observables_icc = {}
+    if os.path.exists(args.observables_csv):
+        with open(args.observables_csv) as fh:
             for row in csv.DictReader(fh):
                 try:
-                    phaseb_icc[row["model"]] = float(row["f_shared_icc"])
+                    observables_icc[row["model"]] = float(row["f_shared_icc"])
                 except (KeyError, ValueError):
                     pass
 
@@ -140,8 +140,8 @@ def main() -> None:
             continue
         res = extract_for_run(rp)
         icc_dev = float("nan")
-        if model in phaseb_icc and res["icc_chk"] == res["icc_chk"]:
-            icc_dev = abs(res["icc_chk"] - phaseb_icc[model])
+        if model in observables_icc and res["icc_chk"] == res["icc_chk"]:
+            icc_dev = abs(res["icc_chk"] - observables_icc[model])
         flag = "" if (icc_dev != icc_dev or icc_dev < 1e-4) else "ICC_MISMATCH"
         print(f"{model:30s} d_m={res['d_m']:.5f}  w_m={res['w_m']:.5f}  "
               f"icc_chk={res['icc_chk']:.5f}  icc_dev={icc_dev:.2e}  "

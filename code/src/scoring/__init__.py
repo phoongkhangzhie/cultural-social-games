@@ -1,7 +1,14 @@
-"""Phase-D distance-to-human metric redesign — the three per-game builders.
+"""Score how faithfully a model reproduces each game's human cross-cultural pattern.
 
-Implements the LOCKED specs in `methodology/metric-redesign/phaseC-{herrmann,romano,
-dorrough}-spec.md` as tested, composable code, additive to (never replacing) the
-production `scoring/herrmann_fidelity.py` / `game_fidelity.py` scorers that feed the
-shipped HFS landscape. See `phaseC-decisions.md` for the locked cross-game protocol.
+Three stages, in order (`python -m scoring` runs them all):
+
+  1. observables  per-model behaviour read out of the banked records
+  2. metrics      each game's fidelity score, built from those observables and
+                  anchored on the published human values
+  3. analysis     everything else the paper reports: confidence intervals and
+                  split-half reliability, the random-play baseline, the
+                  mean/variance comparison, and the cultural-distance gradient
+
+The scorers run the identical metric code over simulated and human data, so a
+score is a like-for-like comparison rather than a model-side statistic.
 """

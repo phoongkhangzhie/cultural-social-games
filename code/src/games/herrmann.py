@@ -1,7 +1,7 @@
 """
 `HerrmannGame` -- Herrmann's repeated public-goods-with-punishment game ported
-onto the `Game` ABC (methodology/games-engine-architecture.md Section 2.3,
-migration Step 2).
+onto the `Game` ABC
+.
 
 Ports the flow of `herrmann.conversation_driver.run_herrmann_multiturn` (the
 pre-refactor smoke reference, retired at migration Step 5 once this port was

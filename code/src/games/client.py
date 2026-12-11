@@ -1,6 +1,6 @@
 """
-The Client seam for multi-turn games (methodology/games-engine-architecture.md
-Section 2.4, migration Step 1).
+The Client seam for multi-turn games
+.
 
 `VLLMServerClient` MOVED VERBATIM from `games/client.py`
 (migration Step 1; the shim there has since been removed, migration Step 6 --
@@ -82,8 +82,8 @@ class VLLMServerClient:
         self.max_retries = max_retries
         self.base_delay = base_delay
         self.client = OpenAI(api_key=api_key, base_url=base_url)
-        # RUN-CONFIG policy (per-family thinking/system-fold/output-channel --
-        # methodology/thinking-mode-policy.md). INJECTED by the caller (defaults to a no-op
+        # RUN-CONFIG policy (per-family thinking/system-fold/output-channel).
+        # INJECTED by the caller (defaults to a no-op
         # policy, not auto-resolved from `model`, so this constructor stays usable with any
         # placeholder model name -- see `_NEUTRAL_RUN_CONFIG` above).
         self.run_config = run_config or _NEUTRAL_RUN_CONFIG

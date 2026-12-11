@@ -3,7 +3,7 @@ import math
 import os
 import tempfile
 
-from scoring import build_phaseD_scored as B
+from scoring import build_scores as B
 
 
 def test_f_helper_blank_string_is_nan():
@@ -34,18 +34,18 @@ def test_build_combined_union_joins_on_model_blank_for_missing_game():
 
 
 def test_build_dorrough_end_to_end_with_synthetic_csvs_wires_s_ste(monkeypatch, tmp_path):
-    modelside = tmp_path / "phaseB-dorrough-modelside.csv"
+    modelside = tmp_path / "dorrough-observables.csv"
     with open(modelside, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["model", "f_shared_icc", "f_couple_obs", "sender_diff_axis0"])
         w.writeheader()
         w.writerow({"model": "toy-model", "f_shared_icc": "0.72", "f_couple_obs": "0.79",
                    "sender_diff_axis0": "0.056"})
-    disp = tmp_path / "phaseD-dorrough-dispersion.csv"
+    disp = tmp_path / "dorrough-dispersion.csv"
     with open(disp, "w", newline="") as fh:
         cw = csv.DictWriter(fh, fieldnames=["model", "d_m", "w_m", "sender_diff_min"])
         cw.writeheader()
         cw.writerow({"model": "toy-model", "d_m": "0.048", "w_m": "0.30", "sender_diff_min": "0.044"})
-    inter = tmp_path / "phaseD-dorrough-interaction.csv"
+    inter = tmp_path / "dorrough-interaction.csv"
     with open(inter, "w", newline="") as fh:
         cw = csv.DictWriter(fh, fieldnames=["model", "r_int", "w", "r_dyad"])
         cw.writeheader()
@@ -66,18 +66,18 @@ def test_build_dorrough_end_to_end_with_synthetic_csvs_wires_s_ste(monkeypatch, 
 
 
 def test_build_dorrough_missing_interaction_row_degrades_gracefully(monkeypatch, tmp_path):
-    modelside = tmp_path / "phaseB-dorrough-modelside.csv"
+    modelside = tmp_path / "dorrough-observables.csv"
     with open(modelside, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["model", "f_shared_icc", "f_couple_obs", "sender_diff_axis0"])
         w.writeheader()
         w.writerow({"model": "toy-model", "f_shared_icc": "0.72", "f_couple_obs": "0.79",
                    "sender_diff_axis0": "0.056"})
-    disp = tmp_path / "phaseD-dorrough-dispersion.csv"
+    disp = tmp_path / "dorrough-dispersion.csv"
     with open(disp, "w", newline="") as fh:
         cw = csv.DictWriter(fh, fieldnames=["model", "d_m", "w_m", "sender_diff_min"])
         cw.writeheader()
         cw.writerow({"model": "toy-model", "d_m": "0.048", "w_m": "0.30", "sender_diff_min": "0.044"})
-    # NO phaseD-dorrough-interaction.csv written at all -- must not crash.
+    # NO dorrough-interaction.csv written at all -- must not crash.
 
     monkeypatch.setattr(B, "_MRD", str(tmp_path))
     rows = B.build_dorrough()
@@ -92,13 +92,13 @@ def test_build_dorrough_s_ste_ignores_g_sender_g_within_guards(monkeypatch, tmp_
     # far below its floor, w_m far below its floor -- both guards report 0) must still
     # score S_ste based on r.core alone (core-only value (1-lambda)*1.0), NOT be
     # crushed to 0 by the now-retired guards.
-    modelside = tmp_path / "phaseB-dorrough-modelside.csv"
+    modelside = tmp_path / "dorrough-observables.csv"
     with open(modelside, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["model", "f_shared_icc", "f_couple_obs", "sender_diff_axis0"])
         w.writeheader()
         w.writerow({"model": "toy-model", "f_shared_icc": "0.719338", "f_couple_obs": "0.785860",
                    "sender_diff_axis0": "0.056298"})
-    disp = tmp_path / "phaseD-dorrough-dispersion.csv"
+    disp = tmp_path / "dorrough-dispersion.csv"
     with open(disp, "w", newline="") as fh:
         cw = csv.DictWriter(fh, fieldnames=["model", "d_m", "w_m", "sender_diff_min"])
         cw.writeheader()
@@ -120,7 +120,7 @@ def test_build_dorrough_s_ste_ignores_g_sender_g_within_guards(monkeypatch, tmp_
 
 
 def test_build_herrmann_end_to_end_with_synthetic_csvs(monkeypatch, tmp_path):
-    modelside = tmp_path / "phaseB-herrmann-modelside.csv"
+    modelside = tmp_path / "herrmann-observables.csv"
     with open(modelside, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["model", "rho_ap", "ap_vs_contribution", "ap_level",
                                           "cv_ap", "cv_frp", "n_ap_nonzero_pools"])

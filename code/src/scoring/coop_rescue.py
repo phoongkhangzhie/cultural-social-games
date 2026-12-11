@@ -39,7 +39,7 @@ duplicates -- a same-named v2 file (0..100/step=10, the current scale) already
 exists for the SAME model. `cfg_for_path` reads each file's own manifest so
 this module doesn't misapply the v2 scale to v1 data, but the STALE FILES
 THEMSELVES are still sitting in `runs/` and should be cleaned up (or at least
-explicitly excluded) before Phase-3 scoring globs `stereotype_recall_*.jsonl`
+explicitly excluded) before scoring globs `stereotype_recall_*.jsonl`
 -- flagged for /the manager, out of this module's scope to delete.
 """
 from __future__ import annotations

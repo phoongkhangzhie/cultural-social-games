@@ -1,9 +1,9 @@
 """
-In-process, batched vLLM backend for the open-weight (Phase-2) probe runs.
+In-process, batched vLLM backend for the open-weight probe runs.
 
 Uses the vLLM **`LLM` class** directly (offline / in-process) — it loads the weights into
 this process and decodes a whole batch in a single `llm.chat()` call. No server, no HTTP.
-This is the engine the Phase-2 runner (`run_vllm.py`) drives, one model at a time.
+This is the engine the the open-weight runs runner (`run_vllm.py`) drives, one model at a time.
 
 Where the batching comes from (no client code changes needed elsewhere):
   * single-shot — `run_single_shot` builds every (persona x repeat) bundle up front and

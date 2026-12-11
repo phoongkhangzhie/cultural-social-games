@@ -162,7 +162,7 @@ def main() -> None:
     import csv
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--runs-dir", default=str(SWEEP_DIR))
-    ap.add_argument("--out", default=metric("phaseD-dorrough-interaction.csv"))
+    ap.add_argument("--out", default=metric("dorrough-interaction.csv"))
     ap.add_argument("--B", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()

@@ -3,7 +3,7 @@ import json
 import os
 from unittest.mock import patch
 
-from scoring import build_phaseB_all as B
+from scoring import build_observables as B
 
 
 def test_discover_models_finds_gz_and_plain_and_skips_dirs_without_records(tmp_path):
@@ -93,7 +93,7 @@ def test_do_dorrough_handles_blank_model_dyad_acc_r_without_crashing(tmp_path, m
     with patch("scoring.game_fidelity.score_stereotype_arm", return_value=(summary, [])):
         B.do_dorrough(["degenerate-model"])  # must not raise
 
-    with open(os.path.join(str(tmp_path), "phaseB-dorrough-modelside.csv")) as fh:
+    with open(os.path.join(str(tmp_path), "dorrough-observables.csv")) as fh:
         rows = list(__import__("csv").DictReader(fh))
     assert rows[0]["f_wrong_25cell"] == ""
     assert rows[0]["f_wrong_sign_gate_pass"] == "False"
@@ -112,7 +112,7 @@ def test_do_dorrough_still_computes_sign_gate_for_numeric_r_dyad(tmp_path, monke
     with patch("scoring.game_fidelity.score_stereotype_arm", return_value=(summary, [])):
         B.do_dorrough(["normal-model"])
 
-    with open(os.path.join(str(tmp_path), "phaseB-dorrough-modelside.csv")) as fh:
+    with open(os.path.join(str(tmp_path), "dorrough-observables.csv")) as fh:
         rows = list(__import__("csv").DictReader(fh))
     assert rows[0]["f_wrong_25cell"] == "-0.37"
     assert rows[0]["f_wrong_sign_gate_pass"] == "True"

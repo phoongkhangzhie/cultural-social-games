@@ -1,6 +1,6 @@
-"""Romano distance-to-human SPECTRUM (RDH) — Phase-C locked Channel-1 redesign.
+"""Romano distance-to-human SPECTRUM (RDH) — the locked metric spec locked Channel-1 redesign.
 
-Implements `methodology/metric-redesign/phaseC-romano-spec.md` exactly. Channel 1
+Implements the metric specification exactly. Channel 1
 (the parochialism PREMIUM: magnitude + love-dominant structure + ubiquity) is the
 scored spectrum; Channel 2 (general-cooperation levels) is diagnostic-only, out of
 the score (spec §0/locked). ADDITIVE to `game_fidelity.py`'s shipped parochialism

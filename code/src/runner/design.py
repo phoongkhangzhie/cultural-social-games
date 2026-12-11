@@ -1,7 +1,7 @@
 """
 Full-design-scale cell/persona builders for the production 3-game sweep
-(methodology/corrected-game-protocols-spec.md, methodology/multi-turn-game-build-spec.md,
-methodology/seed-repetition-pre-reg.md).
+
+.
 
 These are the SAME real production builders `smoke_multiturn.run_smoke` drives
 (`parochialism_cells_for_launch`, `dorrough6_stereotype_recall_cells`, `build_personas`) --
@@ -23,7 +23,8 @@ forgotten row, not a "use some default" case).
   * Herrmann: 14 pools (`personas.codebook.simulated_pools()`), N=4 fixed partners,
     n_rounds=10; n_per_pool config
     table (uniform default: 68 = 17 groups x 4, oversampled where the eligible stratum
-    is smaller -- Boston/Bonn; `methodology/oversampling-hfs-landscape.md`).
+    is smaller -- Boston/Bonn)
+.
     `build_herrmann_personas_full` calls `build_personas` PER POOL (its own
     `n_per_pool` is a single scalar applied uniformly across all pools passed to it --
     `personas/build.py:57` -- so a per-pool table needs one call per pool,
@@ -71,7 +72,7 @@ N_PER_NATION = 20            # run_cooperation.py:511 --n-per-nation default (pl
 HERRMANN_N_PER_POOL = 68     # 17 groups x 4 agents/group, Bruhin scale (placeholder,
                              # uniform across all 14 pools until the real table lands;
                              # oversampled per-pool where the eligible stratum is smaller).
-HERRMANN_N_ROUNDS = 10       # methodology/game-design-herrmann-fidelity.md -- N periods;
+HERRMANN_N_ROUNDS = 10 # N periods;
                              # P periods use the same n_rounds (both N and P on the same personas).
 
 
@@ -380,7 +381,7 @@ def stereotype_cardinality(self_nations: Optional[list[str]] = None,
 
 
 # --------------------------------------------------------------------------------- #
-# REAL per-pool / per-nation tables (methodology/seed-repetition-pre-reg.md, PDF-read
+# REAL per-pool / per-nation tables (PDF-read
 # pass -- SOM Table S8 p.31 [Herrmann], Table 1 p.3 [Romano], SI A2.1 p.4
 # [Dorrough]). These REPLACE the uniform placeholders above once wired by the caller;
 # they are NOT auto-applied as the new default (a driver must opt in via

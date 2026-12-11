@@ -1,7 +1,8 @@
 """
 Verbatim-anchored text blocks for the Herrmann multi-turn conversation
-(methodology/multi-turn-game-build-spec.md Section 3, methodology/verbatim-
-instructions-spec.md Section 1). Every string here is the DIRECT successor of a
+(
+instructions-spec.md Section 1)
+. Every string here is the DIRECT successor of a
 proposed string in one of those two specs -- cited inline. Distinct from
 `games/pgg_prompt.py` (the single-shot, injected-state transport this build
 supersedes for the multi-turn path) so the existing single-shot call sites are

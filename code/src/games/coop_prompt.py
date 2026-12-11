@@ -103,7 +103,7 @@ _SYMMETRIC_INFO_CLAUSE_DORROUGH = (
 # item 10): previously only prepended on the BEHAVIOR screen -- the expectation
 # screen silently dropped the same-cell observability context.
 #
-# R-D2 fix (romano-construct BLOCKING, per methodology/verbatim-
+# R-D2 fix (romano-construct BLOCKING, per -
 # instructions-spec.md Section 2.3 and Romano et al. 2021 SI pp.30/34, read this
 # session): restores the paper's VERBATIM mutual "your AND your partner's
 # decision" framing and the public condition's actual reputational vividness --

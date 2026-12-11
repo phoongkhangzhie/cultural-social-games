@@ -7,6 +7,7 @@ Real-data integration checks skip when the licensed .dta files aren't present
 and herrmann's slow-regen skip). The hermetic parts (registry lookup errors,
 `status="anchor_only"`/no-source skip) run everywhere.
 """
+import pathlib
 import os
 
 import pytest
@@ -22,7 +23,7 @@ from personas.respondent import Respondent
 from personas.render import render_seed
 
 _REPO_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-_IVS_DIR = os.environ.get("CSB_IVS_DIR", os.path.expanduser("~/research_vault/datasets/ivs"))
+_IVS_DIR = os.environ.get("CSB_IVS_DIR", str(pathlib.Path(__file__).resolve().parents[3] / "data" / "ivs"))
 WVS_PATH = os.path.join(_IVS_DIR, "Trends_VS_1981_2022_Stata_v4_1.dta")
 EVS_PATH = os.path.join(_IVS_DIR, "ZA7503_v3-0-0.dta")
 _HAVE_IVS = os.path.isfile(WVS_PATH) and os.path.isfile(EVS_PATH)

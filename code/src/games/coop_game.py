@@ -75,7 +75,7 @@ DEFAULT_COOP_GAME = CoopGameConfig()   # parochialism: 0..10, continuous (step=1
 # 11-point scale) -- the stereotype-recall-expectation-behavior game's config,
 # used for BOTH its expectation and behavior stages ( fix: the old
 # 0..10 scale quantized the paper's ~12/100 = 1.2/10 between-nation spread
-# below integer resolution -- see methodology/stereotype-recall-fidelity-
+# below integer resolution -- see -
 # metric-design.md's `f_exp_level` cross-scale-rescale flag).
 STEREOTYPE_COOP_GAME = CoopGameConfig(endowment=100, step=10)
 

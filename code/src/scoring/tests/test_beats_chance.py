@@ -8,13 +8,13 @@ from scoring import beats_chance as bc
 
 def _write(tmp_path, base_hi, model_rows):
     """base_hi: {game: boot_hi}. model_rows: list of (model, game, col, point, lo, hi)."""
-    with open(tmp_path / "phaseD-random-baseline.csv", "w", newline="") as fh:
+    with open(tmp_path / "random-baseline.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["model", "game", "score_col", "point_recomputed", "boot_lo",
                     "boot_hi", "boot_median", "ci_width"])
         for g, col in bc.GAMES:
             w.writerow(["random-uniform", g, col, 0.0, 0.0, base_hi[g], 0.0, base_hi[g]])
-    with open(tmp_path / "phaseD-nulldefense-score-cis.csv", "w", newline="") as fh:
+    with open(tmp_path / "score-confidence-intervals.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["model", "game", "score_col", "point_committed", "point_recomputed",
                     "boot_lo", "boot_hi", "boot_median", "ci_width"])

@@ -118,7 +118,7 @@ def main() -> None:
     import csv
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--runs-dir", default=str(SWEEP_DIR))
-    ap.add_argument("--out", default=metric("phaseD-romano-f2signed.csv"))
+    ap.add_argument("--out", default=metric("romano-breadth.csv"))
     ap.add_argument("--B", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()

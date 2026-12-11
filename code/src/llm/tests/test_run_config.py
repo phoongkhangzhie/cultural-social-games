@@ -1,5 +1,5 @@
 """Hermetic tests for the RUN-CONFIG registry (games/run_config.py) --
-methodology/thinking-mode-policy.md is the source of truth this encodes.
+ is the source of truth this encodes.
 No GPU, no network, no subprocess."""
 from __future__ import annotations
 

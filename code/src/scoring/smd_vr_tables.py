@@ -41,11 +41,11 @@ Per-variable VR columns (all six now banked at the same persona/subject-within-g
   Dorrough Exp/Trf = dorrough_expectation / dorrough_transfer
 
 Sources (read-only):
-  methodology/metric-redesign/raw-behavior-mean-variance.csv   (per-country mean/sd)
-  methodology/metric-redesign/within-group-variance-VR.csv     (banked per-model VR,
+  raw-behavior-mean-variance.csv   (per-country mean/sd)
+  within-group-variance-VR.csv     (banked per-model VR,
       extended with romano_coop_in / romano_coop_out by romano_coop_vr.py)
 Output (committed):
-  methodology/metric-redesign/per-model-per-variable-SMD.csv
+  per-model-per-variable-SMD.csv
 
 Sequential single process (tiny data); no multiprocessing.
 """
@@ -58,8 +58,7 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-REPO = Path(__file__).resolve().parents[3]  # .../cultural-social-sim
-MR = REPO / "methodology" / "metric-redesign"
+from scoring.paths import METRICS_DIR as MR
 RAW_CSV = MR / "raw-behavior-mean-variance.csv"
 VR_CSV = MR / "within-group-variance-VR.csv"
 OUT_SMD_CSV = MR / "per-model-per-variable-SMD.csv"

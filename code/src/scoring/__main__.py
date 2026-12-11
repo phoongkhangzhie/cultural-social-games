@@ -9,9 +9,9 @@ safe and idempotent.
 The stage has an order because the extractors read the per-model observables
 built by the first step, and the final scorer reads all of them:
 
-    build_phaseB_all        per-model observables for all three games
+    build_observables        per-model observables for all three games
     *_extract               per-game pass-throughs (refusals, W, F2, dispersion)
-    build_phaseD_scored     the per-model S_pgg / S_par / S_ste table
+    build_scores     the per-model S_pgg / S_par / S_ste table
 
 Inputs and outputs resolve through `scoring.paths` (override with CSB_SWEEP_DIR /
 CSB_METRICS_DIR). Use --only to run a single step when iterating on one metric,
@@ -27,11 +27,11 @@ import time
 from scoring.paths import METRICS_DIR, SWEEP_DIR
 
 STEPS = [
-    ("build_phaseB_all",              "per-model observables, full roster"),
-    ("romano_f2signed_extract",       "Romano: signed-confidence breadth facet"),
-    ("dorrough_extract",              "Dorrough: per-model observables + dispersion"),
-    ("dorrough_interaction_extract",  "Dorrough: additive-continuous interaction"),
-    ("build_phaseD_scored",           "final S_pgg / S_par / S_ste table"),
+    ("build_observables",            "per-model behaviour, all three games"),
+    ("romano_f2signed_extract",      "PCG: breadth of the in-group premium across nations"),
+    ("dorrough_extract",             "CSG: expectation spread per model"),
+    ("dorrough_interaction_extract", "CSG: sender-by-receiver interaction"),
+    ("build_scores",                 "the three fidelity scores"),
 ]
 
 

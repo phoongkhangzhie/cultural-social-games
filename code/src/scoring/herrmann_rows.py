@@ -13,7 +13,7 @@ other group member) with columns matching `herrmann_audit.load()`:
     p, city, mgroupid, groupid, subjectid, period,
     senderscontribution, otherscontribution, punishment, recpun, civic, ruleoflaw
 
-Conventions (faithful to methodology/herrmann-metrics-reference.md / herrmann_audit.add_derived):
+Conventions (faithful to herrmann_audit.add_derived):
 * `p` is "P-experiment" / "N-experiment".
 * For the N condition there is no punishment: `punishment` is NaN (so antisocial/
   free-riding means and the Tobit ignore N rows; `pool_contribution(df,"N")` still

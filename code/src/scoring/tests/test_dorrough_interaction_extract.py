@@ -1,6 +1,7 @@
 import gzip
 import json
 import math
+import pathlib
 import os
 import tempfile
 
@@ -148,9 +149,9 @@ def compute_interaction_for_model_from_records(recs):
 # DC_HUMAN_FULL reproducibility -- re-derive (not hand-copy) from raw, same
 # discipline as the other frozen human anchors in this pipeline.
 # --------------------------------------------------------------------------- #
-_RAW_AVAILABLE = os.path.exists(os.path.expanduser(
-    "~/research_vault/datasets/dorrough-glockner-2016-cooperation/experiment1_for_analysis.xls"))
-_SKIP_REASON = "raw Dorrough xls not present (worktree/CI without research_vault data)"
+_RAW_AVAILABLE = (pathlib.Path(__file__).resolve().parents[3]
+                  / "data" / "dorrough-glockner-2016-cooperation").exists()
+_SKIP_REASON = "raw Dorrough dataset not present; see the README on obtaining it"
 
 
 @pytest.mark.skipif(not _RAW_AVAILABLE, reason=_SKIP_REASON)

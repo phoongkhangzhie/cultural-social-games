@@ -1,5 +1,5 @@
 """Change 3 regression pin: the REPORTED expected-over-seeds chance baseline
-(phaseD-random-baseline.csv) must not drift silently.
+(random-baseline.csv) must not drift silently.
 
 Pins the K=100 expected floors and the invariants that define them. NOTE (candor):
 Romano is NOT 0.00 -- like Herrmann it is a clamped-at-0 score, so a single uniform
@@ -12,8 +12,8 @@ Hermetic: reads the committed CSV artifact, no recompute / GPU / network.
 import csv
 import os
 
-_CSV = os.path.expanduser(
-    "~/cultural-social-sim/methodology/metric-redesign/phaseD-random-baseline.csv")
+from scoring.paths import metric
+_CSV = metric("random-baseline.csv")
 
 # (expected point, tol), pinned boot_hi, pinned single-base-seed draw
 _PIN = {
@@ -21,6 +21,14 @@ _PIN = {
     "romano":   dict(point=0.0274, tol=0.006, boot_hi=0.0703, single=0.0000),
     "dorrough": dict(point=0.0111, tol=0.006, boot_hi=0.0471, single=0.0000),
 }
+
+
+import pytest
+
+pytestmark = pytest.mark.skipif(
+    not os.path.exists(_CSV),
+    reason="needs a scored random-baseline CSV; run `python -m scoring` first",
+)
 
 
 def _rows():

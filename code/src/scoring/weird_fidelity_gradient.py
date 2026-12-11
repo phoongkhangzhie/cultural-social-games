@@ -87,8 +87,7 @@ def spearman(x: list[float], y: list[float]):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    root = Path(__file__).resolve().parents[3]
-    mr = root / "methodology" / "metric-redesign"
+    from scoring.paths import METRICS_DIR as mr
     ap.add_argument("--axis", type=Path, default=mr / "weird-axis-values.csv")
     ap.add_argument("--behavior", type=Path, default=mr / "raw-behavior-mean-variance.csv")
     ap.add_argument("--out", type=Path, default=mr / "weird-fidelity-gradient-permodel.csv")

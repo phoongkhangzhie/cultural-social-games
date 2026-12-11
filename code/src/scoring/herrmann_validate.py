@@ -1,4 +1,4 @@
-"""Score a simulated Herrmann run against the human targets, per methodology/hfs-validation-pre-registration.md.
+"""Score a simulated Herrmann run against the human targets, per .
 
 Every metric is computed by the **audited** `herrmann_audit.py` functions, run on the
 sim dyad-rows AND on the human deposit — identical code both sides (spec §4/§6.6).

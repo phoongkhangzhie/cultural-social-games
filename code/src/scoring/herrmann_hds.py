@@ -1,18 +1,18 @@
 """Herrmann distance-to-human SPECTRUM (HDS) -- HARDENED locked 3-facet form.
 
-Implements `methodology/metric-redesign/panel-herrmann-metric-HARDENED.md`, which
+Implements `panel-herrmann-metric-HARDENED.md`, which
 SUPERSEDES `panel-herrmann-metric-design.md` on exactly two points -- the `HDS_CEIL`
 normalization convention (two-sided -> one-sided) and the pool-coverage rule
 (`AP_ORDER_MIN_POOLS=3` hollow-cell guard -> outcome-blind frozen-14 with a >=13/14
 gate + `(n_valid/14)**2` attenuation). The 3-facet-product combination and facet
 definitions are otherwise unchanged from the design doc (which itself replaced the
-discarded Phase-C 5-facet grouped-geomean form -- see that doc's red-team §5/§6).
-ADDITIVE to `scoring/herrmann_fidelity.py` (the shipped 4-facet HFS) -- this is the panel-
+discarded the locked metric spec 5-facet grouped-geomean form -- see that doc's red-team §5/§6).
+The graded scorer for PGGP -- this is the
 redesign scorer, not the production landscape scorer.
 
 RE-ANCHORED (metric re-anchor): every split-half-ceiling divisor is
 REMOVED from the graded scalar. `S_pgg` (the module keeps the field name `HDS_raw` for
-backward compatibility with `build_phaseD_scored.py`/the committed CSV headers) is now a
+backward compatibility with `build_scores.py`/the committed CSV headers) is now a
 STRICT [0,1] score where 1 = perfect reproduction of the human anchor and 0 = flat null --
 NOT "1 = the human split-half self-consistency ceiling" (the OLD convention, which let
 scores exceed 1 and needed a `pct_human`/`HDS_CEIL`/plausibility-band apparatus to police
@@ -62,7 +62,49 @@ import math
 import os
 from dataclasses import dataclass
 
-from scoring.herrmann_fidelity import _clip01, _sym_logratio, _asym_hinge, asym_ratio
+# Facet transforms, inlined from the retired 4-facet scorer.
+def _clip01(x: float) -> float:
+    return max(0.0, min(1.0, x))
+def _sym_logratio(x: float, anchor: float) -> float:
+    """Symmetric log-ratio fidelity: 1 at x==anchor, decaying for both x<anchor and x>anchor.
+    0 for a non-positive / non-finite ratio (a floored or degenerate facet)."""
+    if not math.isfinite(x) or x <= 0:
+        return 0.0
+    return math.exp(-abs(math.log(x / anchor)))
+def _asym_hinge(ratio: float, anchor: float) -> float:
+    """One-sided HINGE fidelity for the variance-asymmetry facet (Pass-2 item 8, decision Q1).
+
+    The paper's CENTRAL claim is DIRECTIONAL: antisocial punishment varies enormously across
+    societies while free-rider punishment does NOT (var(AP) >> var(FRP)). ratio = CV(AP)/CV(FRP).
+    The old symmetric symlog PERVERSELY floored the STRONGEST correct form: cv_frp -> 0 (FRP
+    perfectly constant, AP variable) sends ratio -> inf and symlog -> 0, i.e. it penalized a sim for
+    being MORE asymmetric than human -- exactly reproducing (and over-reproducing) the paper's claim.
+
+    The hinge rewards the correct-direction inequality and penalizes ONLY under-asymmetry / wrong
+    direction:
+      * ratio >= anchor  (incl. +inf when cv_frp->0 with cv_ap>0, the strongest correct form) -> 1.0
+      * 0 < ratio < anchor -> linear ratio/anchor (== the symlog under-side): decays as AP variance
+        shrinks toward FRP variance; -> 0 as AP variance vanishes or FRP out-varies AP (wrong dir).
+      * ratio <= 0 -> 0.0   (degenerate/negative)
+      * nan (both CVs degenerate) -> nan
+    """
+    if ratio == float("inf"):
+        return 1.0
+    if not math.isfinite(ratio):
+        return float("nan")            # nan: both CVs degenerate -> facet undefined
+    if ratio <= 0:
+        return 0.0
+    return 1.0 if ratio >= anchor else ratio / anchor
+def asym_ratio(cv_ap: float, cv_frp: float) -> float:
+    """R = CV(AP)/CV(FRP) across pools (ddof-invariant — the sd factors cancel in the ratio).
+    inf when FRP is perfectly constant across pools (cv_frp==0) and AP varies (-> f_asym 1.0 under
+    the Pass-2 hinge: FRP constant + AP variable is the STRONGEST correct form of var(AP)>>var(FRP),
+    the paper's own claim, so it earns full credit); nan when both are degenerate."""
+    if not (math.isfinite(cv_ap) and math.isfinite(cv_frp)):
+        return float("nan")
+    if cv_frp <= 0:
+        return float("inf") if cv_ap > 0 else float("nan")
+    return cv_ap / cv_frp
 
 # --------------------------------------------------------------------------------- #
 # Frozen anchors -- reproduced from raw HerrmannThoeniGaechterDATA.dta this session
@@ -83,7 +125,7 @@ from scoring.herrmann_fidelity import _clip01, _sym_logratio, _asym_hinge, asym_
 # environment with no `results/` tree).
 _ANCHORS_JSON = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-    "results", "phaseB_herrmann", "human_anchors_frozen14.json")
+    "results", "herrmann_observables", "human_anchors_frozen14.json")
 
 
 def _load_f_ap_ceil() -> float:

@@ -1,7 +1,7 @@
 """
 `TwoTurnGame` -- the shared `Game` ABC port for Romano (parochialism) and
 Dorrough & Glockner (stereotype_recall), the two 2-turn coop games
-(methodology/games-engine-architecture.md Section 2.3, migration Step 3).
+.
 
 Ports `cooperation.conversation_driver.run_two_turn`'s exact flow onto the
 `Game` ABC: `build_conversations` seeds one `Conversation` per (persona, cell)

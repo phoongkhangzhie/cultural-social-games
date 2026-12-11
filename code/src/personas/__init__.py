@@ -30,6 +30,6 @@ Design invariants, enforced by tests:
   * granularity is an explicit factor ("verbatim" default, "graded" comparison).
 
 Design rationale lives in the note directories, not here: see
-`methodology/persona-redesign/` for the persona construction and `methodology/`
+ for the persona construction and
 for the pre-registration notes.
 """

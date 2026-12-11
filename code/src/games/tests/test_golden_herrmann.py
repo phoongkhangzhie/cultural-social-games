@@ -1,7 +1,7 @@
 """
 Golden-master characterization test for Herrmann -- `games.herrmann.HerrmannGame`
-driven by `games.engine.Runner` (methodology/games-engine-architecture.md
-Section 2.3, migration Step 2). Asserts BYTE-IDENTICAL (prompts, records)
+driven by `games.engine.Runner`
+. Asserts BYTE-IDENTICAL (prompts, records)
 against the frozen golden fixtures captured (migration Step 0) from the
 pre-refactor `herrmann.conversation_driver.run_herrmann_multiturn` smoke
 reference -- proving the port did not change a single byte of output. The

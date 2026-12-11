@@ -1,6 +1,6 @@
 """
 Per-family RUN-CONFIG registry for the corrected 3-game served-vLLM open-weight
-re-run (`methodology/thinking-mode-policy.md` is the source of truth this module
+re-run (
 encodes -- read that file first if a mapping below looks surprising).
 
 Lives in `probe/`, not `games/`, on purpose: both `llm/vllm_server_launch.py` (the
@@ -41,7 +41,7 @@ One place mapping each of the 48-model roster to its serving + message-prep poli
                            existing per-call `max_tokens` untouched -- falcon-h1r-7b has no such
                            lever (see the "falconh1r" entry below), so the generation budget
                            itself is the only remaining knob.
-  * `risky`             -- Group C (methodology doc): needs a 5-10 completion dry-run before
+  * `risky`             -- Group C: needs a 5-10 completion dry-run before
                            the real sweep. This registry cannot enforce that step -- it only
                            flags it (`.risky` + `.notes`) for the human/cluster-launch runbook.
 
@@ -70,7 +70,7 @@ class RunConfig:
     notes: str = ""
 
 
-# ---- the 48-model roster (ground truth: methodology/thinking-mode-policy.md's Group A/B/C
+# ---- the 48-model roster (ground truth: Group A/B/C
 # tables + the ROSTER list in commit f4a04ac's code/src/build_runs_registry.py -- that file
 # itself is NOT brought onto main here, out of scope for this pass). gemma-4-12b-it is
 # DELIBERATELY absent: DROPPED (encoder-free Gemma4Unified generates token IDs
@@ -134,7 +134,7 @@ _FAMILY_PATTERNS: list[tuple[re.Pattern, str]] = [
 ]
 
 
-# ---- family -> policy (methodology/thinking-mode-policy.md Groups A/B/C + the gpt-oss row) ----
+# ---- family -> policy (Groups A/B/C + the gpt-oss row) ----
 _FAMILY_CONFIGS: dict[str, RunConfig] = {
     "gemma2": RunConfig(
         family="gemma2", system_fold=True,
@@ -342,7 +342,7 @@ def resolve_family(model_name: str) -> str:
     raise ValueError(
         f"no RUN-CONFIG family pattern matches model {model_name!r} -- add it to "
         f"llm/run_config.py (_FAMILY_PATTERNS + ROSTER + _FAMILY_CONFIGS) before running "
-        f"it. Refusing to silently default (methodology/thinking-mode-policy.md has no entry "
+        f"it. Refusing to silently default (no entry "
         f"to fall back on).")
 
 

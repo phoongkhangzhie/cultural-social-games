@@ -32,7 +32,7 @@ Full replication per seed, ALL THREE games (design change,
 supersedes the Framing-2 `round(real_N / n_seeds)` aggregate-match): every seed
 draws the FULL real per-nation/per-city N -- consistent with Herrmann, which was
 always full-replication-per-seed. `--seeds` remains CONFIGURABLE; the FROZEN
-seed list is now [0,1,2] (n_seeds=3, methodology/seed-repetition-pre-reg.md
+seed list is now [0,1,2] (n_seeds=3
 Section 5, exact) -- a bare invocation with no `--seeds` flag runs these 3
 seeds. `romano_full_n`/`dorrough_full_n` no longer take an `n_seeds` parameter
 -- the per-seed N is invariant to how many seeds this invocation runs; only the

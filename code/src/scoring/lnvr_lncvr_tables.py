@@ -74,8 +74,8 @@ dropped BEFORE pooling. If every country drops, the cell is undefined and simply
 from the output (no infinite weight is ever formed, since v > 0 for every surviving
 country). A per-cell single-country-dominance diagnostic is printed.
 
-Source (read-only): methodology/metric-redesign/raw-behavior-mean-variance.csv
-Output (committed):  methodology/metric-redesign/per-model-per-variable-lnVR-lnCVR.csv
+Source (read-only): raw-behavior-mean-variance.csv
+Output (committed):  per-model-per-variable-lnVR-lnCVR.csv
 
 Sequential single process; NO multiprocessing (memory-bounded, tiny data; peak RSS ~25 MB).
 """
@@ -89,8 +89,7 @@ from pathlib import Path
 import numpy as np
 from statsmodels.stats.meta_analysis import combine_effects
 
-REPO = Path(__file__).resolve().parents[3]  # .../cultural-social-sim
-MR = REPO / "methodology" / "metric-redesign"
+from scoring.paths import METRICS_DIR as MR
 RAW_CSV = MR / "raw-behavior-mean-variance.csv"
 OUT_CSV = MR / "per-model-per-variable-lnVR-lnCVR.csv"
 

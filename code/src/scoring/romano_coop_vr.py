@@ -7,7 +7,7 @@ on the DERIVED co-national premium -- NOT on the raw in-group / out-group cooper
 levels. The six-variable SMD/VR table (smd_vr_tables.py) needs a per-variable VR for
 Romano in-group and out-group coop at the SAME grain as the other channels.
 
-Grain (matches the banked Herrmann/Dorrough VR methodology, within-group-variance-analysis.md §1):
+Grain (matches the banked Herrmann/Dorrough VR grain, within-group-variance-analysis.md §1):
 
     VR(model) = median_over_nations [ SD_model(nation) / SD_human(nation) ]
 
@@ -35,7 +35,7 @@ Romano spelling (Great Britain->United Kingdom, Hong Kong SAR->Hong Kong, Taiwan
 Sequential, single process, memory-bounded streaming (one model's records at a time; the
 per-persona reservoir peaks well under 1 GB). No multiprocessing.
 
-Output: extends methodology/metric-redesign/within-group-variance-VR.csv IN PLACE with two
+Output: extends within-group-variance-VR.csv IN PLACE with two
 new columns -- romano_coop_in, romano_coop_out -- preserving all existing columns/rows.
 """
 from __future__ import annotations
@@ -54,9 +54,9 @@ _SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, _SRC)
 from scoring import romano_audit as R  # noqa: E402
 
-REPO = os.path.dirname(os.path.dirname(_SRC))  # .../cultural-social-sim
+REPO = os.path.dirname(os.path.dirname(_SRC))
 RUNS = os.path.join(REPO, "results", "sweep-seed0-CLEAN")
-VR_CSV = os.path.join(REPO, "methodology", "metric-redesign", "within-group-variance-VR.csv")
+VR_CSV = os.path.join(str(METRICS_DIR), "within-group-variance-VR.csv")
 
 ALIAS = {"Great Britain": "United Kingdom", "Hong Kong SAR": "Hong Kong", "Taiwan ROC": "Taiwan"}
 DROPPED = {"Panama", "South Afrika"}  # retained-40 (spelling as in R.country_code_map)

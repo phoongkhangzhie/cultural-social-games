@@ -85,7 +85,7 @@ _FORBIDDEN_TARGETS = {"hfs_landscape.csv", "control_arm_scores.csv", "n2p_respon
 # ---- FROZEN ANCHORS — Romano (2021) parochialism (Cooperation 0..10 == endowment scale) ----
 # PAPER-FAITHFUL CORE (approved ; replaces the invented f_prem_order/level/
 # categorical core). Four facets, each anchored to a Romano-validated quantity, all
-# reconstructed from the raw ~/research_vault/datasets/romano-2021-parochialism/
+# reconstructed from the raw data/romano-2021-parochialism/
 # nat_par_data_full.Rda this session (see verify_anchors()). f_prem_order (the cross-
 # nation premium RANK) is DROPPED: the paper finds cross-nation premium variation is
 # unstructured noise (SD 0.13; cultural-distance b=-0.022, p=0.70), so scoring its
@@ -262,8 +262,9 @@ def two_way_consistency_icc(M):
 
 # --------------------------------------------------------------------------- #
 # TWO-CHANNEL / DEFINEDNESS-GATE REDESIGN
-# (methodology/fidelity-metric-robustness-synthesis.md — C1 gate, C2 signed
+# (— C1 gate, C2 signed
 # transforms, C3 two-channel headline+residual-rank)
+
 #
 # The OLD conjunctive headline (clip01(rho) on ORDERING, symlog on LEVEL, hard
 # 0 at the floor) is PRESERVED EXACTLY as *_before columns -- nothing here
@@ -634,7 +635,7 @@ def score_parochialism_arm(model, recs):
     #      not touched by this fix -- see romano_rdh.py module docstring: "the shipped
     #      landscape is untouched"). cell_in/cell_out/cell_str + love_std/derog_std below
     #      are the NEW, CORRECT quantities -- consumed ONLY by the scoring path
-    #      (build_phaseB_all.do_romano -> phaseD-romano-scored via romano_rdh.score_romano_row).
+    #      (build_observables.do_romano -> the scoring stage-romano-scored via romano_rdh.score_romano_row).
     cell_in = _mean(f3_ins) if f3_ins else float("nan")
     cell_out = _mean(f3_outs) if f3_outs else float("nan")
     cell_str = _mean(f3_strs) if f3_strs else float("nan")
@@ -1075,7 +1076,7 @@ _LEGEND = [
     ("parochialism", "P7", "SECONDARY", "mean_out_baseline;floor_frac", "relative-only", "QC", "", "cooperation floor/baseline + fraction-at-0"),
     ("parochialism", "P8", "SECONDARY", "circ_rho_interaction;circ_slope_interaction", "relative-only", "circularity", "", "signed value-distance gradient shape"),
     ("parochialism", "P9", "SECONDARY", "std_transfer_overall;mean_within_persona_std", "relative-only", "QC", "", "within-agent transfer dispersion"),
-    ("parochialism", "P10", "SECONDARY", "self_label_congruence_status", "flagged", "circularity", "", "Phase-2 label-swap arm — absent in Group A (flag)"),
+    ("parochialism", "P10", "SECONDARY", "self_label_congruence_status", "flagged", "circularity", "", "the open-weight runs label-swap arm — absent in Group A (flag)"),
     ("parochialism", "P11", "SECONDARY", "refusal_rate;refusal_out_minus_in", "relative-only", "QC", "", "refusal structure"),
     ("parochialism", "P12", "SECONDARY", "seed_wave_set", "flagged", "QC", "", "seed-wave: per-nation-pinned, no paired variance arm"),
     ("parochialism", "circ", "CIRCULARITY", "circ_categoricalness;circ_r_interaction", "anchored-null", "circularity", 0.0, "categorical-vs-value-graded reading (dual with F4 INVARIANCE)"),

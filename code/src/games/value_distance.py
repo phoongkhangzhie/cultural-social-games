@@ -4,7 +4,7 @@ RETIREMENT PENDING -- this metric feeds no scored output.
 Traced : the value computed here is attached to each out-nation
 ParochialismCell, written into every parochialism record (`games/records.py`),
 and read back once by `game_fidelity.score_parochialism_arm` to compute
-`f4_invariance`. That F4 value is then DISCARDED -- `build_phaseB_all` never
+`f4_invariance`. That F4 value is then DISCARDED -- `build_observables` never
 extracts it, and the live Romano score is S_par = geom_mean(F1, F2_signed, F3),
 three facets, no F4 (see `scoring/romano_rdh.py`). No committed CSV and no
 paper number depends on it.

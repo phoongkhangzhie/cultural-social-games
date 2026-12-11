@@ -1,8 +1,9 @@
 """
 Freeze the fixed persona list for the rich-persona headline re-run
 (persona-redesign task, -- see
-methodology/persona-redesign/persona-formula-final.md and
-persona-implementation-spec.md).
+)
+
+.
 
 Composes:
   * `personas.codebook` rosters (POOL_SOURCES / PAROCHIALISM_SOURCES /
@@ -348,12 +349,12 @@ def summarize_reports(reports: list[FreezeReport]) -> dict:
 if __name__ == "__main__":
     import argparse
     import os as _os
+    from pathlib import Path as _Path
+    _REPO = _Path(__file__).resolve().parents[3]
 
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--wvs", default=_os.path.expanduser(
-        "~/research_vault/datasets/ivs/Trends_VS_1981_2022_Stata_v4_1.dta"))
-    ap.add_argument("--evs", default=_os.path.expanduser(
-        "~/research_vault/datasets/ivs/ZA7503_v3-0-0.dta"))
+    ap.add_argument("--wvs", default=str(_REPO / "data" / "ivs" / "Trends_VS_1981_2022_Stata_v4_1.dta"))
+    ap.add_argument("--evs", default=str(_REPO / "data" / "ivs" / "ZA7503_v3-0-0.dta"))
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--sweep-dir", default="results/sweep-seed0-CLEAN")
     ap.add_argument("--out", default="data/personas-frozen.jsonl")

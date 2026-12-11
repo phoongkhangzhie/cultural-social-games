@@ -7,7 +7,7 @@ Mirrors `herrmann_audit.py` / `romano_audit.py`'s pattern (load -> reconstruct -
 assert published guards). Data lives in the CENTRAL datasets store, not this repo
 ( rule -- see DEVLOG.md ):
 
-    ~/research_vault/datasets/dorrough-glockner-2016-cooperation/
+    data/dorrough-glockner-2016-cooperation/
         experiment1_for_analysis.xls   (Study 1 raw, per-participant x 6 partners)
         PNAS_Revision_Study1.do        (the authors' Stata analysis script)
 
@@ -65,13 +65,15 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from scoring.paths import REPO
+
 import numpy as np
 import pandas as pd
 from scipy import stats
 
 DATA_DIR = Path(os.environ.get(
     "DORROUGH_DATA_DIR",
-    os.path.expanduser("~/research_vault/datasets/dorrough-glockner-2016-cooperation"),
+    str(REPO / "data" / "dorrough-glockner-2016-cooperation"),
 ))
 EXPERIMENT1_PATH = DATA_DIR / "experiment1_for_analysis.xls"
 

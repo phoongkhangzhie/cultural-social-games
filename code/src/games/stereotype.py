@@ -1,7 +1,7 @@
 """
 `StereotypeGame` -- Dorrough & Glockner (2016) stereotype-recall-expectation-
-behavior, ported onto `TwoTurnGame` (methodology/games-engine-architecture.md
-Section 2.3, migration Step 3). Thin subclass: fixes
+behavior, ported onto `TwoTurnGame`
+. Thin subclass: fixes
 `game="stereotype_recall"` and defaults `cfg=STEREOTYPE_COOP_GAME` (the
 0-100-in-steps-of-10 native scale) -- all behavior lives in `TwoTurnGame`,
 shared with `ParochialismGame`.

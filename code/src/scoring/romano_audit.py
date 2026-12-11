@@ -7,7 +7,7 @@ Mirrors `herrmann_audit.py`'s pattern (load -> reconstruct -> assert published
 guards) rather than inventing a new one. Data lives in the CENTRAL
 datasets store, not this repo ( rule -- see DEVLOG.md ):
 
-    ~/research_vault/datasets/romano-2021-parochialism/
+    data/romano-2021-parochialism/
         nat_par_data_full.Rda                        (per-respondent, R format)
         cultural_distance2.xlsx                       (bilateral cultural distance)
         SupplementaryFigure_1_source_data.xlsx         (Fig 1 source data, 42 nations)
@@ -43,13 +43,15 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from scoring.paths import REPO
+
 import numpy as np
 import pandas as pd
 from scipy import stats
 
 DATA_DIR = Path(os.environ.get(
     "ROMANO_DATA_DIR",
-    os.path.expanduser("~/research_vault/datasets/romano-2021-parochialism"),
+    str(REPO / "data" / "romano-2021-parochialism"),
 ))
 NAT_PAR_PATH = DATA_DIR / "nat_par_data_full.Rda"
 CULTURAL_DISTANCE_PATH = DATA_DIR / "cultural_distance2.xlsx"

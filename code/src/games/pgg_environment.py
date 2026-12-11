@@ -71,7 +71,7 @@ def build_fixed_groups(personas, cfg: GameConfig = DEFAULT_GAME,
     confidence items OUT, since they proxy the rule-of-law predictor). None = full battery;
     an EMPTY set/frozenset (`frozenset()`) renders NO value clauses at all (demographics +
     optional label only — the country-label factorial's cell 1; see
-    experiments/value-seeding-order-label-factorial.md). This is distinct from
+    the experiment notes). This is distinct from
     `seed_mode="none"`, which strips demographics too (the no-persona floor).
 
     `include_label` / `label` — the country-label factorial (cells 1 & 3). Passed straight
@@ -231,8 +231,9 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
     the connection-retry in the batch client (llm.client._retry_read) — that rides through
     transient blips; this survives hard death (process kill, machine sleep, long outage).
 
-    Two horizon notions are deliberately separate (see methodology/hfs-validation-pre-registration.md §2 + the
-    finite-horizon design of Herrmann, where the 10-period count is announced):
+    Two horizon notions are deliberately separate (+ the
+    finite-horizon design of Herrmann, where the 10-period count is announced)
+:
       * `n_rounds`  — how many rounds to EXECUTE this call (where the checkpoint stops).
       * told horizon — what the agent is shown ("Round X of N"). Fixed via `horizon`
         (faithful: commit the eventual length up front, e.g. horizon=20, run 10 today and
@@ -245,7 +246,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
     captures the new boundary state for the next extension.
 
     `include_label` / `label` — country-label factorial (cells 1 & 3, see
-    experiments/value-seeding-order-label-factorial.md). Threaded straight through to
+    the experiment notes). Threaded straight through to
     `build_fixed_groups` (only used when `groups is None` — pre-built groups already have
     their block2 rendered). `label=None` with `include_label=True` is the congruent arm
     (respondent's own country, `POOL_SOURCES[pool].country`); recorded in the returned

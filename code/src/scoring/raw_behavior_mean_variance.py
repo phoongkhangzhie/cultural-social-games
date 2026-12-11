@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Producer for `methodology/metric-redesign/raw-behavior-mean-variance.csv` -- the
+"""Producer for `raw-behavior-mean-variance.csv` -- the
 per-country raw-behavior mean/variance table that underlies the variance (lnVR/Delta)
 subsection and the WEIRD-gradient analysis.
 
@@ -75,7 +75,7 @@ import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 RUNS_DIR = os.path.join(REPO, "results", "sweep-seed0-CLEAN")
-OUT_CSV = os.path.join(REPO, "methodology", "metric-redesign", "raw-behavior-mean-variance.csv")
+OUT_CSV = os.path.join(str(METRICS_DIR), "raw-behavior-mean-variance.csv")
 
 _FIVE_SENDERS = ("Germany", "India", "Japan", "Mexico", "United States")
 _SIX_RECEIVERS = ("Germany", "India", "Israel", "Japan", "Mexico", "United States")

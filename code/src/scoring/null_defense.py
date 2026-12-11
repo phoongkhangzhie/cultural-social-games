@@ -2,9 +2,9 @@
 """Quantitative null-defense for the no-transfer thesis (recompute-only over banked
 records; NO cluster, NO re-inference). Three deliverables:
 
-  1. split-half positive control  -> phaseD-nulldefense-splithalf.csv
-  2. per-score bootstrap CIs       -> phaseD-nulldefense-score-cis.csv
-  3. human-anchor bootstrap CIs    -> phaseD-nulldefense-anchor-cis.csv
+  1. split-half positive control  -> split-half-reliability.csv
+  2. per-score bootstrap CIs       -> score-confidence-intervals.csv
+  3. human-anchor bootstrap CIs    -> human-anchor-intervals.csv
 
 DESIGN (efficiency + resumability):
   * ONE load per model (records.jsonl.gz holds all three games); a per-model, per-game
@@ -37,10 +37,11 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _SRC = os.path.dirname(_HERE)
 sys.path.insert(0, _SRC)
 
-_ROOT = os.path.expanduser("~/cultural-social-sim")
-_MRD = os.path.join(_ROOT, "methodology", "metric-redesign")
-_RUNS = os.path.join(_ROOT, "results", "sweep-seed0-CLEAN")
-_CACHE = os.path.join(_ROOT, "results", "nulldefense-cache")
+from scoring.paths import METRICS_DIR as _MRD_P
+_MRD = str(_MRD_P)
+from scoring.paths import SWEEP_DIR as _SWEEP
+_RUNS = str(_SWEEP)
+_CACHE = str(_SWEEP.parent / "nulldefense-cache")
 
 # ---- shipped scorers / helpers (reused verbatim; never re-derived) ---- #
 from scoring import herrmann_audit as H                                             # noqa: E402
@@ -499,7 +500,7 @@ def bootstrap_scores(model, cache, game, B=1000, seed=0, w_B=1000):
 def _ci(vals, alpha=0.05):
     # Percentile bootstrap CI via np.percentile (default 'linear' interpolation),
     # matching random_baseline.py's np.percentile CIs for consistency across all
-    # bootstrap CIs in the metric-redesign pipeline.
+    # bootstrap CIs in the scoring pipeline.
     if not vals:
         return float("nan"), float("nan"), float("nan")
     arr = np.asarray(vals, dtype=float)
@@ -609,12 +610,12 @@ def _write_outputs(allres):
     import csv
     models = sorted(allres)
     committed = {}
-    with open(os.path.join(_MRD, "phaseD-combined-scored.csv")) as fh:
+    with open(os.path.join(_MRD, "scores.csv")) as fh:
         for row in csv.DictReader(fh):
             committed[row["model"]] = row
 
     # ---- Deliverable 2: per-score bootstrap CIs ---- #
-    cis_path = os.path.join(_MRD, "phaseD-nulldefense-score-cis.csv")
+    cis_path = os.path.join(_MRD, "score-confidence-intervals.csv")
     with open(cis_path, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["model", "game", "score_col", "point_committed", "point_recomputed",
@@ -630,7 +631,7 @@ def _write_outputs(allres):
     print(f"wrote {cis_path}")
 
     # ---- Deliverable 1: split-half per-game reliability ---- #
-    sh_path = os.path.join(_MRD, "phaseD-nulldefense-splithalf.csv")
+    sh_path = os.path.join(_MRD, "split-half-reliability.csv")
     n_split = len(allres[models[0]]["split"]["herrmann"])
     with open(sh_path, "w", newline="") as fh:
         w = csv.writer(fh)

@@ -1,6 +1,6 @@
 """Two-channel / definedness-gate redesign for game_fidelity.py.
 
-Spec: methodology/fidelity-metric-robustness-synthesis.md (C1 definedness gate,
+Spec:  (C1 definedness gate,
 C2 signed unclipped transforms, C3 two-channel headline+residual-rank).
 
 Covers, per game (parochialism + stereotype_recall):

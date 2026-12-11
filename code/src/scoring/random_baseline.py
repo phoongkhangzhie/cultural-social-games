@@ -56,7 +56,7 @@ unparseable action -- it has FULL design coverage). This guarantees identical
 design units / persona structure / N.
 
 Outputs:
-  methodology/metric-redesign/phaseD-random-baseline.csv   (same columns as the
+  random-baseline.csv   (same columns as the
      null-defense score-cis deliverable, restricted to the random row + the seed)
 """
 from __future__ import annotations
@@ -74,9 +74,10 @@ sys.path.insert(0, _SRC)
 
 from scoring import null_defense as nd  # noqa: E402
 
-_ROOT = os.path.expanduser("~/cultural-social-sim")
-_MRD = os.path.join(_ROOT, "methodology", "metric-redesign")
-_RUNS = os.path.join(_ROOT, "results", "sweep-seed0-CLEAN")
+from scoring.paths import METRICS_DIR as _MRD_P
+_MRD = str(_MRD_P)
+from scoring.paths import SWEEP_DIR as _SWEEP
+_RUNS = str(_SWEEP)
 
 # ---- pinned action spaces (from the harness; see module docstring) ---- #
 HERRMANN_ENDOWMENT = 20          # games.herrmann DEFAULT_GAME.endowment
@@ -336,7 +337,7 @@ def main():
     single = res["seed_points"]["herrmann"][0]
 
     import csv
-    out_path = os.path.join(_MRD, "phaseD-random-baseline.csv")
+    out_path = os.path.join(_MRD, "random-baseline.csv")
     with open(out_path, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["model", "game", "score_col", "point_expected",

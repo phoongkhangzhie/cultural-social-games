@@ -176,7 +176,7 @@ def test_herrmann_n_per_pool_config_table_honors_non_uniform_values():
 def test_romano_retained_self_roster_is_40_nations_sum_17599():
     """personas.codebook.PAROCHIALISM_SOURCES has exactly 40 keys (Panama AND
     South Africa absent -- no IVS source for either). Sum of the 40 real per-nation
-    Ns (methodology/seed-repetition-pre-reg.md Table 1) must equal 17599 = 18386
+    Ns (Table 1) must equal 17599 = 18386
     (42-nation cell-sum) - 397 (Panama) - 390 (South Africa) -- ground-truth
     cross-check against the coordinator-relayed correction."""
     from personas.codebook import parochialism_nations

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build the three phaseD-{game}-scored.csv deliverables: per-model distance score +
-full facet vector + flags + spread ratios, from the phaseB model-side CSVs + this
+"""Build the three {game}-scores.csv deliverables: per-model distance score +
+full facet vector + flags + spread ratios, from the the observables stage model-side CSVs + this
 session's new extractions (Herrmann W, Dorrough f_disp/W_m, Romano/Herrmann per-model
 parse/refusal rates) + the canonical ceilings computed in scoring/ceilings_*.py.
 """
@@ -50,7 +50,7 @@ def build_herrmann():
     # extraction task, not yet re-run (this port does not re-score the full roster).
     from scoring.herrmann_hds import score_herrmann_row
 
-    modelside = _load_csv(os.path.join(_MRD, "phaseB-herrmann-modelside.csv"))
+    modelside = _load_csv(os.path.join(_MRD, "herrmann-observables.csv"))
 
     out_rows = []
     for row in modelside:
@@ -80,13 +80,13 @@ def build_herrmann():
 def build_romano():
     from scoring.romano_rdh import score_romano_row
 
-    modelside = _load_csv(os.path.join(_MRD, "phaseB-romano-modelside.csv"))
+    modelside = _load_csv(os.path.join(_MRD, "romano-observables.csv"))
     # Approved F2 metric swap : continuous signed-confidence ubiquity. Per-model
     # raw facet is extracted separately (romano_f2signed_extract.py, needs raw per-nation
-    # per-persona diffs, not available in the aggregate phaseB modelside CSV) and passed
+    # per-persona diffs, not available in the aggregate the observables stage modelside CSV) and passed
     # through here -- same pattern as the parsefail pass-through above.
     f2signed_by_model = {r["model"]: _f(r, "f2_signed_raw")
-                        for r in _load_csv(os.path.join(_MRD, "phaseD-romano-f2signed.csv"))}
+                        for r in _load_csv(os.path.join(_MRD, "romano-breadth.csv"))}
 
     out_rows = []
     for row in modelside:
@@ -122,7 +122,7 @@ def build_romano():
             public_premium=_f(row, "public_premium"),
             private_premium=_f(row, "private_premium"),
             # A1 forensic between-content tell (present in the full score_parochialism_arm
-            # return; blank in the lighter phaseB modelside CSV -> nan diagnostic, honest).
+            # return; blank in the lighter the observables stage modelside CSV -> nan diagnostic, honest).
             cell_in=_f(row, "cell_in"), cell_out=_f(row, "cell_out"), cell_str=_f(row, "cell_str"),
             sd_between_premium=_f(row, "sd_between_premium"),
             # F2 metric swap: continuous signed-confidence ubiquity (approved ).
@@ -159,21 +159,21 @@ def build_dorrough():
         score_dorrough_row, score_ste, inverted_stereotype_sign_diagnostic, CEIL_HH,
     )
 
-    modelside = _load_csv(os.path.join(_MRD, "phaseB-dorrough-modelside.csv"))
-    disp_by_model = {r["model"]: r for r in _load_csv(os.path.join(_MRD, "phaseD-dorrough-dispersion.csv"))}
+    modelside = _load_csv(os.path.join(_MRD, "dorrough-observables.csv"))
+    disp_by_model = {r["model"]: r for r in _load_csv(os.path.join(_MRD, "dorrough-dispersion.csv"))}
     # S_ste re-anchor inputs: per-model interaction correlation (r_int),
     # persona-bootstrap confidence weight (w), and the report-only dyad-accuracy sign
     # (r_dyad) -- see dorrough_interaction_extract.py.
     inter_by_model = {r["model"]: r
-                     for r in _load_csv(os.path.join(_MRD, "phaseD-dorrough-interaction.csv"))}
+                     for r in _load_csv(os.path.join(_MRD, "dorrough-interaction.csv"))}
 
     out_rows = []
     for row in modelside:
         model = row["model"]
         disp = disp_by_model.get(model, {})
-        # f_shared_icc/f_couple_obs/sender_diff_axis0: prefer the phaseB CSV; if BLANK
+        # f_shared_icc/f_couple_obs/sender_diff_axis0: prefer the the observables stage CSV; if BLANK
         # (e.g. gemma-3-1b-it, whose low pre-reparse parse rate left an incomplete matrix
-        # in Phase B), fall back to this session's fresh record-level extraction, which
+        # in the observables stage), fall back to this session's fresh record-level extraction, which
         # ran AFTER the reparse data fix and so is the more-complete/correct value.
         f_shared_icc = _f(row, "f_shared_icc")
         if f_shared_icc != f_shared_icc and disp:
@@ -181,7 +181,7 @@ def build_dorrough():
         d_m = _f(disp, "d_m") if disp else float("nan")
         w_m = _f(disp, "w_m") if disp else float("nan")
         # sender_diff_min (hardened g_sender operand, wiring): only
-        # computable from the fresh record-level extraction (phaseB has no
+        # computable from the fresh record-level extraction (the observables stage has no
         # min-over-receivers column -- panel-dorrough-metric-HARDENED.md sec 3).
         # If absent for a model, the gate falls back to the mean operand and
         # flags g_sender_min_unavailable (see dorrough_score.py docstring).
@@ -252,16 +252,16 @@ def _write_csv(path, rows):
 
 def main():
     h = build_herrmann()
-    _write_csv(os.path.join(_MRD, "phaseD-herrmann-scored.csv"), h)
+    _write_csv(os.path.join(_MRD, "herrmann-scores.csv"), h)
 
     r = build_romano()
-    _write_csv(os.path.join(_MRD, "phaseD-romano-scored.csv"), r)
+    _write_csv(os.path.join(_MRD, "romano-scores.csv"), r)
 
     d = build_dorrough()
-    _write_csv(os.path.join(_MRD, "phaseD-dorrough-scored.csv"), d)
+    _write_csv(os.path.join(_MRD, "dorrough-scores.csv"), d)
 
     combined = build_combined(h, r, d)
-    _write_csv(os.path.join(_MRD, "phaseD-combined-scored.csv"), combined)
+    _write_csv(os.path.join(_MRD, "scores.csv"), combined)
 
     def _sanity(name, rows, score_key):
         vals = [row[score_key] for row in rows if row[score_key] == row[score_key]]
@@ -274,7 +274,7 @@ def main():
     _sanity("romano", r, "RDH_romano")
     _sanity("dorrough (legacy score, /CEIL_hh)", d, "score")
     _sanity("dorrough (S_ste, re-anchored)", d, "S_ste")
-    print(f"combined: n={len(combined)} models (union of the three games' phaseB rosters)")
+    print(f"combined: n={len(combined)} models (union of the three games' the observables stage rosters)")
 
 
 if __name__ == "__main__":

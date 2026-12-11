@@ -1,6 +1,6 @@
 """
-Value-seed provenance manifest (methodology/games-engine-architecture.md
-hardening, change D) -- makes the IVS/WVS seed -> agent link a first-class,
+Value-seed provenance manifest
+ -- makes the IVS/WVS seed -> agent link a first-class,
 joinable artifact, instead of the only trace being `persona_id` + the rendered
 prose buried inside `system[1]` of the conversation.
 

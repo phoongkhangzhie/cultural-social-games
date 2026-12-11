@@ -14,11 +14,11 @@ For each of the 37 models, on each Romano DV (coop_ingroup, coop_outgroup):
      sign-consistency. Same for the pooled-as-mean-over-models sanity anchor.
 
 Inputs (frozen, no raw-record recompute):
-  methodology/metric-redesign/raw-behavior-mean-variance.csv  (per-model x per-country mean/var/sd)
-  methodology/metric-redesign/weird-axis-values.csv           (CFst-from-US per country; game='parochialism')
+  raw-behavior-mean-variance.csv  (per-model x per-country mean/var/sd)
+  weird-axis-values.csv           (CFst-from-US per country; game='parochialism')
 
 Output:
-  methodology/metric-redesign/romano-weird-gradient-permodel.csv
+  romano-weird-gradient-permodel.csv
 
 Sequential single process; tiny data. Run:
   python -m code.src.scoring.romano_weird_gradient_permodel
@@ -34,8 +34,7 @@ from statistics import median
 from scipy.stats import spearmanr
 
 # Resolve project root from this file (code/src/scoring/<this>.py -> up 3).
-ROOT = Path(__file__).resolve().parents[3]
-MR = ROOT / "methodology" / "metric-redesign"
+from scoring.paths import METRICS_DIR as MR
 BEHAVIOR_CSV = MR / "raw-behavior-mean-variance.csv"
 WEIRD_CSV = MR / "weird-axis-values.csv"
 OUT_CSV = MR / "romano-weird-gradient-permodel.csv"

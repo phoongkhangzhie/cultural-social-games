@@ -1,7 +1,7 @@
 """
 `ScriptedClient` -- the deterministic `Client` implementation the golden-master
-characterization suite runs against (methodology/games-engine-architecture.md
-Section 4.1, build-spec Section 4.4).
+characterization suite runs against (build-spec Section 4.4)
+.
 
 Canned replies are keyed by `turn_index` (the 0-based count of turns already
 recorded on a conversation, i.e. the position about to be produced). Because

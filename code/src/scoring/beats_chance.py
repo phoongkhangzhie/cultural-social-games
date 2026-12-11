@@ -18,10 +18,10 @@ This is CONSERVATIVE (non-overlap of two 95% CIs is a stricter-than-0.05 test), 
 it uses the already-committed, same-method bootstrap CIs verbatim -- no re-inference.
 
 Inputs (committed):
-  methodology/metric-redesign/phaseD-nulldefense-score-cis.csv   (37 models x 3 games)
-  methodology/metric-redesign/phaseD-random-baseline.csv         (the chance row)
+  score-confidence-intervals.csv   (37 models x 3 games)
+  random-baseline.csv         (the chance row)
 Output:
-  methodology/metric-redesign/phaseD-beats-chance.csv
+  beats-chance.csv
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def _f(v):
 
 def load_baseline_hi():
     hi = {}
-    with open(os.path.join(_MRD, "phaseD-random-baseline.csv")) as fh:
+    with open(os.path.join(_MRD, "random-baseline.csv")) as fh:
         for row in csv.DictReader(fh):
             hi[row["game"]] = _f(row["boot_hi"])
     return hi
@@ -50,7 +50,7 @@ def load_baseline_hi():
 
 def load_model_cis():
     rows = {}
-    with open(os.path.join(_MRD, "phaseD-nulldefense-score-cis.csv")) as fh:
+    with open(os.path.join(_MRD, "score-confidence-intervals.csv")) as fh:
         for row in csv.DictReader(fh):
             rows[(row["model"], row["game"])] = row
     return rows
@@ -90,7 +90,7 @@ def build():
 
 def main():
     out, counts, fails, n = build()
-    path = os.path.join(_MRD, "phaseD-beats-chance.csv")
+    path = os.path.join(_MRD, "beats-chance.csv")
     with open(path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(out[0].keys()))
         w.writeheader()

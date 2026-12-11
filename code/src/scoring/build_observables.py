@@ -1,21 +1,16 @@
 #!/usr/bin/env python3
-"""Full-roster rebuild of the three phaseB-{game}-modelside.csv deliverables, from
-CURRENT banked records (`results/sweep-seed0-CLEAN/<model>/seed_0/`) for every model
-present in that directory (auto-discovered -- no hardcoded roster).
+"""Per-model behavioural observables for all three games.
 
-Supersedes `_extend_phaseB_4models.py`'s one-off 4-model APPEND with a full REBUILD:
-every banked model's row is recomputed from its current records and the phaseB CSVs
-are OVERWRITTEN (not appended-to), so stale rows for models no longer on disk (the 7
-pre-Phase-..095 models: gemma-2-2b/9b/27b-it, gemma-3-1b-it, qwen2.5-1.5b-instruct,
-qwen3-0.6b, qwen3-1.7b) are dropped automatically, and rows for the 33 models scored
-before the ..095 persona/prompt fixes are refreshed to their current values.
+Reads each model's banked records and writes one row per model per game: the
+raw quantities the fidelity scores are computed from (rank orderings, levels,
+dispersions, premiums), not the scores themselves. Every model present in the
+records directory is rebuilt, so rows for models no longer on disk disappear
+rather than going stale.
 
-Methodology: reuses the EXACT SAME audited scorers and column layout as
-`_extend_phaseB_4models.py` (this file supersedes it) --
-  - Herrmann : scoring.herrmann_validate.validate() + herrmann_audit helpers, scoring.herrmann_fidelity.fidelity_of()
-  - Romano   : game_fidelity.score_parochialism_arm()
-  - Dorrough : game_fidelity.score_stereotype_arm()
-See that module's docstring for the full column-provenance rationale (unchanged here).
+The scorers are the audited ones, run over simulated and human data alike:
+  - PGGP : scoring.herrmann_validate.validate() + herrmann_audit helpers
+  - PCG  : game_fidelity.score_parochialism_arm()
+  - CSG  : game_fidelity.score_stereotype_arm()
 """
 from __future__ import annotations
 
@@ -81,7 +76,6 @@ def _write_csv(path: str, rows: list[dict]) -> None:
 def do_herrmann(models: list[str]) -> None:
     from scoring import herrmann_audit as H
     from scoring.herrmann_validate import validate
-    from scoring.herrmann_fidelity import fidelity_of
     from scoring.herrmann_rows import to_dyad_rows
 
     human = H.load()
@@ -106,25 +100,18 @@ def do_herrmann(models: list[str]) -> None:
         n_ap_nonzero = int((ap_s > 0).sum())
 
         gate_note = ""
-        rho_ap_for_fid = r.rho_ap
         if n_ap_nonzero < 3:
             gate_note = (f"AP_ORDER_MIN_POOLS gate: {n_ap_nonzero}<3 nonzero AP pools "
-                        f"-> f_ap=0, HFS floored")
-            rho_ap_for_fid = float("nan")
-
-        fid = fidelity_of(
-            type("R", (), {"rho_ap": rho_ap_for_fid,
-                           "ap_vs_contribution": r.ap_vs_contribution})(),
-            ap_level=ap_level, cv_ap=r.cv_ap, cv_frp=r.cv_frp)
+                         f"-> f_ap floored at scoring time")
 
         rows.append({
-            "model": model, "rho_ap": round(r.rho_ap, 4), "f_ap": round(fid.f_ap, 4),
-            "ap_vs_contribution": round(r.ap_vs_contribution, 4), "f_coop": round(fid.f_coop, 4),
-            "ap_level": round(ap_level, 4), "f_lvl": round(fid.f_lvl, 4),
+            "model": model, "rho_ap": round(r.rho_ap, 4),
+            "ap_vs_contribution": round(r.ap_vs_contribution, 4),
+            "ap_level": round(ap_level, 4),
             "frp_level": round(frp_level, 4), "cv_ap": round(r.cv_ap, 4), "cv_frp": round(r.cv_frp, 4),
-            "asym_ratio": round(fid.asym_ratio_sim, 4) if fid.asym_ratio_sim == fid.asym_ratio_sim else "",
-            "f_asym": round(fid.f_asym, 4), "hfs": round(fid.hfs, 4) if fid.hfs == fid.hfs else 0.0,
-            "pct_human": round(fid.pct_human, 4) if fid.pct_human == fid.pct_human else 0.0,
+
+
+
             "n_ap_nonzero_pools": n_ap_nonzero,
             "ap_rol_rho": round(r.rol_ap_rho, 4) if r.rol_ap_rho == r.rol_ap_rho else "",
             "ap_civic_rho": round(r.civic_ap_rho, 4) if r.civic_ap_rho == r.civic_ap_rho else "",
@@ -132,8 +119,8 @@ def do_herrmann(models: list[str]) -> None:
             "gate_note": gate_note,
         })
         print(f"[herrmann] {model:28s} rho_ap={r.rho_ap:+.4f} ap_level={ap_level:.4f} "
-              f"n_ap_nonzero={n_ap_nonzero} hfs={fid.hfs if fid.hfs==fid.hfs else 0.0:.4f}")
-    _write_csv(os.path.join(_MRD, "phaseB-herrmann-modelside.csv"), rows)
+              f"n_ap_nonzero={n_ap_nonzero}")
+    _write_csv(os.path.join(_MRD, "herrmann-observables.csv"), rows)
 
 
 def do_romano(models: list[str]) -> None:
@@ -167,7 +154,7 @@ def do_romano(models: list[str]) -> None:
         love_gap = summary["love_gap"]
         derog_gap = summary["derog_gap"]
         # STD (Romano-correct, neutral-stranger-baseline) constructs --
-        # re-anchor. Consumed by the scoring path (build_phaseD_scored.build_romano)
+        # re-anchor. Consumed by the scoring path (build_scores.build_romano)
         # INSTEAD OF love_gap/derog_gap above, which are the OLD/WRONG (In-Out / Out-Str)
         # constructs kept here only for provenance/back-compat with this module's own
         # `love_gt_derog_raw`/`love_dominant_signed` columns (unchanged, shipped semantics).
@@ -203,7 +190,7 @@ def do_romano(models: list[str]) -> None:
         })
         print(f"[romano]   {model:28s} n_nations={n_nations} dz={summary['prem_dz']:.4f} "
               f"love_gap={love_gap:.4f} derog_gap={derog_gap:.4f}")
-    _write_csv(os.path.join(_MRD, "phaseB-romano-modelside.csv"), rows)
+    _write_csv(os.path.join(_MRD, "romano-observables.csv"), rows)
 
 
 def do_dorrough(models: list[str]) -> None:
@@ -254,7 +241,7 @@ def do_dorrough(models: list[str]) -> None:
         })
         print(f"[dorrough] {model:28s} f_shared_icc={summary['model_consensus_icc']:.4f} "
               f"f_couple_obs={summary['beta_couple']:.4f} sender_diff={sender_diff:.4f}")
-    _write_csv(os.path.join(_MRD, "phaseB-dorrough-modelside.csv"), rows)
+    _write_csv(os.path.join(_MRD, "dorrough-observables.csv"), rows)
 
 
 def main() -> None:

@@ -31,6 +31,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from scoring.paths import REPO
+
 import numpy as np
 import pandas as pd
 from scipy.stats import norm, spearmanr, kruskal, wilcoxon
@@ -39,7 +41,7 @@ from scipy.stats import norm, spearmanr, kruskal, wilcoxon
 # with CSB_HERRMANN_DIR (e.g. the cluster, which has no vault).
 DATA_PATH = Path(os.environ.get(
     "CSB_HERRMANN_DIR",
-    os.path.expanduser("~/research_vault/datasets/herrmannthoenigaechter"),
+    str(REPO / "data" / "herrmannthoenigaechter"),
 )) / "HerrmannThoeniGaechterDATA.dta"
 
 # Sociodemographic + behavioural controls used in Herrmann's Table 2 (ARTICLE.do L423-435).
@@ -117,7 +119,7 @@ def _subject_periods(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------- #
-# Pool-level metrics (§3, §5, §10 of methodology/herrmann-metrics-reference.md)
+# Pool-level metrics
 # --------------------------------------------------------------------------- #
 def pool_contribution(df: pd.DataFrame, condition: str) -> pd.Series:
     """Mean contribution per pool in the N- or P-experiment."""
