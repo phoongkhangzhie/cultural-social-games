@@ -15,7 +15,7 @@ single-shot path.
 from __future__ import annotations
 from typing import Optional
 
-from llm.game import GameConfig, DEFAULT_GAME
+from games.pgg_game import GameConfig, DEFAULT_GAME
 
 
 def build_n_system_block(cfg: GameConfig = DEFAULT_GAME, *, n_rounds: int = 10) -> str:
@@ -268,7 +268,7 @@ def build_deduct_turn(others_labeled: list[tuple[str, int]], *,
     stage) exists. Neither this turn nor `build_p_transition_turn` ever stated
     the `{"action": {"deduct": {"<label>": <int>}}}` shape, so at temp=0 the
     model reuses the contribute schema at the deduct stage and
-    `llm/parse.py`'s SCHEMA_ERROR path (games/herrmann.py's zero-punishment
+    `games/pgg_parse.py`'s SCHEMA_ERROR path (games/herrmann.py's zero-punishment
     conversion) silently nulls the antisocial-punishment DV. Declare the
     deduct schema HERE, every deduct turn, keyed by THIS round's fresh labels
     (`others_labeled`) -- the labels are re-randomised every period

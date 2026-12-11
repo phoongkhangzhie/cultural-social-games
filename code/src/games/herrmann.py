@@ -13,8 +13,8 @@ from __future__ import annotations
 import random
 from typing import Iterator, Optional
 
-from llm.game import GameConfig, DEFAULT_GAME, Observation, MemberView
-from llm.parse import parse_response, OK
+from games.pgg_game import GameConfig, DEFAULT_GAME, Observation, MemberView
+from games.pgg_parse import parse_response, OK
 from personas.build import _safe_cid
 
 from games import pgg_verbatim_prompt as VP

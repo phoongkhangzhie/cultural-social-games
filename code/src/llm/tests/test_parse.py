@@ -1,5 +1,5 @@
 """
-Hermetic tests for `llm.parse.parse_response` against REAL raw model output
+Hermetic tests for `games.pgg_parse.parse_response` against REAL raw model output
 shapes captured from a parse-failure scan over live cluster
 checkpoints (`the run output directory/<model>/seed_0/herrmann_checkpoint.jsonl`) of the
 corrected 3-game sweep -- see the development log for the full scan + taxonomy.
@@ -26,8 +26,8 @@ from __future__ import annotations
 
 import pytest
 
-from llm.game import DEFAULT_GAME, MemberView, Observation
-from llm.parse import OK, PARSE_ERROR, REFUSAL, SCHEMA_ERROR, parse_response
+from games.pgg_game import DEFAULT_GAME, MemberView, Observation
+from games.pgg_parse import OK, PARSE_ERROR, REFUSAL, SCHEMA_ERROR, parse_response
 
 
 def _contribute_obs() -> Observation:

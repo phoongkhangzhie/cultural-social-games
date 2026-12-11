@@ -11,11 +11,7 @@ tests pin the two things that can silently break: (1) order→custom_id mapping,
 from __future__ import annotations
 
 from llm.vllm_backend import VLLMBatchClient, _to_convos, _map_outputs
-from llm.prompt import build_bundle
-from llm.tests._fixtures import (
-    single_shot_observation, congruent_label, synthetic_high_ap_respondent,
-)
-from personas.render import render_seed
+from llm.messages import PromptBundle
 from personas.build import build_personas
 
 AP_JSON = ('{"reasoning":"r","belief":"b","action":{"deduct":'
@@ -59,9 +55,9 @@ class FakeLLM:
 
 
 def _bundle(pool="Athens"):
-    b2 = render_seed(synthetic_high_ap_respondent(pool), granularity="verbatim",
-                     include_label=True, label=congruent_label(pool))
-    return build_bundle(b2, single_shot_observation())
+    return PromptBundle("Run-wide rules. Answer in JSON.",
+                        f"You are a respondent from {pool}.",
+                        "This round's state.")
 
 
 # ---- adapter helpers ------------------------------------------------------- #

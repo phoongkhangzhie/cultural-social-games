@@ -21,7 +21,7 @@ import types
 import pytest
 
 from games.engine import Conversation
-from llm.prompt import PromptBundle
+from llm.messages import PromptBundle
 from llm.run_config import get_run_config
 
 

@@ -105,7 +105,6 @@ RHO_APC_H = -0.881319           # coupling rho(AP, cP), frozen-14 -- REVERSED-si
 HUMAN_ASYM_RATIO = 5.951579     # CV(AP)/CV(FRP) anchor, frozen-14 -- diagnostic only
 CASE1_CV_CUT = 0.4533           # = 0.5 * rounded HUMAN_CV_AP; between-culture qualitative-only flag
 W_LO = 0.5                      # provisional within-culture compression cut
-POOL_PCT_OK_MIN = 0.80
 REFUSAL_UNSCOREABLE = 0.05
 
 NULL_CENSORED = "CENSORED"

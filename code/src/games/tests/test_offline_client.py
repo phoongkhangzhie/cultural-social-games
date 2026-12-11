@@ -476,7 +476,7 @@ def test_max_num_seqs_explicit_arg_used_when_no_env_var(monkeypatch):
 # ---- bundle-mode / single-shot drop-in delegate to the wrapped batch client - #
 
 def test_bundle_mode_delegates_to_wrapped_batch_client():
-    from llm.prompt import PromptBundle
+    from llm.messages import PromptBundle
     llm = FakeLLM(reply="bundle-reply")
     client = _offline_client(llm)
     bundle = PromptBundle(block1="RULES", block2="PERSONA", block3="Decide.")
@@ -531,7 +531,7 @@ def test_non_falconh1r_model_conversation_mode_max_tokens_unaffected(monkeypatch
 
 
 def test_falcon_h1r_bumps_max_tokens_in_bundle_mode():
-    from llm.prompt import PromptBundle
+    from llm.messages import PromptBundle
     captured = {}
 
     class _CapturingBatchClient:
@@ -548,7 +548,7 @@ def test_falcon_h1r_bumps_max_tokens_in_bundle_mode():
 
 
 def test_falcon_h1r_bumps_max_tokens_in_complete_single():
-    from llm.prompt import PromptBundle
+    from llm.messages import PromptBundle
     captured = {}
 
     class _CapturingBatchClient:

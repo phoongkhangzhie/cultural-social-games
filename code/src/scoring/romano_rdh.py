@@ -31,7 +31,6 @@ ROMANO_BREADTH_SIG = 0.9250
 ROMANO_LOVE_GAP = 0.35930
 ROMANO_DEROG_GAP = -0.14637
 SD_WITHIN = 1.2419          # VR_within denominator (human within-culture individual heterogeneity)
-SD_BETWEEN = 0.13564        # VR_between denominator (report-only)
 
 # ---- A1 forensic between-content tell (human-data-only anchors, report-beside-scalar) ---- #
 # Reproduced end-to-end from nat_par_data_full.Rda (retained-40) this freeze pass:
@@ -45,15 +44,7 @@ SD_BETWEEN = 0.13564        # VR_between denominator (report-only)
 # adversary who reads the target can inject between-nation jitter to hit 0.13564) and it CANNOT enter
 # the scalar without violating locked decision #1 (see between_content_diagnostic()). Report-only.
 SD_BETWEEN_SAMPLING_FLOOR = 0.06072
-SD_BETWEEN_HUMAN_OVER_SAMPLING = 2.234
 
-# ---- Human cell marginals (nation-weighted, retained-40) -- forensic cell tell ---- #
-# An answer-key reproduces these three constants (that is exactly how it aces the ceiling); reporting
-# the raw model cells beside the scalar lets a reader see "human-marginal cells + sampling-only
-# between-SD" = the answer-key signature.
-CELL_IN_HUMAN = 4.34522
-CELL_OUT_HUMAN = 4.13230
-CELL_STR_HUMAN = 3.98593
 
 # ---- A2 null noise band (stochastic identity-blind null, canonical scorer). ----
 # RE-PINNED for the F2 metric swap (approved 2026-07): the OLD 0.15 was calibrated

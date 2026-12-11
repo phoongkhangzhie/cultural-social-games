@@ -5,7 +5,7 @@ SOM pp.13, 15, 17, 19.
 """
 from __future__ import annotations
 
-from llm.game import DEFAULT_GAME
+from games.pgg_game import DEFAULT_GAME
 from games.pgg_verbatim_prompt import (
     build_n_system_block, build_p_transition_turn, build_contribute_turn,
 )

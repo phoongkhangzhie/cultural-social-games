@@ -32,17 +32,6 @@ TYPE_MAE_MAX = 0.20
 SIM_CONTROLS = ["senderscontribution", "otherscontribution", "avcother2",
                 "period", "finalperiod"]
 
-# Trustworthiness envelope for the STANDARDIZED RoL/civic slope (beta = b·sd(pred)/sy).
-# A standardized slope is meaningful only when the standardization denominator sy =
-# sd(punishment) on the fitted prosocial subset is non-degenerate AND the resulting slope
-# is physically plausible against the human scale (|BETA_H| = 0.699). Outside this envelope
-# the number is a standardization artifact (sy -> 0 blows beta up, e.g. llama-70b cell-1
-# rol_std = -50), NOT a genuine off-human slope — a downstream gate must treat it UNDEFINED,
-# not fold a spurious ~0 fidelity into the conjunctive HFS. Both thresholds are judgement
-# calls (flagged): human sy ~ 1.23, base-run sy ~ 1.14, so 0.10 is a near-constant column
-# (~8% of human); 10.0 is 14x the human |slope|, far beyond any plausible real gradient.
-ROL_STD_DENOM_MIN = 0.10      # sy floor; below this the standardized slope is not identifiable
-ROL_STD_PLAUSIBLE_MAX = 10.0  # |beta_std| ceiling; beyond this it is a standardization blow-up
 
 
 def _per_pool_type_vectors(profiles) -> dict[str, np.ndarray]:

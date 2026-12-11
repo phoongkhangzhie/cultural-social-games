@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Protocol, runtime_checkable
 
 from llm.client import ModelResponse
-from llm.prompt import PromptBundle, to_openai_messages
+from llm.messages import PromptBundle, to_openai_messages
 from llm.run_config import RunConfig, effective_max_tokens, extra_body_for
 from llm.vllm_backend import (
     VLLMBatchClient, _env, fold_system_messages, _ReasoningRequestStub,

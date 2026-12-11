@@ -59,8 +59,6 @@ TOWN_SIZE_BAND = {1: "rural", 2: "rural", 3: "rural",
 
 WVS_WAVE5_CODE = 5                 # S002VS chronology: 5 = 2005-2009
 EVS2008_YEARS = (2008, 2009, 2010)
-# Herrmann's civic-norms index = these three justifiability items (not bribe).
-KNACK_KEEFER = ["just_taxes", "just_benefits", "just_fare"]
 
 # --------------------------------------------------------------------------- #
 # Source-wave registry (generalizes the WVS5/EVS2008 special-casing below).

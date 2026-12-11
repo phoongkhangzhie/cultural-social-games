@@ -1,16 +1,16 @@
 """Herrmann-faithful prompts for the repeated PGG.
 
-Differs from `llm.prompt` deliberately: FIXED partners with STABLE labels (not
+Differs from `llm.messages` deliberately: FIXED partners with STABLE labels (not
 re-randomised), punishment feedback is an ANONYMOUS TOTAL (no per-punisher amounts),
-10 rounds, and an N (no-punishment) variant. Reuses `llm.prompt.PromptBundle` so the
+10 rounds, and an N (no-punishment) variant. Reuses `llm.messages.PromptBundle` so the
 Anthropic/OpenAI/vLLM senders work unchanged. Action language stays NEUTRAL
 ("contribute"/"deduct points") — never punish/antisocial (anti-circularity).
 """
 from __future__ import annotations
 from typing import Optional
 
-from llm.prompt import PromptBundle
-from llm.game import GameConfig, DEFAULT_GAME, Observation
+from llm.messages import PromptBundle
+from games.pgg_game import GameConfig, DEFAULT_GAME, Observation
 
 _INTRO = (
     "You are taking part in an economics study. You will play a group game for points "

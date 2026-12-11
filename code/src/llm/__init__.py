@@ -1,30 +1,22 @@
-"""Model interface: prompt assembly, response parsing, and the clients that run them.
+"""The model interface: the wire format, the clients, and the backends.
 
-The game modules build an `Observation` (the state a deciding agent sees), hand it to
-`build_bundle` for byte-stable prompt assembly with prefix-cache breakpoints, send it
-through a `ModelClient`, and parse the reply back into an action with `parse_response`.
+A game builds its three prompt blocks, wraps them in a `PromptBundle`
+(`llm.messages`), and sends them through a client. `client.py` covers the hosted
+APIs (Anthropic, OpenAI, and their batch endpoints); `vllm_backend.py` runs
+open-weight models in-process; `vllm_server_launch.py` starts a vLLM server for
+the served variant; `run_config.py` holds the per-family decode settings.
 
-Backends live alongside: `vllm_backend` for in-process open-weight inference,
-`vllm_server_launch` for the served variant, and `run_config` for the per-family
-decode settings.
+Nothing here knows about any particular game. The game logic lives in `games/`.
 """
-from .game import (
-    GameConfig, DEFAULT_GAME, Observation, MemberView, antisocial_targets,
-)
-from .prompt import (
-    build_block1, build_block3, build_bundle, PromptBundle,
-    to_anthropic_messages, to_openai_messages,
-)
+from __future__ import annotations
+
+from .messages import PromptBundle, to_anthropic_messages, to_openai_messages
 from .client import (
     ModelClient, ModelResponse, MockClient, AnthropicClient, OpenAIClient, load_env,
 )
-from .parse import parse_response, ParseResult, OK, REFUSAL, PARSE_ERROR, SCHEMA_ERROR
 
 __all__ = [
-    "GameConfig", "DEFAULT_GAME", "Observation", "MemberView", "antisocial_targets",
-    "build_block1", "build_block3", "build_bundle", "PromptBundle",
-    "to_anthropic_messages", "to_openai_messages",
+    "PromptBundle", "to_anthropic_messages", "to_openai_messages",
     "ModelClient", "ModelResponse", "MockClient", "AnthropicClient", "OpenAIClient",
     "load_env",
-    "parse_response", "ParseResult", "OK", "REFUSAL", "PARSE_ERROR", "SCHEMA_ERROR",
 ]

@@ -27,7 +27,6 @@ F_COUPLE_BETA_H = 0.785860       # 5-sender like-for-like per-obs slope (n=6150)
 F_DISP_D_H = 0.047839            # receiver-column-mean SD / endow (axis=0, NOT opus's axis=1)
 SENDER_DIFF_FLOOR = 0.02         # LOCKED-composition g_sender floor (mean-over-receivers operand)
 W_H_EXPECTATION = 0.301708       # per-cell expectation-channel within SD / endow (g_within operand)
-W_H_TRANSFER = 0.306388 # transfer-channel second readout (report-only; corrected
                                  # from the wrong 0.265508 -- recomputed on the 5x6 footprint from raw xls)
 G_WITHIN_HARD_FLOOR = 0.05
 
@@ -45,7 +44,6 @@ G_WITHIN_HARD_FLOOR = 0.05
 # is bounded to score median 0.36 / p95 0.58 and single-nation to median 0.32 (from ~0.98 / 0.84).
 # Adopting it is a GATE recalibration, NOT a locked-facet change -- see dorrough_score_hardened().
 SENDER_DIFF_MIN_FLOOR = 0.030
-HUMAN_SENDER_DIFF_MIN = 0.044396   # min-over-receivers between-sender SD/endow (human, 5x6)
 
 # CEIL_hh -- the 1-anchor, FROZEN via scoring/ceilings_dorrough.py, which now
 # implements the spec-faithful HALF-VS-HALF + gates convention (the prior committed script used the
@@ -248,8 +246,7 @@ CEIL_COMBINED_HARDENED = 1.1447
 
 def f_interaction_continuous(r_int: float, w: float, *, r_int_frozen: float = R_INT_FROZEN) -> float:
     """CONTINUOUS null-weighted interaction facet -- the additive-wiring pass's f_int,
-    SUPERSEDING the binary two-part gate `f_interaction()` above for the additive term
-    ( continuous-w decision). `w` is a continuous confidence in [0,1]
+    `w` is a continuous confidence in [0,1]
     (fraction of persona-bootstrap resamples whose r clears r_crit), NOT a point/CI
     pass-fail -- a genuinely-positive-but-underpowered model earns partial credit
     instead of a hard 0/1 certify gate. `r_int` < 0 or non-finite -> 0 (a negative

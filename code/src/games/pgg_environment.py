@@ -20,8 +20,8 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from personas.render import render_seed
-from llm.game import GameConfig, DEFAULT_GAME, Observation, MemberView
-from llm.parse import parse_response, OK
+from games.pgg_game import GameConfig, DEFAULT_GAME, Observation, MemberView
+from games.pgg_parse import parse_response, OK
 from personas.build import _safe_cid   # sanitises custom_ids to ^[a-zA-Z0-9_-]{1,64}$
 from . import pgg_prompt as P
 

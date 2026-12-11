@@ -87,7 +87,6 @@ PUNISH_KEY = ("herrmann", "punishment_P")
 # The six non-floored variables carried in the SMD/VR analysis.
 ANALYSIS_VARS = [v for v in VARS if (v[0], v[1]) != PUNISH_KEY]
 
-GAME_LABEL = {"herrmann": "Herrmann", "romano": "Romano", "dorrough": "Dorrough"}
 
 # ---------------------------------------------------------------------------
 # COMPACT MAIN TABLE (layout B). rows = 14 "top" models (union of the three

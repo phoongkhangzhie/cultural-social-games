@@ -233,6 +233,6 @@ src/
                   run.py      THE entry point
                   freeze.py   persona freezing
                   design.py, reparse.py
-  llm/         model interface: prompt assembly, parsing, clients, vLLM backends
+  llm/         model interface: the wire format, clients, vLLM backends
   text_repair.py
 ```

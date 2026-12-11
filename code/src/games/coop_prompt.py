@@ -14,16 +14,8 @@ from typing import Optional
 
 from .coop_design import CoopGameConfig, DEFAULT_COOP_GAME, Observation
 
-# FROZEN wording,
-# UPDATED: restores the "(before it is
-# doubled)" disambiguator -- without it, "how much do you expect them to
-# transfer to you" is ambiguous between the raw transfer and its doubled value
-# once received (build_block1's doubling clause doubles what you RECEIVE, so
-# the expectation target must be pinned to the pre-doubling number). This
-# supersedes the prior freeze -- the
-# "no reputation cue, just a number" discipline is unchanged, only the
-# doubling-timing ambiguity is resolved. Do not edit further without
-# re-freezing.
+# "(before it is doubled)" pins the expectation to the raw transfer: the rules
+# double what a player RECEIVES, so without it the question is ambiguous.
 EXPECTATION_WORDING = (
     "You're paired with a partner from {nation}. On the same 0–{n} scale, how much "
     "do you expect them to transfer to you (before it is doubled)?"

@@ -11,7 +11,7 @@ import random
 import pytest
 
 from scoring import herrmann_audit as H
-from llm.game import DEFAULT_GAME, GameConfig
+from games.pgg_game import DEFAULT_GAME, GameConfig
 from llm.client import ModelResponse
 from personas.build import build_personas
 from games import pgg_prompt as P
@@ -182,7 +182,7 @@ def test_block1_neutral_no_outcome_terms(cond):
 
 
 def test_block3_also_neutral():
-    from llm.game import Observation, MemberView
+    from games.pgg_game import Observation, MemberView
     oc = Observation(stage="contribute", round_number=2, total_rounds=10, my_id="Player A",
                      others=[MemberView("Player B", 7)])
     od = Observation(stage="deduct", round_number=2, total_rounds=10, my_id="Player A",
@@ -431,7 +431,7 @@ def test_custom_ids_valid_for_special_char_pools():
 
 
 def test_open_horizon_prompt_hides_count():
-    from llm.game import Observation
+    from games.pgg_game import Observation
     b1_open = P.build_block1(DEFAULT_GAME, condition="P", n_rounds=None)
     assert "for the whole game" in b1_open and "all 10 rounds" not in b1_open
     obs = Observation(stage="contribute", round_number=3, total_rounds=None,

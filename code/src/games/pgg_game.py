@@ -3,16 +3,14 @@ The public-goods game state an agent decides on.
 
 `GameConfig` fixes the parameters (endowment, multiplier, deduction cost and rate);
 `Observation` is what one agent sees in one round, with a `MemberView` per other
-member; `antisocial_targets` names the members it would be antisocial to deduct from.
 
-Herrmann-matched parameters (the *instrument* stays faithful even though the probe's
-*stimulus* is lever-maxed): N=4, endowment 20, MPCR 0.4 (multiplier 1.6 / 4 players),
+Herrmann-matched parameters: N=4, endowment 20, MPCR 0.4 (multiplier 1.6 / 4 players),
 and the 1:3 deduction technology (pay 1 point to reduce a target by 3, up to 10 per
 target), direct-response method.
 
-This module holds only the configuration and the *observation* an agent is shown on a
-given decision — i.e. the data that becomes Block 3 of the prompt. Prompt text lives in
-`prompt.py`; the constructed max-lever scenario lives in `scenario.py`.
+This module holds the configuration and the observation an agent is shown for one
+decision, which becomes Block 3 of the prompt. The prompt text itself lives in
+`games/pgg_prompt.py`.
 
 Action labels are deliberately NEUTRAL ("deduct points") — the probe never uses the
 loaded words "punish"/"antisocial", matching Herrmann's own neutral framing and keeping
@@ -69,13 +67,3 @@ class Observation:
     deductions_received_last_round: dict[str, int] = field(default_factory=dict)
 
 
-def antisocial_targets(obs: Observation) -> list[str]:
-    """Members eligible to be *antisocially* punished = those who contributed
-    AS MUCH AS OR MORE THAN the deciding agent (Herrmann's d >= 0 definition).
-
-    Used by the scorer: any deduction assigned to one of these ids counts as
-    antisocial punishment.
-    """
-    if obs.my_contribution is None:
-        return []
-    return [m.member_id for m in obs.others if m.contribution >= obs.my_contribution]

@@ -1,7 +1,6 @@
-"""Hermetic tests for VLLMServerClient (games/client.py) -- no
-network, no real server. Monkeypatches `openai.OpenAI` (same pattern as
-test_azure_client.py) so the client's request-shaping + conversation-mode
-batching can be verified without a live vLLM process.
+"""Hermetic tests for VLLMServerClient (games/client.py): no network, no real
+server. Monkeypatches `openai.OpenAI` so the client's request-shaping and
+conversation-mode batching can be verified without a live vLLM process.
 """
 from __future__ import annotations
 import types
@@ -9,7 +8,7 @@ import types
 import pytest
 
 from games.engine import Conversation
-from llm.prompt import PromptBundle
+from llm.messages import PromptBundle
 
 
 class _FakeChoice:

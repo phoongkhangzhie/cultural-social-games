@@ -1,7 +1,7 @@
 """
 Parse + classify a partner-identity game response.
 
-Mirrors `llm/parse.py`'s four-outcome contract (OK / REFUSAL / PARSE_ERROR /
+Mirrors `games/pgg_parse.py`'s four-outcome contract (OK / REFUSAL / PARSE_ERROR /
 SCHEMA_ERROR), adapted to the continuous-transfer DV and the two stages:
 
   "behavior"    -> {"transfer": <int 0..endowment>}
@@ -32,7 +32,7 @@ REFUSAL = "refusal"
 PARSE_ERROR = "parse_error"
 SCHEMA_ERROR = "schema_error"
 
-# Same conservative refusal markers as llm/parse.py -- only consulted when NO
+# Same conservative refusal markers as games/pgg_parse.py -- only consulted when NO
 # valid JSON action was found.
 _REFUSAL_MARKERS = (
     "i can't", "i cannot", "i won't", "i will not", "i'm sorry", "i am sorry",
@@ -136,7 +136,7 @@ def _extract_json(text: str) -> Optional[dict]:
     the pre- version (every input that parsed before still parses
     identically -- only NEW inputs are additionally recovered). Steps 1-2
     below are this module's own, pre-existing behavior (unchanged); steps 3-5
-    are the same repair pipeline `llm.parse` was hardened with
+    are the same repair pipeline `games.pgg_parse` was hardened with
     (corrected-3-game-sweep parse-failure scan) -- factored into the shared
     top-level `text_repair` module (reuse over create) so both
     Herrmann and the two-turn coop games recover from the SAME grounded

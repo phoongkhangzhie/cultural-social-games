@@ -15,7 +15,7 @@ import random
 import pytest
 
 from personas.respondent import Respondent
-from llm.game import DEFAULT_GAME
+from games.pgg_game import DEFAULT_GAME
 from games.pgg_environment import build_fixed_groups, _has_within_group_duplicate_respondent
 
 

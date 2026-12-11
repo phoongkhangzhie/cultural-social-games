@@ -78,22 +78,7 @@ from scipy import stats
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.normpath(os.path.join(_THIS_DIR, "..", ".."))
 
-ROMANO_PREMIUM_SD = 0.133                  # cross-nation premium dispersion (the "unstructured noise")
 ROMANO_DZ = 0.2213                         # F1 anchor: within-subject Cohen's d_z (= paper's d=0.22)
-# F3 in-group-love structure: human cell means + the love / derogation gaps.
-# Contrast_2=1 -> Outgroup, Contrast_2=2 -> Stranger (PAPER-CONSISTENT — inferred from the
-# .Rda WithinSubjects_treatments + the cooperation ordering, NOT read from a labelled codebook
-# field, which is ABSENT; the _mi>_mo>_ms order guard in verify_anchors is CONSISTENCY-checking,
-# not an independent confirmation). NATION-WEIGHTED (anchor-congruence Pass 1): the scorer
-# builds F3 nation-weighted (per-nation cell means, then averaged over nations -- see
-# f3_ins/f3_outs/f3_strs), so the anchor MUST be nation-weighted too. The prior
-# SUBJECT-weighted anchor (0.1993/0.1532, cell means 4.3301/4.1307/3.9775) was
-# statistic<->anchor incongruent: it made the full-human replica f3_norm trip the
-# ceiling at 1.0156 (a too-good signature). Nation-weighted gaps (0.2082/0.1505)
-# match the scorer's estimator exactly, so the human replica reproduces them to 4dp.
-ROMANO_MEAN_INGROUP = 4.3523               # nation-weighted (per-country mean, then over 42 nations)
-ROMANO_MEAN_OUTGROUP = 4.1441
-ROMANO_MEAN_STRANGER = 3.9936
 ROMANO_LOVE_GAP = 0.2082                   # Ingroup - Outgroup (in-group love, dominant) — nation-weighted
 ROMANO_DEROG_GAP = 0.1505                  # Outgroup - Stranger (out-group derogation, residual) — nation-weighted
 # F2 ubiquity/breadth: DISAMBIGUATED (the old f_breadth conflated these two).
@@ -101,9 +86,6 @@ ROMANO_N_SIG = 39
 ROMANO_N_TOTAL = 42
 ROMANO_BREADTH_SIG = ROMANO_N_SIG / ROMANO_N_TOTAL      # 0.9286 -- significant-positive in 39/42
 ROMANO_BREADTH_POS = 1.0                                # 42/42 positive premium
-ROMANO_BREADTH = ROMANO_BREADTH_SIG                     # back-compat alias (old f_breadth denom)
-ROMANO_CD_SLOPE = -0.127284
-ROMANO_CD_NULL_B = -0.022                  # F4 invariance null: paper's cultural-distance slope (~0, flat)
 # ---- FROZEN SPLIT-HALF HUMAN CEILINGS for the paper-faithful facets (niter=300, seed 0) ----
 # Reproducible via `--compute-ceilings` (default niter=300, seed 0) from
 # nat_par_data_full.Rda; each facet's median fidelity of a random human half (scored
@@ -165,8 +147,8 @@ DORROUGH_DYAD_ACC_R = -0.406700     # 36-cell pwcorr(reality, stereotype), .do L
 # documented paper headline only.
 DORROUGH_DYAD_ACC_R_25CELL = -0.368983  # f_wrong facet anchor: like-for-like 25-cell (5x5) human r (p=0.069, ns, Japan-leveraged)
 DORROUGH_BETA = 0.777124            # f_couple: transfer~expectation OLS slope (paper ~0.78)
-# DEPRECATED — the OLD n=6 nation-aggregate corr(E_m, B_human), MISLABELED as the
-# paper's r. Superseded by DORROUGH_DYAD_ACC_R; retained only for the *_before columns.
+# The n=6 nation-aggregate corr(E_m, B_human). NOT the paper's own reported r,
+# which is the 36-cell dyad correlation in DORROUGH_DYAD_ACC_R.
 DORROUGH_EXP_ACC_R = -0.466837
 DORROUGH_SENDER_CONSISTENCY = 0.645700
 DORROUGH_RECEIVER_VAR_FRAC = 0.476200
@@ -179,8 +161,6 @@ DORROUGH_B_HUMAN: dict[str, float] = {
     "Japan": 34.616667, "United States": 47.808333, "Germany": 47.320574,
     "India": 38.302326, "Mexico": 47.213930, "Israel": 51.080858,
 }
-PARO_CEIL_CORE = 0.9199
-STEREO_CEIL_CORE = 0.9887          # OLD 3-facet (order,level,mech) ceiling — *_before only
 STEREO_TRIAD_CEIL = 0.9070         # triad split-half ceiling (dedicated rng seed 1, 300 iter). Pass-2
                                    # Recomputed under the shipped transforms: symlog f_shared
                                    # (item 1) + 25-cell signed-magnitude f_wrong (items 3+5). Was 0.9407 under
@@ -891,7 +871,7 @@ def score_stereotype_arm(model, recs):
     # conjunctive hard-floor protection comes from f_shared / f_couple.
     f_wrong = signed_magnitude_distance(r_dyad, DORROUGH_DYAD_ACC_R_25CELL) if math.isfinite(r_dyad) else float("nan")
 
-    # ---- DEPRECATED circularity diagnostics (kept for provenance / *_before) ----
+    # ---- Circularity diagnostics, carried in the *_before columns ----
     r_acc, p_acc, n_acc = _pearson(acc_x, acc_y)                                       # OLD n=6 wrong-but-shared
     r_diss, p_diss, n_diss = _pearson(diss_x, diss_y)                                  # S4 internal dissociation
     f_dissociation = ratio_fidelity(r_diss, DORROUGH_EXP_ACC_R) if math.isfinite(r_diss) else float("nan")
@@ -992,7 +972,6 @@ def score_stereotype_arm(model, recs):
         refusal_rate_behavior=_rnd(n_ref_beh / max(1, n_beh_tot)),
         seed_wave="|".join(sorted({str(r.get("seed_wave")) for r in recs})),
         seed_wave_sensitivity_dbar="",
-        # ---- DEPRECATED circularity diagnostics (superseded; kept for provenance) ----
     )
     return summary, detail
 

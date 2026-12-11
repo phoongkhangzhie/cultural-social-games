@@ -11,7 +11,7 @@ anywhere in the rendered text).
 """
 from __future__ import annotations
 
-from llm.game import DEFAULT_GAME, GameConfig
+from games.pgg_game import DEFAULT_GAME, GameConfig
 from games.pgg_verbatim_prompt import build_deduct_turn, build_p_transition_turn
 
 

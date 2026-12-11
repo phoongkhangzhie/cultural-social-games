@@ -34,7 +34,7 @@ import gc
 import os
 from typing import Any, Optional
 
-from .prompt import PromptBundle, to_openai_messages
+from .messages import PromptBundle, to_openai_messages
 from .client import ModelResponse
 
 

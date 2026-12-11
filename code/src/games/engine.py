@@ -57,7 +57,7 @@ class TurnRecord:
     round: Optional[int]
     user_content: str
     raw_response: str
-    parsed: Any               # game-specific parse result (e.g. llm.parse.ParseResult)
+    parsed: Any               # game-specific parse result (e.g. games.pgg_parse.ParseResult)
     outcome: str
     usage: Optional[dict]
     stop_reason: Optional[str] = None
@@ -101,7 +101,7 @@ class Conversation:
 
 def conversation_to_openai_messages(convo: Conversation) -> list[dict]:
     """The provider seam for any OpenAI-compatible chat-completions surface (vLLM
-    server, OpenAI, Azure OpenAI): one system message (the two cached blocks
+    server, OpenAI): one system message (the two cached blocks
     concatenated -- this family prefix-caches automatically, no cache_control
     markers needed) + the full alternating message array (last message is the
     current user turn)."""
@@ -141,7 +141,7 @@ def step_batch(
 
     `client` must expose `complete_conversation_batch(items: list[tuple[cid, Conversation]],
     *, temperature, max_tokens) -> dict[cid, ModelResponse]` -- the conversation-mode
-    overload every real transport (vLLM server, Anthropic, OpenAI/Azure) implements
+    overload every real transport (vLLM server, Anthropic, OpenAI) implements
     alongside the existing bundle-mode `complete_batch`. Because
     every item in a batch is independent, batch parallelism is unchanged; only the
     per-item payload grows into a whole conversation-so-far.

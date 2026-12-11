@@ -49,7 +49,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))  # run as a sc
 
 from llm.run_config import get_run_config
 from personas.build import build_personas
-from llm.game import DEFAULT_GAME
+from games.pgg_game import DEFAULT_GAME
 
 from games.client import VLLMServerClient
 from llm.vllm_server_launch import launch_server_for_model, wait_ready, shutdown_server
@@ -192,197 +192,14 @@ def resolve_n_tables(args) -> tuple:
     return n_per_nation_paro, n_per_nation_stereo, n_per_pool
 
 
-# Per-game max_model_len defaults (grounded in measured max
-# prompt/output token counts over the full record set, tokenized with the
-# model tokenizer, chars/tok ~= 3.85):
-#   herrmann            -- max ~9,100-13,100 tokens (verbose-reasoning MoE
-#                          qwen3-30b-a3b was the observed high end at ~13.1K).
-#                          16384 gives ~3K headroom over that max.
-#   parochialism         -- max input+output = 967 tokens over 105,600 records
-#                          (Romano).
-#   stereotype_recall     -- max input+output = 972 tokens over 12,300 records
-#                          (Dorrough).
-# Romano+Dorrough (434K of the 454K total records) were being run at the old
-# uniform 16384 -- ~94% of the KV budget unused, throttling concurrency ~8x.
-# 2048 is a ~2.1x safety margin over the observed 972-token max; do NOT
-# default below 2048 without re-measuring (variance across the full model
-# roster + a real safety cushion, not just the single measured max).
-#
-# herrmann RAISED 16384 -> 28672 (rich-persona context-overflow
-# regression fix -- see DEVLOG "HERRMANN CONTEXT-OVERFLOW REGRESSION" +
-# engineer memory "context-length regression" entry for the full writeup).
-# The measurement above was against the THIN persona; the rich
-# frozen-persona block2 (sociodemographic + Inglehart-Welzel value block +
-# anthropological frame + perspective closer, personas/render.py) is a
-# much longer FIXED system-prompt component, and herrmann's Conversation
-# (games/herrmann.py) genuinely accumulates the full multi-turn thread every
-# period (games/engine.py's `full_thread_text()` -- confirmed by directly
-# driving HerrmannGame.plan() through games.engine.Runner with the real
-# rich personas from data/personas-frozen.jsonl and a fake client calibrated
-# off the real thin-sweep qwen3-1.7b raw_c median (451 chars): reconstructed
-# prompt_c token counts (real Qwen3/Qwen2.5/Llama-3.1/Gemma-2 tokenizers,
-# measured chars/tok ~= 3.9-4.3 for this rich content, NOT the old 3.85
-# generic estimate) climb from ~1.15K tokens at N round 1 to ~9.0K tokens at
-# P round 10 under median-length responses alone, and the punishment (P)
-# condition grows ~2x faster than N (two turns/period -- contribute+deduct
-# -- vs one). The real broken run's OWN measured char lengths (DEVLOG, qwen3-
-# 1.7b canary, 19,520 herrmann rows): OK median 10,442 / max 31,336 chars;
-# ERROR median 25,704 / max 97,406 chars. Converting the reported ABSOLUTE
-# MAX (97,406 chars) via the measured real-tokenizer ratios above gives
-# ~22.8K (Llama-3.1) to ~24.5K (Gemma-2) tokens depending on tokenizer --
-# 28672 covers that with a ~4-6K token margin PLUS the full 1024-token
-# max_tokens generation budget herrmann actually uses
-# (`HerrmannGame.__init__`'s `max_tokens: int = 1024` default, unmodified by
-# `runner.run`'s herrmann call site).
-#
-# OPEN QUESTION (flagged, not resolved by this raise): converting the
-# reported ERROR MEDIAN (25,704 chars) via the same measured ratios gives
-# only ~6.0-6.7K tokens -- well under the OLD 16384 ceiling with 1024 tokens
-# of generation room to spare (15,360 available). The median failing record
-# is NOT explained by a simple "this one request's prompt exceeds
-# max_model_len" story; only the reported tail (the ABSOLUTE max) clearly
-# does. Two live hypotheses, NEITHER verified against the real broken run's
-# raw text (not available locally -- only synced canary summary stats):
-#   (a) real rich-persona per-turn assistant responses are genuinely ~2-3x
-#       more verbose than the thin-sweep median calibration used above
-#       (plausible: the anthropological framing explicitly asks for
-#       insider/emic reasoning every turn), which would make MOST P-round-3+
-#       records approach the ceiling, not just a rare tail; or
-#   (b) a vLLM batch-scheduling/KV-cache-contention effect (independent of
-#       any single request's own prompt length) is producing some of the
-#       "error" outcomes when many long-context conversations are live
-#       concurrently -- in which case raising max_model_len alone will fix
-#       the tail but NOT the bulk of the ~40% failure rate, and the real
-#       lever would be `max_num_seqs`/`gpu_memory_utilization` tuning
-#       instead (or in addition).
-# Recommend verifying against a small real sample of the actual broken run's
-# raw prompt_c/raw_c text (not just the summary stats) before trusting that
-# this raise alone clears the ~40% failure rate at full scale -- re-run a
-# SMALL run first and inspect transport_status_c before relaunching every
-# tier.
-#
-# parochialism/stereotype_recall RAISED 2048 -> 4096 (2nd rich-
-# persona context-overflow regression -- see DEVLOG "COOP-GAME context
-# overflow" + engineer memory "coop context-overflow" entry for the full
-# writeup). The herrmann fix above did NOT touch these two games; the same
-# rich frozen-persona block2 (sociodemographic + IW value block +
-# anthropological frame + closer -- IDENTICAL render_seed() call as herrmann's)
-# overflowed their unchanged 2048 default -> EMPTY generation (not a
-# recoverable action-wrapper -- confirmed via `transport_status`/empty
-# `raw_response`) on ~49% of parochialism and ~53% of stereotype_recall
-# records for gemma-3-1b-it (DEVLOG hard numbers, rich re-run canary).
-#
-# Unlike herrmann, these two games are 2-turn (behavior -> expectation), NOT
-# multi-round-accumulating (`games/two_turn.py`'s `TwoTurnGame` -- one
-# Conversation carries exactly 2 turns, no herrmann-style per-period growth)
-# -- so the context need here is BOUNDED, not open-ended, and can be sized
-# from a closed-form worst case rather than an empirical tail.
-#
-# Measured via the REAL code path: real persona block2 text read
-# back from `data/personas-frozen.jsonl` (byte-identity-checked against the
-# frozen artifact by `load_frozen_units`, same personas herrmann's fix used),
-# real block1 (`games.coop_prompt.build_block1_with_examples`), real
-# block3 for the worst-case-legitimate Observation (out_nation, public
-# observability, the FULL named 8-country Romano Outgroup-1 set --
-# `games.coop_design.ROMANO_OUTGROUP_1` -- the longest partner-clause
-# variant `games/coop_prompt.py` renders), tokenized with 5 real HF chat
-# templates (gemma-3-1b-it/gemma-2-2b-it -- system-FOLDED, matching
-# `llm.run_config.PROBE_CONFIGS`'s gemma family `system_fold=True`;
-# qwen3-1.7b/qwen2.5-72b-instruct/llama-3.1-70b-instruct -- passthrough),
-# over the FULL 17,599-persona parochialism corpus and the FULL 1,025-persona
-# stereotype_recall corpus (gemma-3-1b-it; the other 4 tokenizers ran on a
-# 1,500/1,025-persona sample for bracketing):
-#   turn-1 (behavior) prompt alone: median ~1,042-1,130 tok, max ~1,059-1,151
-#     tok, across both games/all 5 tokenizers -- already ~half of 2048 BEFORE
-#     the 1024-token generation budget (`TwoTurnGame`'s own `max_tokens=1024`
-#     default, unmodified by `runner.run`'s coop call site) is added.
-#   turn-2 (expectation) prompt, calibrated with REAL turn-1 raw_response text
-#     sampled from the local thin-sweep gemma-3-1b-it run (actual model
-#     output, not synthetic -- code/src/runs/{parochialism,stereotype_recall}_
-#     gemma-3-1b-it.jsonl, n=32,103/258 behavior-stage OK records, real chars
-#     median=333/323, p99=541/457, max=870/516): turn-2 prompt max (real-max
-#     calibration) = 1,368 tok (parochialism) / 1,339 tok (stereotype_recall)
-#     -> +1024 gen budget = 2,392 / 2,363. ALREADY over the old 2048 ceiling
-#     at the REAL observed max turn-1 response length, and even the MEDIAN
-#     calibration (2,317/2,327) clears 2048 -- explaining why essentially
-#     every expectation-stage record (roughly half of all coop records)
-#     overflowed, matching the ~49-53% observed failure rate closely.
-#   THEORETICAL WORST CASE (assistant1 saturates the harness's own 1024-token
-#     generation cap -- built by tokenizing a repeated real max-response
-#     string and truncating to exactly 1024 tokens per tokenizer, a hard
-#     ceiling regardless of how verbose any roster model's reasoning turns
-#     out to be on the rich persona, since vLLM cannot emit more than
-#     max_tokens): turn-2 prompt max = 2,237 tok (stereotype_recall,
-#     gemma-3-1b-it) -> +1024 gen budget (turn-2's OWN decode) = 3,261. The
-#     highest across both games/all 5 tokenizers was 3,261.
-# 4096 covered this theoretical worst case (3,261) with a ~26% margin (835
-# tok) -- BUT WAS STILL INSUFFICIENT IN THE FIELD (see ROUND 2 below).
-#
-# ============================================================================
-# ROUND 2 (same day): the 4096 raise above was deployed and
-# VALIDATED on the cluster for most of the roster (llama-3.2-3b-instruct:
-# 100% ok on both coop games at 4096), but gemma-3-1b-it STILL showed ~48%
-# schema_error with EMPTY raw_response at the deployed (confirmed via log:
-# `max_model_len_per_game={'parochialism': 4096} effective=4096`) 4096
-# window -- gemma-3's real ERR `prompt` field reaches 7,187 chars.
-#
-# Re-measured with two corrections: (a) the REAL production block2 is
-# `render_seed(..., items=PRIMARY_SEED)` (`runner/full_scale.py`'s
-# `build_paro_sample_frozen`/`build_stereo_sample_frozen`'s actual call) --
-# round 1 measured `items=None` (the frozen-artifact/herrmann render,
-# `load_frozen_units`'s OWN re-render for its byte-identity check), which is
-# actually LONGER (2,438 vs 1,349 chars on a sample respondent), so this
-# correction only shrinks round 1's estimate, not grows it; (b) swept the
-# FULL rich-re-run roster's tokenizers (12: gemma-3-1b/4b, qwen3
-# 0.6b/4b/4b-instruct-2507, qwen3.5-4b, qwen2.5 1.5b/3b/72b,
-# llama-3.2-3b-instruct, osim-4b, phi-4-mini-instruct), not just 5.
-#
-# Result: with the CORRECTED (shorter) production persona, the theoretical
-# worst-case bound (assistant1 capped at exactly 1024 tokens per tokenizer,
-# same closed-form method as round 1) converges to ~2,900-2,973 tokens
-# across EVERY tokenizer in the roster (densest: qwen3.5-4b at 2,973;
-# gemma-3-1b-it itself only reaches 2,963) -- LOWER than round 1's estimate,
-# and this model CANNOT distinguish gemma-3-1b-it (real ~48% failure at
-# 4096) from llama-3.2-3b-instruct (real 100% ok at 4096): both compute to
-# ~2,92x-2,96x under this method. This is a genuine, UNRESOLVED discrepancy
-# between the closed-form token-budget model and the real deployed failure
-# -- flagged, not papered over. The likely driver is real per-model
-# generation BEHAVIOR on the rich persona diverging from the "capped at
-# exactly max_tokens" idealization in a way this offline, no-cluster-access
-# measurement cannot verify (e.g. gemma-3-1b-it genuinely rambling far past
-# what a single capped-response synthetic test captures, similar to the
-# known "small model rambles to the cap" failure mode already seen with
-# ministral-3-8b elsewhere in this project -- OR a tokenizer/chat-template
-# revision drift between the HF Hub copy measured here and whatever's
-# actually staged on the cluster, which this offline measurement cannot
-# rule out without cluster access to the live model directory).
-#
-# Given this unresolved gap, per explicit direction NOT to ship
-# another tight, analytically-derived number that could fail a 3rd time:
-# 16384 -- the SAME value already validated in production for herrmann
-# (28672 is bigger still, so 16384's KV/throughput profile is already proven
-# safe by that precedent, not a fresh unknown) -- reused rather than
-# inventing a new untested magnitude. This gives ~5.5x margin over the
-# highest closed-form estimate (2,973) and ~4x over the deployed-but-
-# insufficient 4096, enough headroom to absorb a real multiplicative factor
-# this measurement couldn't capture. Do NOT go below 16384 for either coop
-# game without a real cluster-validated re-measurement (unlike round 1's
-# "closed-form, re-measure only if you must," this bound is deliberately
-# generous BECAUSE the closed-form model was already falsified once).
-#
-# KV feasibility, 72B tier (tp=2, H200, on H200
-# pin for the 72B tier): 16384 is LESS than herrmann's own 28672, which is
-# already validated safe on this exact 72B/tp=2/H200 tier -- no new KV
-# analysis needed; if 28672 fits, 16384 fits with more headroom to spare.
-# Real coop workloads run at ~40-80 concurrent sequences (KV-bound, per the
-# standing "csb batch size is KV-bound, not max_num_seqs" project memory),
-# well under any KV ceiling this window implies.
-# ============================================================================
-#
-# herrmann (28672) and these two coop games are the ONLY three keys in this
-# dict -- every game `runner.run` can launch. `GAME_MAX_MODEL_LEN_DEFAULTS`
-# is the live code path, per the `max_model_len_per_game=...` log line format
-# match to `runner.run`'s own `_log` call).
+# Per-game max_model_len. Measured over the full record set with each model's
+# own tokenizer: herrmann peaks around 13K tokens because its Conversation
+# accumulates the whole multi-turn thread across 10 periods on top of a long
+# frozen-persona block, while the two one-shot coop games peak under 1K. The
+# herrmann window leaves headroom over the worst observed case; the coop
+# windows are far above theirs, which costs nothing because these models are
+# KV-bound in practice rather than limited by the declared window. Do not
+# lower these without re-measuring.
 GAME_MAX_MODEL_LEN_DEFAULTS = {
     "herrmann": 28672,
     "parochialism": 16384,

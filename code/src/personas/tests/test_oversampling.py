@@ -177,7 +177,7 @@ def test_build_extension_groups_raises_on_impossible_dedup():
     # Import here to avoid hard dependency on herrmann at module load time.
     pytest.importorskip("games.pgg_extend_pools", reason="games.pgg_extend_pools required for group dedup test")
     from games.pgg_extend_pools import build_extension_groups, extract_group_compositions
-    from llm.game import DEFAULT_GAME
+    from games.pgg_game import DEFAULT_GAME
 
     # Create a tiny pool: exactly 4 respondents → only one possible group of 4.
     pool = _pool(4, society="TinyCity")
@@ -200,7 +200,7 @@ def test_build_extension_groups_accepts_valid_partition():
     """build_extension_groups succeeds when non-duplicating groups exist."""
     pytest.importorskip("games.pgg_extend_pools", reason="games.pgg_extend_pools required for group dedup test")
     from games.pgg_extend_pools import build_extension_groups
-    from llm.game import DEFAULT_GAME
+    from games.pgg_game import DEFAULT_GAME
 
     # 8 respondents → 2 groups of 4.  No existing compositions → any partition valid.
     pool = _pool(8, society="City2")

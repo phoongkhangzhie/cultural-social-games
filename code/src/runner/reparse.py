@@ -26,9 +26,9 @@ from typing import Iterable, Optional
 
 from games.coop_parse import OK as COOP_OK
 from scoring.coop_rescue import cfg_for_game, cfg_for_path, rescue_file, rescue_record
-from llm.game import DEFAULT_GAME, GameConfig, MemberView, Observation
-from llm.parse import OK as HERRMANN_OK
-from llm.parse import parse_response as herrmann_parse_response
+from games.pgg_game import DEFAULT_GAME, GameConfig, MemberView, Observation
+from games.pgg_parse import OK as HERRMANN_OK
+from games.pgg_parse import parse_response as herrmann_parse_response
 
 # The current `runner.run` sweep entrypoint ( disk-full-
 # incident fix) writes ONE combined artifact per seed dir with every game's
