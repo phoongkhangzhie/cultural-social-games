@@ -17,6 +17,9 @@ human cross-cultural pattern.
 
 39 open-weight models, 19,600 cultural personas, 44 countries.
 
+The paper is included here as
+[`paper/do-llms-with-cultural-personas-behave-like-humans.pdf`](paper/do-llms-with-cultural-personas-behave-like-humans.pdf).
+
 ## Getting started
 
 Everything lives under [`code/`](code/). See [`code/README.md`](code/README.md) for
