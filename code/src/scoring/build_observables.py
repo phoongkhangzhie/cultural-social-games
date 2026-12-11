@@ -156,7 +156,7 @@ def do_romano(models: list[str]) -> None:
         # STD (Romano-correct, neutral-stranger-baseline) constructs --
         # re-anchor. Consumed by the scoring path (build_scores.build_romano)
         # INSTEAD OF love_gap/derog_gap above, which are the OLD/WRONG (In-Out / Out-Str)
-        # constructs kept here only for provenance/back-compat with this module's own
+        # constructs kept here only for provenance/backward compatibility with this module's own
         # `love_gt_derog_raw`/`love_dominant_signed` columns (unchanged, shipped semantics).
         cell_in = summary["cell_in"]
         cell_out = summary["cell_out"]

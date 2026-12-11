@@ -85,7 +85,7 @@ def _load_n_table(path):
     {"<pool_or_nation>": N, ...} -- an EXPLICIT override of the real per-city/
     per-nation table (e.g. a re-extraction, or a deliberately different design).
     None (not passed) falls through to the uniform-scalar override, then to the
-    REAL grounded table (S1 fix, faithfulness-panel: the real table
+    REAL grounded table (the real table
     is now the effective LAUNCH DEFAULT, not an opt-in)."""
     if path is None:
         return None
@@ -107,10 +107,7 @@ def _default_personas_frozen() -> Optional[str]:
 
 
 def _should_force_exit_offline(backend: str, completed: bool) -> bool:
-    """Pure gate for the offline post-completion hang backstop (
-    intermittent non-termination investigation -- see
-    `_force_exit_offline_backstop`'s docstring for the full incident + root-
-    cause discussion). Only ever True for `--backend offline` AND only once
+    """Pure gate for the offline post-completion hang backstop. Only ever True for `--backend offline` AND only once
     every record for this invocation is confirmed durably written (`completed`
     is set to True near the end of `main`'s try body, after the seed loop and
     every manifest write -- never inside `finally`, which also runs on the
@@ -167,11 +164,11 @@ def _force_exit_offline_backstop() -> None:
 
 
 def resolve_n_tables(args) -> tuple:
-    """(n_per_nation_paro, n_per_nation_stereo, n_per_pool) -- S1/S2 resolution
-    (faithfulness-panel BLOCKING): explicit table file > explicit
-    uniform scalar > the REAL grounded table (the new launch default, replacing
-    the old uniform-68/20 placeholders). Parochialism and stereotype_recall
-    resolve INDEPENDENTLY (S2) -- never a single shared value.
+    """(n_per_nation_paro, n_per_nation_stereo, n_per_pool).
+
+    Resolution order: explicit table file > explicit uniform scalar > the real
+    per-nation table from each paper, which is the default. Parochialism and
+    stereotype_recall resolve INDEPENDENTLY -- never a single shared value.
 
     Full replication per seed (design change): `romano_full_n`/
     `dorrough_full_n` return each nation's FULL real N, undivided -- no longer a
@@ -473,7 +470,7 @@ def _clamp_to_native(value: int, native: int) -> int:
 def clamp_max_model_len_to_native(per_game: dict, model_path: str) -> tuple:
     """(effective, per_game) -- clamp every resolved per-game value (and the
     re-derived effective = max across them) down to the model's native context
-    (: the per-game defaults/overrides must ALSO clamp to native,
+    (the per-game defaults/overrides must ALSO clamp to native,
     same as the pre-existing global-override clamp -- e.g. herrmann's 16384
     default clamps to 4096 on a 4096-native model; Romano/Dorrough's 2048
     default is a no-op on every model in the current roster, none of which has
@@ -487,15 +484,9 @@ def run_herrmann_full(client, model_name: str, *, wvs: str, evs: str, seed: int,
                       out_dir: str, n_per_pool=HERRMANN_N_PER_POOL_REAL,
                       include_label: bool = True,
                       personas_frozen: Optional[str] = None) -> dict:
-    """`include_label` (faithfulness-panel pass 3, universal-default
-    scope addition, ruling): defaults True -- the LAUNCH-PATH default
-    lives HERE, explicit in this driver function's own signature (not just
-    inherited silently from `HerrmannGame`'s own class default), so a bare
-    `run_full.py` invocation with no extra flags is verifiably True end-to-end
-    (same "the real value must be the launch default, not opt-in" discipline
-    as the N-table fix, `resolve_n_tables`). Threaded straight into
-    `HerrmannGame(..., include_label=...)` -- the actual call site that builds
-    each agent's persona block (via `games.pgg_environment.build_fixed_groups`).
+    """`include_label` defaults to True, and is threaded into
+    `HerrmannGame(..., include_label=...)`, the call site that builds each
+    agent's persona block.
 
     Checkpoint/resume (see `_run_herrmann_resumable`'s own docstring for the
     full design): the
@@ -927,13 +918,10 @@ def run_cooperation_full(client, game: str, model_name: str, *, wvs: str, evs: s
                          include_label: bool = True,
                          personas_frozen: Optional[str] = None,
                          ) -> tuple[list[dict], dict, float]:
-    """`include_label` (faithfulness-panel pass 3, universal-default
-    scope addition): defaults True, explicit in this driver function's own
-    signature -- see `run_herrmann_full`'s matching docstring for the
-    "launch default, not opt-in" rationale. Threaded into BOTH the persona
-    builder (which actually renders block2 via `render_seed`) and the game
-    class constructor (which only needs it for honest record metadata --
-    `TwoTurnGame` never re-renders block2 itself).
+    """`include_label` defaults to True, and is threaded into both the
+    persona builder, which renders block2 via `render_seed`, and the game
+    class, which needs it only for record metadata since `TwoTurnGame` never
+    re-renders block2 itself.
 
     `personas_frozen` (rich-persona headline re-run task): path to
     `data/personas-frozen.jsonl` -- when set, personas are read back from that
@@ -1009,7 +997,7 @@ def _sum_usage(records: list[dict]) -> dict:
 
 
 def _write_jsonl_atomic(path: str, records: list[dict]) -> None:
-    """Write-then-rename ( disk-full incident fix): write to a `.tmp`
+    """Write-then-rename: write to a `.tmp`
     path first and `os.replace()` into place only after every record has been
     written successfully. A failed write leaves ONLY the `.tmp` file (obviously
     not the real output) and the exception still propagates (never swallowed).
@@ -1028,7 +1016,7 @@ def run_one_seed(client, model_name: str, *, wvs: str, evs: str, seed: int,
                  n_per_nation_paro, n_per_nation_stereo, n_per_pool, out_dir: str,
                  games: tuple = ALL_GAMES,
                  personas_frozen: Optional[str] = None) -> dict:
-    """S2 fix (faithfulness-panel): `n_per_nation_paro` and
+    """S2 fix: `n_per_nation_paro` and
     `n_per_nation_stereo` are SEPARATE tables -- the 5 nations overlapping
     between Romano's 40-nation roster and Dorrough's 5-nation roster (Germany,
     India, Japan, Mexico, United States) have DIFFERENT full-replication N
@@ -1118,7 +1106,7 @@ def main() -> None:
     ap.add_argument("--tp", type=int, default=1)
     ap.add_argument("--max-model-len", type=int, default=None,
                     help="GLOBAL override -- if set, wins for EVERY requested "
-                    "game (back-compat for existing resume/recovery "
+                    "game (backward compatibility for existing resume/recovery "
                     "invocations that already pass this flag). Omit (default: "
                     "unset) to use the PER-GAME defaults instead "
                     "(GAME_MAX_MODEL_LEN_DEFAULTS, round 2: herrmann=28672, "
@@ -1152,13 +1140,13 @@ def main() -> None:
                     "final scope -- seeds 1-2 are DROPPED (too long), so [0] is the "
                     "default. Pass a longer --seeds (e.g. 0 1 2) explicitly to run "
                     "additional seeds (superseded the frozen 3-seed default).")
-    # S1/S2 fixes (faithfulness-panel BLOCKING): the REAL per-city/
+    # S1/S2 fixes: the REAL per-city/
     # per-nation tables (`full_scale.HERRMANN_N_PER_POOL_REAL`, `romano_full_n`,
     # `dorrough_full_n`) are now the EFFECTIVE LAUNCH DEFAULT (used whenever
     # NEITHER an explicit uniform override NOR a table-file override is passed) --
     # a bare `run_full.py` invocation with no N flags at all no longer silently
     # falls back to the uniform-68/20 placeholders. Parochialism and
-    # stereotype_recall get SEPARATE tables/flags (S2) -- the 5 nations
+    # stereotype_recall get SEPARATE tables/flags -- the 5 nations
     # overlapping between the two rosters have DIFFERENT full-replication targets
     # in their respective papers' own tables; a single shared flag would silently
     # force one game's numbers onto the other. Full replication :
@@ -1260,7 +1248,7 @@ def main() -> None:
     proc = None
     offline_client = None
     if args.backend == "offline":
-        # Offline backend (additive/flag-gated): no `vllm serve`
+        # Offline backend: no `vllm serve`
         # subprocess, no `wait_ready` readiness timeout, no port -- an
         # in-process vLLM `LLM` engine built once and reused for every seed/
         # game in this invocation. `--port`/`--skip-launch` are meaningless
@@ -1404,7 +1392,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    # Hardened exception surfacing ( disk-full incident fix): the
+    # Hardened exception surfacing: the
     # seed-0 sweep incident's 26 failures each died with NO
     # traceback anywhere -- the job log itself was on the same
     # already-full filesystem the crash was caused by, so even the attempt to

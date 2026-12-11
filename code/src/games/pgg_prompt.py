@@ -110,8 +110,8 @@ def build_block3(obs: Observation, cfg: GameConfig = DEFAULT_GAME, *, condition:
     total. A disclosed, construct-preserving adaptation (the exact Herrmann SOM
     feedback screen was not retrieved) -- see the spec's flag on 3.5.
 
-    `group_contribution_last` (deep-reaudit item 2, FATAL, SOM p.14
-    information screen) -- the group's TOTAL contribution (all n members,
+    `group_contribution_last` (SOM p.14's information screen) -- the group's
+    TOTAL contribution (all n members,
     including the deciding agent) last round. Rendered alongside `obs.others`'
     per-member last-round contributions to restore the conditional-cooperation
     channel: in N (no deduct stage) the agent previously saw ZERO information
@@ -120,7 +120,7 @@ def build_block3(obs: Observation, cfg: GameConfig = DEFAULT_GAME, *, condition:
     are re-randomised every round per spec 3.3, so a label from THIS round
     cannot legitimately be attached to a PRIOR round's contribution).
 
-    `received_last` (deep-reaudit item 3, SOM p.17) -- the RAW points
+    `received_last` -- the RAW points
     deducted from this agent LAST round only (t-1), used to render the TRUE 3x
     income hit as its own distinct channel -- separate from `received_cumulative`
     (a raw point-COUNT, summed across ALL prior rounds, kept for the blind-
@@ -137,14 +137,13 @@ def build_block3(obs: Observation, cfg: GameConfig = DEFAULT_GAME, *, condition:
     round's different members -- the unlabeled aggregate is the paper-faithful
     restoration (SOM p.14), not a re-introduction of the deleted affordance.
 
-    `n_experience_note` (deep-reaudit item 4, DECIDED: thread
-    N-experience) -- a summary of the SAME persona's N-condition experience,
+    `n_experience_note` -- a summary of the SAME persona's N-condition experience,
     rendered ONLY at P's round 1 (the very first P decision). Herrmann runs N
     then P on the SAME subjects/groups; without this, the P condition's
     "react to punishment after having free-ridden" structure is lost (the
     persona has no memory of its own N behavior to react against). A disclosed,
     construct-preserving adaptation -- the exact Herrmann SOM inter-condition
-    transition text was not retrieved; see the deep-reaudit's item 4 note.
+    transition text was not retrieved.
     """
     E = cfg.endowment
     cap = cfg.max_deduct_per_target

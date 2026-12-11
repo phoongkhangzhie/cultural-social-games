@@ -1,6 +1,5 @@
 """
-Regression test for the always-capture-raw-output logging fix (
- logging directive via the coordinator): the raw completion + per-decision
+Regression test for the always-capture-raw-output logging fix: the raw completion + per-decision
 token usage must be recorded on EVERY decision, not just on a failed parse --
 runs are expensive (model x nation x arm) and discarding the raw text on success
 is what forces a re-run for any downstream analysis the original schema didn't

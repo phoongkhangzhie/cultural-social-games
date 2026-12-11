@@ -1,5 +1,5 @@
 """
-S1/S2 fix (faithfulness-panel BLOCKING): `runner.run.
+S1/S2 fix: `runner.run.
 resolve_n_tables` must make the REAL, non-uniform per-city/per-nation tables
 the EFFECTIVE LAUNCH DEFAULT (not the old uniform-68/20 placeholders), and
 resolve parochialism/stereotype_recall's tables INDEPENDENTLY.

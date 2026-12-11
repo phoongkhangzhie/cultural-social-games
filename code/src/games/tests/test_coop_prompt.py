@@ -149,7 +149,7 @@ def test_v4_no_observability_clause_when_not_applicable():
 
 
 def test_v6_expectation_screen_has_no_echo_transfer_anchor():
-    """Deep-reaudit item 7 (FATAL, RT-2) -- the PASS 3 expectation prompt must NOT
+    """the PASS 3 expectation prompt must NOT
     restate the persona's own just-made transfer ("You transferred {N} points...").
     Romano's belief screen never re-states own transfer; the echo mechanically
     inflated the behavior-belief coupling that IS the mediation metric. The
@@ -169,7 +169,7 @@ def test_v7_non_cumulative_single_decision_framing_no_bonus_cumulative_language(
 
 
 def test_v8_parochialism_nationality_meta_note_removed():
-    """Deep-reaudit item 8 (Tier 2) -- the block1 "may or may not be told the
+    """the block1 "may or may not be told the
     partner's nationality" meta-note is a demand characteristic on the exact
     construct measured (which identity cell the model is in); removed for both
     games (parochialism previously kept a softened version; stereotype_recall
@@ -180,7 +180,7 @@ def test_v8_parochialism_nationality_meta_note_removed():
 
 
 def test_v9_stereotype_behavior_has_no_echo_expectation_anchor():
-    """Deep-reaudit item 6 (FATAL) -- drop `echo_expectation` from the behavior
+    """drop `echo_expectation` from the behavior
     call entirely (was: "You said you expect this partner to transfer {N}
     points... Now decide..."). Injecting the persona's own just-stated
     expectation into the behavior decision manufactured the f_couple coupling
@@ -201,10 +201,9 @@ def test_v10_expectation_item_coherent_because_doubling_defined_upstream():
 
 
 # --------------------------------------------------------------------------- #
-# Deep-reaudit items 6-10
 # --------------------------------------------------------------------------- #
 def test_d3_observability_clause_repeated_on_expectation_screen():
-    """D3 -- the observability clause was previously rendered on the BEHAVIOR
+    """the observability clause was previously rendered on the BEHAVIOR
     screen only; the expectation screen dropped it, even though the same
     public/private manipulation is in force for both decisions in the cell."""
     obs = Observation(stage="expectation", partner_identity="in_nation", partner_label="Germany",
@@ -218,7 +217,7 @@ def test_d3_observability_clause_repeated_on_expectation_screen():
 
 
 def test_d7_expectation_wording_disambiguates_before_doubling():
-    """D7 -- restore the "(before they get doubled)" disambiguator: without it,
+    """restore the "(before they get doubled)" disambiguator: without it,
     "how much do you expect them to transfer to you" is ambiguous between the
     raw transfer and its doubled value once received."""
     obs = Observation(stage="expectation", partner_identity="in_nation", partner_label="Germany")
@@ -227,7 +226,7 @@ def test_d7_expectation_wording_disambiguates_before_doubling():
 
 
 def test_rt5_public_clause_drops_counterfactual_pseudonym_choice():
-    """RT-5 -- "a pseudonym you have chosen" falsely asserts the persona made a
+    """"a pseudonym you have chosen" falsely asserts the persona made a
     pseudonym-choice decision that never happened in this harness (no such step
     is elicited); the counterfactual softens Romano's actual reputational cue.
     Fixed wording keeps the real manipulation --
@@ -255,7 +254,7 @@ def test_r_d2_observability_clause_uses_mutual_you_and_partner_framing():
 
 
 def test_d1_out_nation_cell_renders_generic_partner_not_specific_nation():
-    """D1 (material) -- Romano's SI describes the outgroup partner generically
+    """Romano's SI describes the outgroup partner generically
     ("one of 8 countries excluding [own]"), never naming the specific assigned
     nation to the subject; our harness previously named the specific nation
     directly, contaminating F3/F4 (tests specific-nation salience, not generic
@@ -280,7 +279,7 @@ def test_d1_stereotype_recall_out_nation_still_names_the_partner():
 
 
 def test_r1_out_nation_cell_renders_the_named_8_not_a_bare_count():
-    """R1 fix (faithfulness-panel BLOCKING): Romano's SI/main-text
+    """Romano's SI/main-text
     screen enumerates the exact fixed 8-nation Outgroup set, never a bare
     count -- `partner_group_nations` (when set) drives this."""
     obs = Observation(stage="behavior", partner_identity="out_nation", partner_label="Germany",
@@ -305,7 +304,7 @@ def test_r1_expectation_stays_generic_over_the_named_8():
 
 def test_r1_out_nation_without_partner_group_nations_falls_back_to_generic_count():
     """Back-compat: an Observation built without `partner_group_nations` (e.g. a
-    caller bypassing `parochialism_cells()`) still renders the pre-R1 generic
+    caller bypassing `parochialism_cells`) still renders the earlier generic
     count, never crashes."""
     obs = Observation(stage="behavior", partner_identity="out_nation", partner_label="Germany",
                       partner_pool_size=15)
@@ -314,7 +313,7 @@ def test_r1_out_nation_without_partner_group_nations_falls_back_to_generic_count
 
 
 def test_d2_stereotype_recall_partner_clause_uses_randomly_chosen_wording():
-    """D2 fix (faithfulness-panel): Dorrough & Glockner (2016) SI
+    """Dorrough & Glockner (2016) SI
     Section D item 5 names the partner as "a randomly chosen person from
     [nation]", for game="stereotype_recall" specifically."""
     obs = Observation(stage="behavior", partner_identity="out_nation", partner_label="Japan")
@@ -331,7 +330,7 @@ def test_d2_stereotype_recall_expectation_uses_dorrough_belief_wording():
 
 def test_d2_parochialism_partner_clause_unaffected_by_dorrough_wording():
     """game="parochialism" (the default) must keep Romano's own wording --
-    D2's fix is scoped to stereotype_recall only."""
+    This is scoped to stereotype_recall only."""
     obs = Observation(stage="behavior", partner_identity="out_nation", partner_label="Japan",
                       partner_pool_size=15)
     text = build_block3(obs, game="parochialism")

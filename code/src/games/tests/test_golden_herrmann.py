@@ -67,7 +67,7 @@ def _fixed_personas() -> list[tuple[str, str, Respondent]]:
     of 4 (build_fixed_groups chunks n_players=4 per pool). Deliberately NOT
     real IVS data -- the golden master only needs a fixed, hermetic, reviewable
     sample; it is not itself a validation of persona fidelity (that's the
-    scorers' job, out of scope here per architecture.md )."""
+    scorers' job, (out of scope here)."""
     demo = [
         dict(age=34, sex="man", education="higher", town_size="city"),
         dict(age=27, sex="woman", education="middle", town_size="town"),
@@ -94,8 +94,8 @@ def _run():
     NOTE on the `conversations` key shape: the frozen Step-0 golden capture
     ran directly against the smoke driver's raw return value, which was keyed
     by the driver's internal `(gid, agent_idx)` TUPLE (not `Conversation.convo_id`
-    -- architecture.md  describes the ideal as `convo_id`-keyed, but
-    the committed golden bytes are immutable per ). `HerrmannGame`
+    -- the design describes the ideal as `convo_id`-keyed, but
+    the committed golden bytes are immutable per). `HerrmannGame`
     itself correctly returns a `dict[str, Conversation]` (ABC contract, keyed
     by `convo_id`); this adapter re-keys by `(gid, idx)` ONLY for the
     byte-identity comparison against the pre-existing frozen fixture."""
@@ -147,7 +147,7 @@ def test_herrmann_golden_is_not_empty():
 
 
 if __name__ == "__main__":
-    # Regeneration path (architecture.md : reviewer-gated, never
+    # Regeneration path (the design : reviewer-gated, never
     # silent). Run explicitly: `python -m games.tests.test_golden_herrmann`.
     os.makedirs(_GOLDEN_DIR, exist_ok=True)
     _result = _run()

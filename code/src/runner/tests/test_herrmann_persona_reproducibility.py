@@ -1,5 +1,5 @@
 """
-Reproducibility fix (faithfulness-panel pass 3, BLOCKING):
+Reproducibility fix:
 `runner.design.build_herrmann_personas_full` must thread `seed` into
 `build_personas(rng=...)` -- mirroring `build_paro_sample_full`/
 `build_stereo_sample_full`, which already do `rng = random.Random(seed)` --

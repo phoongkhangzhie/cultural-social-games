@@ -104,10 +104,9 @@ def herrmann_record(
 
 
 # --------------------------------------------------------------------------- #
-# Romano/Dorrough per-decision record -- MOVED VERBATIM from games/records.py
-#. Built COMPREHENSIVE from the start ( logging directive,
-# , via the coordinator): runs are expensive (model x nation x arm) and
-# expand fast, so the log must support ANY downstream analysis WITHOUT a re-run.
+# Romano/Dorrough per-decision record. Logged comprehensively: runs are
+# expensive (model x nation x arm), so the log must support any downstream
+# analysis without a re-run.
 # --------------------------------------------------------------------------- #
 def build_decision_record(
     *,
@@ -125,8 +124,7 @@ def build_decision_record(
     expectation_vs_behavior: Optional[str] = None,  # explicit alias of obs.stage, for readability
     period: int = 1,
     seed: Optional[int] = None,
-    # wave-variance arm tags (Ada's spec; made REQUIRED
-    # per Ada's final candidate checklist -- a None seed_wave is not a "not
+    # Wave-variance arm tags, REQUIRED: a None seed_wave is not a "not
     # applicable", it's a forgotten call site, and the wave-variance arm's
     # WVS6-vs-WVS4 paired delta depends on it being populated on EVERY record,
     # not just wave-variance cells: every persona in this harness IS seeded
@@ -144,9 +142,8 @@ def build_decision_record(
     # if today's scoring doesn't use it -- a dropped field forces a re-run.
     granularity: Optional[str] = None,        # "verbatim" | "graded" (personas.render_seed)
     include_label: Optional[bool] = None,      # personas.render_seed(include_label=...)
-    #: public/private observability
-    # factor (parochialism only, spec 1.3) + the comprehension-check covariate
-    # (parochialism only, spec 1.2) -- both None for stereotype_recall.
+    # Public/private observability factor and the comprehension-check
+    # covariate: parochialism only, both None for stereotype_recall.
     comprehension_pass: Optional[bool] = None,
     # logging-hardening additions (additive-only; default None so
     # every pre-hardening call site is unaffected):

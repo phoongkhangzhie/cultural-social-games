@@ -405,8 +405,8 @@ def dorrough6_partner_nations() -> list[str]:
     partner needs no IVS microdata, only a label string (`games.coop_game`/
     `games.coop_prompt` accept and render any nation string). Israel is
     INCLUDED here even though it's excluded from `dorrough6_nations()` (the
-    seedable self-nation set) -- fixed per Ada's fit-check on PR
-    #134: dropping Israel from both the self- and partner-roster gutted the
+    seedable self-nation set): dropping Israel from both the self- and
+    partner-roster gutted the
     human expectation<->behaviour falsifier (rho=-0.49 full 6 -> rho=-0.10
     without Israel). Preserves the original Dorrough & Glockner 6-nation order."""
     return list(DORROUGH6_SOURCES.keys())
@@ -426,8 +426,7 @@ def dorrough6_partner_nations() -> list[str]:
 
 # --- Parochialism (national-parochialism-dissociation), target wave WVS7 ---
 # The roster is Romano et al.'s FULL anchored set: every nation with BOTH a Romano
-# cooperation baseline (Dec 2018 fieldwork) AND a time-matched IVS seed (
-# call). That is 40 of Romano's 42 -- Panama (no IVS seed) and South
+# cooperation baseline (Dec 2018 fieldwork) AND a time-matched IVS seed and South
 # Africa (only a pre-2017 wave) are the two Romano nations dropped for lacking a
 # time-matched seed. Supersedes the inherited 13-nation set (the 13 Herrmann-
 # seedable pools), which mixed 9 Romano-anchored nations with 4 prediction-only
@@ -439,8 +438,7 @@ def dorrough6_partner_nations() -> list[str]:
 # 2017+ WVS wave; else the nation's EVS-5 (2017-2020) round for European nations
 # absent from WVS7 (Finland/Hungary/Italy/Poland/Portugal/Spain/Sweden).
 #
-# EVERY (nation, wave) cell audited directly against the real .dta (
-# see /private scratch audits reproduced in the coverage report / DEVLOG):
+# EVERY (nation, wave) cell audited directly against the real.dta:
 # ISO code == S003 value label, n, and PRIMARY_SEED coverage checked per cell,
 # NOT assumed from the wave label. ALL 40 carry the FULL 5/5 primary battery
 # (min per-item non-missing 0.90, Netherlands generalized_trust). NONE dropped

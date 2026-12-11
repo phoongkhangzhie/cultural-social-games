@@ -1,6 +1,5 @@
 """
-Hermetic regression guard for the prompt-block reorder (
-prompt-block-reorder): the PERSONA block must lead the system prefix in every
+Hermetic regression guard for the prompt-block reorder: the PERSONA block must lead the system prefix in every
 one of the three games -- herrmann, parochialism (Romano), stereotype_recall
 (Dorrough & Glockner) -- followed by the game rules and then the OUTPUT
 FORMAT section, and the stale "described next" wording (which only made

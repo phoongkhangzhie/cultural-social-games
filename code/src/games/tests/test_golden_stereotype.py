@@ -48,10 +48,8 @@ def _build_cells(self_nations=SELF_NATIONS, partner_nations=PARTNER_NATIONS):
     for self_nation in self_nations:
         pid = f"p_{self_nation}"
         r = make(self_nation, age=28, **_VALS)
-        # D2-completion + universal-default fix (faithfulness-panel
-        # pass 3): include_label=True is now the default for StereotypeGame
-        # (mirrors ParochialismGame's the dedup fix default) -- the golden fixture must
-        # match the real launch-path rendering, not the stale label-free arm.
+        # include_label=True is the default for StereotypeGame, so the golden
+        # fixture must match that rendering, not the label-free arm.
         block2_by_pid[pid] = render_seed(r, granularity="verbatim",
                                         include_label=True, items=PRIMARY_SEED)
         seed_wave_by_persona[pid] = "GOLDEN"
@@ -109,7 +107,7 @@ def test_stereotype_golden_is_not_empty():
 
 
 if __name__ == "__main__":
-    # Regeneration path (architecture.md : reviewer-gated, never
+    # Regeneration path (the design : reviewer-gated, never
     # silent). Run explicitly: `python -m games.tests.test_golden_stereotype`.
     # (Added alongside test_golden_parochialism's identical block -- this file
     # was previously missing it, which meant `python -m` invocations silently

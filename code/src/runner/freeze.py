@@ -318,7 +318,7 @@ def build_and_write_all(*, wvs_path: str, evs_path: str, seed: int = 0,
     not already absolute -- the single choke point every caller (CLI or
     direct import) passes through, so running this from any CWD can no
     longer silently glob an empty directory and report 0% thin-sweep overlap
-    with no error ( CWD-relative-footgun fix)."""
+    with no error."""
     sweep_dir = _resolve_repo_relative(sweep_dir)
     all_frozen: list[FrozenPersona] = []
     summaries: dict = {}

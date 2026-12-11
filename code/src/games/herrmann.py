@@ -31,7 +31,7 @@ from .seed_manifest import build_seed_entry, seed_digest
 # label for `seed_item_set`, not a guess (logging-hardening change E).
 _SEED_ITEM_SET = "full"
 
-# H2 fix (faithfulness-panel): SOM p.15 ("General explanation for the
+# SOM p.15 ("General explanation for the
 # second experiment") -- "Each participant receives a lump-sum payment of 25
 # Guilders at the beginning of the [second] experiment." The P-condition's
 # cumulative running total (SOM p.13/p.17's "Your total income including this
@@ -159,11 +159,9 @@ class HerrmannGame(Game):
         self.groups: list = []
         self.dispatch_groups: list = []
         self._dispatch_gids = set(dispatch_gids) if dispatch_gids is not None else None
-        # include_label defaults to True (faithfulness-panel pass 3,
-        # universal-default scope addition, ruling): a values-seeded
-        # persona should know which society it's from, and a constant seeding
-        # recipe across all three games (Herrmann, Romano, Dorrough -- the
-        # latter two already default True per the dedup fix/D2-completion) removes a
+        # include_label defaults to True: a values-seeded persona should know
+        # which society it's from, and one seeding recipe across all three
+        # games (Herrmann, Romano, Dorrough, the latter two also True) removes a
         # cross-game confound (persona construction is the controlled
         # variable). `include_label=True, label=None` -> `render_seed` renders
         # the respondent's own congruent society as an identity line in the
@@ -240,7 +238,7 @@ class HerrmannGame(Game):
 
         # ---------------- N condition: n_rounds contribute-only turns ----------- #
         last_contrib = {g.gid: [None] * n for g in groups}
-        # H2 fix : per-(gid, idx) last-period income feedback, fed
+        # per-(gid, idx) last-period income feedback, fed
         # into the NEXT round's contribute turn (round 1 has nothing prior, same
         # as `last_contrib`/`vector_by_gid` above). `cumulative` runs across the
         # WHOLE N condition; reset to the P lump sum at the N->P boundary.
@@ -293,7 +291,7 @@ class HerrmannGame(Game):
                         seed_item_set=_SEED_ITEM_SET,
                         seed_block2_sha256=convo.meta["block2_sha256"],
                         transport_status_c=tr.stop_reason, transport_status_d=None))
-            # H2 fix: compute this round's income split + cumulative, ready for
+            # compute this round's income split + cumulative, ready for
             # the NEXT round's render (or discarded if this was the last N round).
             for g in groups:
                 for a in g.agents:
@@ -308,7 +306,7 @@ class HerrmannGame(Game):
         # An ordinary contribute Turn (round=1, transition wording) using the SAME
         # step_batch primitive as every other round; its TurnRecord is stashed as
         # P round 1's pending contribute.
-        # H-B2 fix (faithfulness-panel pass 2): period `n_rounds`'s own
+        # period `n_rounds`'s own
         # N-condition result screen (contribution vector + income feedback) was
         # never shown -- the model made the P round-1 restart contribution BLIND,
         # with no round-`n_rounds` contribution vector or income screen, though a
@@ -354,7 +352,7 @@ class HerrmannGame(Game):
 
         # ---------------- P condition: n_rounds x (contribute, deduct) ---------- #
         recv_last = {g.gid: [0] * n for g in groups}
-        # H2 fix : P-condition per-(gid, idx) last-period income
+        # P-condition per-(gid, idx) last-period income
         # feedback (SOM p.16-17's income screen), fed into round>1's contribute
         # turn. `cumulative` restarts from the lump sum at the N->P boundary
         # (SOM p.15) -- a FRESH counter, not carried over from N's cumulative.
@@ -458,11 +456,11 @@ class HerrmannGame(Game):
                         seed_block2_sha256=convo.meta["block2_sha256"],
                         transport_status_c=c_tr.stop_reason, transport_status_d=d_tr.stop_reason))
 
-            # H2 fix: this round's income split + deduction costs/reduction +
+            # this round's income split + deduction costs/reduction +
             # clamped period income + cumulative -- ready for the NEXT round's
             # render (SOM p.16-17's exact clamp: max(0, first_stage - impact*
-            # received) - costs_assigned; see games.pgg_environment's deep-reaudit
-            # item 1 for the same clamp already applied on the legacy path).
+            # received) - costs_assigned; the same clamp games.pgg_environment
+            # applies on the legacy path).
             for g in groups:
                 for a in g.agents:
                     retained, project = _income_split(last_contrib[g.gid], a.idx, cfg)

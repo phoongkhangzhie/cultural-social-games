@@ -1,8 +1,7 @@
 """
 Integration tests for romano_audit.py against the REAL Romano et al. (2021)
 human-baseline data. Skips (not fails) when the central datasets store isn't
-present on this machine -- the data lives outside this repo by design (
-rule, see romano_audit.py module docstring), so a fresh checkout / CI runner
+present on this machine -- the data lives outside this repo by design, so a fresh checkout / CI runner
 without the raw dataset legitimately can't run these.
 """
 from __future__ import annotations

@@ -72,9 +72,7 @@ class Game(ABC):
     def build_conversations(self) -> dict[str, Conversation]:
         """Partition personas into groups (Herrmann) or (persona,cell) pairs
         (coop) and seed each Conversation with system=[block2, block1] --
-        persona FIRST, then game rules/output-format (
-        prompt-block-reorder: the persona's emic/relativism framing
-        introduces the persona, so it leads the system prefix). Sets
+        persona FIRST, then game rules/output-format. Sets
         self.groups."""
 
     @abstractmethod

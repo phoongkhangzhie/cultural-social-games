@@ -40,7 +40,7 @@ _COMBINED_FILENAMES = ("records.jsonl.gz", "records.jsonl")
 
 def _iter_json_lines(path: str) -> Iterable[dict]:
     """Yield each non-blank line of `path` as a parsed dict -- transparent
-    gzip support (`.gz` suffix), otherwise plain text."""
+    gzip support, otherwise plain text."""
     opener = gzip.open if path.endswith(".gz") else open
     with opener(path, "rt") as f:
         for line in f:
@@ -257,7 +257,7 @@ def reparse_coop_rows(rows: Iterable[dict], game: str, model: str) -> GameRecove
 
 
 def _model_from_coop_filename(path: str, game: str) -> str:
-    """Two real layouts in the wild ( correction): the flat
+    """Two real layouts in the wild: the flat
     production `runs/` layout encodes the model IN the filename
     (`{game}_<model>.jsonl`); the per-model/seed_N sweep layout this task's
     real checkpoints live in (`the run output directory/<model>/seed_N/{game}_checkpoint.jsonl`,
@@ -292,7 +292,7 @@ def discover_coop_files(runs_dir: str, game: str, models: Optional[list[str]] = 
     `{game}_<model>.jsonl`, AND the nested per-model/seed_N sweep layout
     (`<model>/seed_N/{game}_checkpoint.jsonl`) -- mirroring
     `discover_herrmann_files`'s own two-glob pattern. Missing the nested glob
-    ( correction) silently discovered ZERO parochialism/
+    silently discovered ZERO parochialism/
     stereotype_recall files against the real `the run output directory` checkpoints,
     which use only the nested layout -- a green-and-empty result, exactly
     the failure mode the project's "surface, never silently drop" guards
@@ -309,8 +309,7 @@ def discover_coop_files(runs_dir: str, game: str, models: Optional[list[str]] = 
 
 
 def discover_combined_files(runs_dir: str, models: Optional[list[str]] = None) -> list[str]:
-    """The CURRENT `runner.run` sweep entrypoint (
-    disk-full-incident fix, write-then-rename) writes ONE combined artifact
+    """The CURRENT `runner.run` sweep entrypoint writes ONE combined artifact
     per seed dir -- `<model>/seed_N/records.jsonl` or its gzip-compressed
     form `records.jsonl.gz` -- with every game's rows merged (a `"game"` key
     on each row) instead of separate `{game}_checkpoint.jsonl` files. Against

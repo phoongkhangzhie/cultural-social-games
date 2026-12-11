@@ -1,9 +1,9 @@
 """
-Unit tests for the H-B1/H-B2/H-S3 faithfulness-panel PASS-2 (transport) fixes to
+Unit tests for the transport fixes to
 `games.pgg_verbatim_prompt` , grounded in Herrmann et al. (2008) SOM
 pp.13, 16, 19.
 
-These are RED-BEFORE-GREEN for H-B1 in the sense the docstring below explains:
+These are red-before-green in the sense the docstring below explains:
 before the fix, `build_deduct_turn` never declared the deduct output schema at
 all, so `test_h_b1_deduct_turn_declares_deduct_schema` would have failed against
 the pre-fix function body (no "OUTPUT FORMAT" section, no `action.deduct` shape
@@ -16,7 +16,7 @@ from games.pgg_verbatim_prompt import build_deduct_turn, build_p_transition_turn
 
 
 # --------------------------------------------------------------------------- #
-# H-B1: the deduct turn must declare the deduct-stage output schema, keyed by
+# the deduct turn must declare the deduct-stage output schema, keyed by
 # THIS round's fresh member labels -- it is the only place that schema CAN be
 # declared (labels are re-randomised every period; the system block only ever
 # declares the fixed CONTRIBUTE shape).
@@ -54,7 +54,7 @@ def test_h_b1_deduct_turn_still_ends_asking_for_the_json_object():
 
 
 # --------------------------------------------------------------------------- #
-# H-B2: period `n_rounds`'s own N-condition result screen must be carried into
+# period `n_rounds`'s own N-condition result screen must be carried into
 # the N->P transition turn (SOM p.19 steps 6->7 -- the last N period gets the
 # same result/info screens as every other period BEFORE the second-experiment
 # announcement).
@@ -89,7 +89,7 @@ def test_h_b2_transition_carries_period_10_feedback_before_the_announcement():
 
 
 def test_h_b2_transition_no_echo_of_raw_own_contribution_value():
-    """Same DEV-6 no-echo discipline as the H2 fix -- only derived income
+    """The same no-echo discipline -- only derived income
     figures, never a literal "your contribution was X" restatement."""
     text = build_p_transition_turn(
         n_rounds=10, contribution_vector=[12, 0, 0, 36],
@@ -101,7 +101,7 @@ def test_h_b2_transition_no_echo_of_raw_own_contribution_value():
 
 
 # --------------------------------------------------------------------------- #
-# H-S3: the P income-clamp PROSE must match SOM p.16's boxed formula -- the
+# the P income-clamp PROSE must match SOM p.16's boxed formula -- the
 # floor applies ONLY to (first-stage income minus the received-points
 # reduction); the cost of assigned points is subtracted AFTER that floor, so
 # the period income can still go negative from the actor's own assigned costs.

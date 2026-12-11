@@ -247,7 +247,7 @@ def test_falcon3_and_falcon_h1r_do_not_collide_with_each_other_or_other_families
     assert resolve_family("falcon-h1r-7b") == "falconh1r"
 
 
-# ---- min_max_tokens / effective_max_tokens (falcon-h1r-7b dry-run fix) - #
+# ---- min_max_tokens / effective_max_tokens - #
 
 def test_falcon_h1r_min_max_tokens_floor_is_8192():
     """The dry-run (cluster job 16305709) truncated every completion at the

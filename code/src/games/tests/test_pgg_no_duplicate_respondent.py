@@ -1,5 +1,5 @@
 """
-H1 fix (faithfulness-panel BLOCKING) -- `build_fixed_groups` must never
+`build_fixed_groups` must never
 place the SAME underlying respondent in two seats of one group. Oversampled pools
 (`personas.sampling.sample_personas(oversample=True)`, e.g. Boston 34 unique/56
 seats, Bonn 48/60 -- SOM Table S2) hand personas whose `persona_id`s are distinct
@@ -27,7 +27,7 @@ def _mk(pool, i):
 def test_no_oversampling_produces_byte_identical_groups():
     """When every persona has a DISTINCT underlying Respondent (no oversampling),
     the duplicate-guard's retry loop must never fire -- same RNG consumption,
-    same group composition as before the H1 fix (regression guard against a
+    same group composition as before this guard (regression guard against a
     behavior change in the common, non-oversampled case)."""
     personas = [(f"p{i}", "City", _mk("City", i)) for i in range(8)]
     g1 = build_fixed_groups(personas, DEFAULT_GAME, rng=random.Random(0))

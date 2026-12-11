@@ -48,7 +48,7 @@ class CoopGameConfig:
 
     `step` : the granularity of the transfer scale -- `1` means any
     integer 0..endowment (parochialism's default, unit-calibration still
-    flagged for , see below); `10` means an 11-point 0/10/.../endowment
+    see below); `10` means an 11-point 0/10/.../endowment
     scale, matching Dorrough & Glockner (2016)'s **0-100 in steps of 10**
     native instrument (their `transfer` column, see `dorrough_audit.py`) --
     used by `STEREOTYPE_COOP_GAME` below. The two games now use DIFFERENT
@@ -73,9 +73,9 @@ DEFAULT_COOP_GAME = CoopGameConfig()   # parochialism: 0..10, continuous (step=1
 
 # Dorrough & Glockner (2016)'s native 0-100-in-steps-of-10 transfer scale (an
 # 11-point scale) -- the stereotype-recall-expectation-behavior game's config,
-# used for BOTH its expectation and behavior stages ( fix: the old
-# 0..10 scale quantized the paper's ~12/100 = 1.2/10 between-nation spread
-# below integer resolution -- see -
+# used for BOTH its expectation and behavior stages. A 0..10 scale would
+# quantize the paper's ~12/100 = 1.2/10 between-nation spread below integer
+# resolution.
 # the published specification `f_exp_level` cross-scale-rescale flag).
 STEREOTYPE_COOP_GAME = CoopGameConfig(endowment=100, step=10)
 
@@ -95,12 +95,12 @@ class Observation:
     `parochialism_cells`); stereotype_recall leaves it None (not applicable --
     Dorrough & Glockner has no observability manipulation).
 
-    `partner_pool_size` (deep-reaudit item 9, D1) -- for an
+    `partner_pool_size` -- for an
     `out_nation` cell ONLY: the count of eligible OTHER-nation partners in the
-    roster. SUPERSEDED as the rendering driver by `partner_group_nations`
-    below (R1, faithfulness-panel fix) -- kept for back-compat.
+    roster. No longer the rendering driver; `partner_group_nations`
+    below -- kept for backward compatibility.
 
-    `partner_group_nations` (R1 faithfulness-panel BLOCKING fix)
+    `partner_group_nations`
     -- for a PAROCHIALISM `out_nation` cell ONLY: the FULL named Outgroup-1 or
     Outgroup-2 8-nation set (self excluded if a member) that the actual
     partner is drawn from -- Romano's SI/main-text screen enumerates these

@@ -190,7 +190,7 @@ def test_hds_raw_equals_one_only_at_the_full_perfect_anchor():
 
 # ---------------------------------------------------------------------------------
 # (f) SANITY -- the 12 corrected models' RAW facet inputs (panel-herrmann-metric-
-# design.md §4) re-scored under the FINALIZED (equal-weight geomean, no coverage)
+# the specification) re-scored under the final form (equal-weight geomean, no coverage)
 # formula. Report actual re-scored numbers, do not treat as final; roster incomplete.
 # ---------------------------------------------------------------------------------
 def _hds_from_facets(f_ap, f_spread, f_lvl):

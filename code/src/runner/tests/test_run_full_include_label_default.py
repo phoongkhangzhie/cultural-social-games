@@ -1,9 +1,8 @@
 """
-Universal-default fix (faithfulness-panel pass 3, scope addition,
- ruling): `include_label=True` must be the EFFECTIVE LAUNCH DEFAULT for
-ALL THREE games (Herrmann, parochialism, stereotype_recall) at the
-`runner.run` driver level -- not merely an inherited class default a
-caller could silently override, and not opt-in behind a CLI flag (same "the
+`include_label=True` must be the effective launch default for all three
+games (Herrmann, parochialism, stereotype_recall) at the `runner.run` driver
+level -- not merely an inherited class default a caller could silently
+override, and not opt-in behind a CLI flag (same "the
 real value must be the launch default" discipline as the N-table fix,
 `resolve_n_tables` / `test_run_full_n_resolution.py`).
 

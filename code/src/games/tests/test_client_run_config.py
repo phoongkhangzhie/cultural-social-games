@@ -91,7 +91,7 @@ def test_qwen_request_carries_enable_thinking_false(patch_openai):
 
 
 def test_group_a_model_sends_no_extra_body_at_all(patch_openai):
-    """Default/no-policy construction (back-compat) sends no extra_body -- the existing
+    """Default/no-policy construction (backward compatibility) sends no extra_body -- the existing
     request shape for models with no run_config supplied is byte-unaffected."""
     patch_openai()
     from games.client import VLLMServerClient

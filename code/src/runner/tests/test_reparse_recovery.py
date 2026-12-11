@@ -214,7 +214,7 @@ class TestCoopGamesAlwaysCleanlyRecoverable:
         assert rec.needs_rerun is False
 
     def test_model_name_extracted_from_nested_checkpoint_path(self, tmp_path):
-        # The REAL the run output directory layout ( correction): every model's
+        # The REAL the run output directory layout: every model's
         # coop checkpoint is literally named "{game}_checkpoint.jsonl" -- the
         # model name is NOT in the filename at all, only in the grandparent
         # directory (<model>/seed_N/{game}_checkpoint.jsonl), mirroring

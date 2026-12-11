@@ -11,7 +11,7 @@ Design numbers asserted here trace to:
   * Parochialism: DEFAULTS (DECIDED, paper-faithful) -- self-nation
     roster = the retained 40 IVS-seedable nations (`parochialism_nations()`);
     partner-nation roster = the 15-nation STAND-IN (`default_partner_nations()`,
-    flagged pending a Romano-SI faithfulness pass, NOT self==partner). Per
+    flagged pending a check against Romano's SI, NOT self==partner). Per
     self-nation: 8 in/unidentified cells + (14 or 15 out-nation partners,
     depending on whether self is itself in the 15-partner set) x 2 observability
     levels x 2 stages (behavior, expectation).
@@ -223,7 +223,7 @@ def test_herrmann_full_replication_cardinality_per_seed_unchanged():
 
 def test_full_sweep_real_launch_default_per_seed_and_per_model_total_seed0_only():
     """The authoritative real-launch-default records/seed across all 3 games,
-    and the per-model total at the seed-0-ONLY default (: seeds
+    and the per-model total at the seed-0-ONLY default (seeds
     1-2 DROPPED; superseded the n_seeds=3 default)."""
     herrmann = herrmann_cardinality(n_per_pool=HERRMANN_N_PER_POOL_REAL)
     paro = parochialism_cardinality(n_per_nation=romano_full_n())

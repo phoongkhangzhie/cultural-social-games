@@ -9,7 +9,7 @@ is built with REAL codebook unit names (Boston/Bonn/Germany/Japan) so
 `_frozen_country`'s POOL_SOURCES/PAROCHIALISM_SOURCES/DORROUGH6_SOURCES
 lookups resolve for real, and `load_nation_respondents` (only needed for
 parochialism's population-level value_distance) is monkeypatched, mirroring
-`test_full_scale_faithfulness.py`'s existing pattern.
+`test_full_scale_design.py`'s existing pattern.
 """
 from __future__ import annotations
 from personas.codebook import ITEMS, IW_ITEMS
@@ -207,7 +207,7 @@ def test_build_stereo_sample_frozen_uses_exactly_the_frozen_personas(frozen_fixt
     assert pids_by_nation["Japan"] == {"stereotype_recall_Japan_0", "stereotype_recall_Japan_1"}
     for triples in cells_by_persona.values():
         for _cell, obs_b, obs_e in triples:
-            assert obs_b.my_endowment == 100   # STEREOTYPE_COOP_GAME endowment (D1 fix, preserved)
+            assert obs_b.my_endowment == 100   # STEREOTYPE_COOP_GAME endowment
 
 
 def test_build_stereo_sample_frozen_is_deterministic(frozen_fixture):

@@ -26,7 +26,7 @@ def test_launch_server_passes_served_model_name_matching_client_convention():
 
 
 def test_launch_server_without_served_model_name_omits_the_flag():
-    """Documents the DANGEROUS default (back-compat) -- callers MUST pass
+    """Documents the DANGEROUS default (backward compatibility) -- callers MUST pass
     served_model_name explicitly, matching whatever the client's `model=`
     field will send."""
     with patch("subprocess.Popen") as mock_popen:

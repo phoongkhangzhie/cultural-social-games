@@ -61,19 +61,13 @@ class TwoTurnGame(Game):
         self.seed_item_set = seed_item_set
         self.temperature = temperature
         self.max_tokens = max_tokens
-        # the dedup fix metadata-accuracy fix, extended
-        # to Dorrough (faithfulness-panel pass 3, D2-completion +
-        # universal-default scope addition): the actual render_seed(include_
-        # label=...) value the CALLER used to build `block2_by_pid`
-        # (`runner.design.build_paro_sample_full`/`build_stereo_sample_
-        # full` both now pass True, per ruling) -- this class never
-        # re-renders block2 itself, so it must be TOLD the real value rather
-        # than hardcoding False into every logged record (same logged-metadata-
-        # vs-actual-render mismatch class as the stereotype_recall endowment
-        # fix, `runner.design.build_stereo_sample_full`'s own D1 fix
-        # docstring). This class's own default stays False (the pre-fix,
-        # label-free baseline) -- both concrete subclasses (`ParochialismGame`,
-        # `StereotypeGame`) now override it to True; a bare `TwoTurnGame(...)`
+        # The `include_label` value the CALLER actually passed to
+        # `render_seed` when it built `block2_by_pid`. This class never
+        # re-renders block2, so it has to be told that value: hardcoding False
+        # would log metadata that contradicts what was really rendered. The
+        # class default stays False, the label-free baseline, and both concrete
+        # subclasses (`ParochialismGame`, `StereotypeGame`) override it to
+        # True; a bare `TwoTurnGame(...)`
         # call site (e.g. a hypothetical future third coop game, or a test that
         # deliberately wants the label-free arm) is unaffected.
         self.include_label = include_label
@@ -155,11 +149,10 @@ class TwoTurnGame(Game):
         # rendered/appended. This is exactly what the model saw when it made
         # the transfer decision (system blocks + turn-1 user + turn-1
         # assistant); the behavior record's logged `prompt_text` must reflect
-        # this, not the post-turn-2 thread (record-metadata fix, faithfulness
-        # pass 4: the old code called `convo.full_thread_text()` AFTER both
-        # turns for BOTH records, so the behavior record anachronistically
-        # included the turn-2 expectation exchange the model had not yet seen
-        # at decision time -- generation itself is unaffected, only this
+        # this, not the post-turn-2 thread. Capturing it after both turns
+        # would make the behavior record anachronistic, including a turn-2
+        # expectation exchange the model had not yet seen at decision time.
+        # Generation itself is unaffected, only this
         # logged field).
         behavior_thread_by_cid = {cid: convo.full_thread_text() for cid, convo in convos.items()}
 

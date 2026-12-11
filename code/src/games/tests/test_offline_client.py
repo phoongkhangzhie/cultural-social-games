@@ -405,7 +405,7 @@ def test_thinking_off_threads_enable_thinking_false():
     assert captured["chat_template_kwargs"] == {"enable_thinking": False}
 
 
-# ---- max_num_seqs resolution ( spec refinement) ----------------- #
+# ---- max_num_seqs resolution ---------------------------------------- #
 # NOTE: these tests exercise REAL VLLMOfflineClient/VLLMBatchClient construction
 # (no batch_client= injection) against a FAKE `vllm` module in sys.modules --
 # same pattern as probe/tests/test_vllm.py's test_reasoning_parser_threads_to_
@@ -424,7 +424,7 @@ def _install_fake_vllm(monkeypatch):
 
         def get_tokenizer(self):
             # Only reached when a real (non-injected) VLLMOfflineClient is
-            # constructed with `reasoning_parser` set ( fix) --
+            # constructed with `reasoning_parser` set --
             # `_build_reasoner` needs SOME tokenizer to hand the reasoner
             # class; the max_num_seqs tests never set reasoning_parser so
             # never call this.
@@ -484,7 +484,7 @@ def test_bundle_mode_delegates_to_wrapped_batch_client():
     assert out["x"].text == "bundle-reply"
 
 
-# ---- min_max_tokens floor (falcon-h1r-7b dry-run fix) ------------------ #
+# ---- min_max_tokens floor ------------------ #
 # The herrmann call site's own default (1024) is exactly what truncated the real dry-run's
 # <think> trace mid-sentence -- the family floor must raise the EFFECTIVE max_tokens the
 # offline engine is asked for, regardless of which of the three public methods was called.
@@ -662,7 +662,7 @@ def test_offline_client_threads_reasoning_parser_plugin_to_batch_client(monkeypa
     assert isinstance(client._batch._reasoner, _FakeReasoner)
 
 
-# ---- max_num_batched_tokens (gemma-4-31b-it OFFLINE follow-up fix) --------- #
+# ---- max_num_batched_tokens --------- #
 # The SERVER fix (9eea4e7) added `--max-num-batched-tokens 4096` to gemma-4-31b-it's
 # `serve_flags` ONLY (llm/run_config.py's `_MODEL_SERVE_FLAG_OVERRIDES`); the offline
 # `vllm.LLM(...)` engine never received the equivalent constructor kwarg, so gemma-4-31b-it

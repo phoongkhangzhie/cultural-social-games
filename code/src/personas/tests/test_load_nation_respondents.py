@@ -156,7 +156,7 @@ class TestRealData:
         assert len(set(bands)) >= 2
 
     def test_town_size_is_banded_not_a_raw_numeric_code(self):
-        # Regression (FOUNDATION cosmetic fix): before
+        # Regression: before
         # `_apply_town_size_band`, `render_seed` printed "from a 1 area" --
         # the raw X049 code, never banded. Confirm real respondents carry a
         # banded string and that it renders into a real word, not a digit.

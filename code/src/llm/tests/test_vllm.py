@@ -130,11 +130,7 @@ def _install_fake_vllm_with_reasoning(monkeypatch, *, tokenizer="tok",
                                       reasoner_split=(None, None)):
     """Installs fake `vllm` + `vllm.reasoning` modules covering BOTH halves of
     the reasoning-parser wiring: `ReasoningParserManager.import_reasoning_parser`
-    (plugin registration, pre-existing) AND `.get_reasoning_parser` (
-    fix -- `VLLMBatchClient._build_reasoner` resolves the parser CLASS itself,
-    in the main process, for `_map_outputs`' post-generation extraction; this is
-    a SEPARATE call from anything vLLM's own `LLM(reasoning_parser=...)` kwarg
-    does internally). `_FakeRealLLM.get_tokenizer()` stands in for the real
+    (plugin registration, pre-existing) AND `.get_reasoning_parser`` stands in for the real
     tokenizer `_build_reasoner` is handed."""
     import sys
     import types
@@ -178,7 +174,7 @@ def _install_fake_vllm_with_reasoning(monkeypatch, *, tokenizer="tok",
 
 
 def test_reasoning_parser_threads_to_llm_kwargs(monkeypatch):
-    # Opt-in knob (gemma-4-12b-it fix): reasoning_parser=None (the
+    # Opt-in knob: reasoning_parser=None (the
     # default for every other model) must NOT add the kwarg at all -- keeps
     # the default LLM() construction byte-for-byte unchanged. Setting it must
     # thread straight through to the real vllm.LLM(...) constructor call.
@@ -187,7 +183,7 @@ def test_reasoning_parser_threads_to_llm_kwargs(monkeypatch):
     VLLMBatchClient(model="fake-model", reasoning_parser="gemma4")
     assert captured.get("reasoning_parser") == "gemma4"
     # built-in name, no plugin file -- _build_reasoner still resolves + builds
-    # it ( fix) so the offline engine can strip reasoning from `.text`.
+    # it so the offline engine can strip reasoning from `.text`.
     assert built.get("name") == "gemma4"
     assert built.get("tokenizer") == "tok"
 
@@ -200,7 +196,7 @@ def test_reasoning_parser_default_omits_kwarg(monkeypatch):
     assert built == {}   # no reasoning_parser set -- _build_reasoner never called
 
 
-# ---- max_num_batched_tokens (gemma-4-31b-it OFFLINE follow-up fix) ---------- #
+# ---- max_num_batched_tokens ---------- #
 # Server-side fix (9eea4e7) added `--max-num-batched-tokens 4096` to gemma-4-31b-it's
 # `serve_flags`; the offline `vllm.LLM(...)` engine never received the equivalent kwarg.
 # This is the OFFLINE-path counterpart: `max_num_batched_tokens=` must thread straight
@@ -221,7 +217,7 @@ def test_max_num_batched_tokens_default_omits_kwarg(monkeypatch):
 
 
 # ---- reasoning-parser PLUGIN loading (offline nemotron fix,
-# corrected ) --- #
+# corrected) --- #
 # nemotron-3-nano-30b's "nano_v3" reasoning parser is not built into vLLM --
 # it ships as a plugin FILE that must be imported (registering the name with
 # ReasoningParserManager) before `LLM(reasoning_parser="nano_v3")` can look it
@@ -258,7 +254,7 @@ def test_reasoning_parser_plugin_forwarded_to_llm_kwargs(monkeypatch, tmp_path):
     # reach `LLM(**kwargs)` -- vLLM's own EngineCore subprocess re-imports it
     # there from its own copy of `StructuredOutputsConfig.reasoning_parser_plugin`
     # (vllm/v1/structured_output/__init__.py). Registering only in this
-    # process (what the code did before this fix) never crosses the
+    # process never crosses the
     # multiprocessing boundary -- the subprocess's own `get_reasoning_parser`
     # call would KeyError on an unregistered custom name.
     captured, manager_calls, _ = _install_fake_vllm_with_reasoning(monkeypatch)
@@ -328,7 +324,7 @@ def test_reasoning_parser_plugin_default_omits_import(monkeypatch):
     assert "reasoning_parser" not in captured
 
 
-# ---- post-generation reasoning-content extraction (real fix) -- #
+# ---- post-generation reasoning-content extraction -- #
 # The offline `LLM` engine never populates `CompletionOutput.reasoning_content`
 # and never calls `extract_reasoning` on the final text itself (verified
 # against vLLM 0.19.0 source -- that call only exists in the OpenAI-compatible
@@ -358,7 +354,7 @@ def test_map_outputs_reasoner_is_a_no_op_when_none():
     assert res["x"].text == "plain answer"
 
 
-# ---- gpt-oss harmony extraction (root-cause fix) --------- #
+# ---- gpt-oss harmony extraction --------- #
 # `GptOssReasoningParser.extract_reasoning` unconditionally raises
 # NotImplementedError in vLLM 0.19.0 (verified against the sdist directly --
 # its own docstring: "gpt-oss has a special branch for parsing reasoning in

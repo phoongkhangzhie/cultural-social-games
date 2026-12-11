@@ -193,9 +193,9 @@ def test_between_content_excess_flags_high_ratio_report_only():
 
 
 # --------------------------------------------------------------------------- #
-# F2 metric swap (2026-07, approved ): binary-significance-count ->
-# continuous signed-confidence ubiquity. Ada validated the constants report-only;
-# these tests exercise the REPRODUCED estimator + wiring, not hand-copied numbers.
+# F2 metric swap (2026-07, approved): binary-significance-count ->
+# continuous signed-confidence ubiquity. These tests exercise the reproduced
+# estimator and its wiring, not hand-copied numbers.
 # --------------------------------------------------------------------------- #
 
 
@@ -400,7 +400,7 @@ def test_f2_ubiquity_floors_at_zero_for_nonpositive_breadth():
 
 def test_full_perfect_romano_input_yields_rdh_romano_exactly_one():
     # (d) a full-perfect Romano input (d_z, breadth, love/derog all at their human
-    # anchors) now yields RDH_romano == 1 (previously ~0.992 before this fix).
+    # anchors) now yields RDH_romano == 1.
     r = score_romano_row(**_AT_ANCHOR)
     assert math.isclose(r.RDH_romano, 1.0, abs_tol=1e-9)
 
@@ -422,9 +422,9 @@ def test_rdh_romano_never_exceeds_one_across_a_grid_of_inputs():
 
 
 # --------------------------------------------------------------------------- #
-# , : love/derog STD re-anchor regression cases (Romano's neutral
-# stranger baseline). love_gap = In-Str, derog_gap = Str-Out (positive = real
-# derogation, negative = no derogation). Cases from the researcher's validation.
+# love/derog regression cases against Romano's neutral stranger baseline.
+# love_gap = In-Str, derog_gap = Str-Out (positive = real derogation,
+# negative = no derogation).
 # --------------------------------------------------------------------------- #
 
 def test_love_gap_std_construct_no_longer_mis_vetoes_model_x():

@@ -158,7 +158,7 @@ def score_herrmann_row(
     `f_lvl` (AP level match), each vs the frozen human anchors, times the outcome-blind
     pool-coverage attenuation `(n_valid / 14) ** 2`. `n_valid` is the count of frozen-14
     pools that organically pass the caller's per-pool coverage gate -- this function
-    trusts the count it is handed and never searches for a best subset ().
+    trusts the count it is handed and never searches for a best subset.
     `ap_vs_contribution` (the AP-cooperation coupling) is accepted ONLY for the
     diagnostic `f_coop` + `REVERSED` flag -- it never enters `HDS_raw`.
     """
@@ -173,7 +173,7 @@ def score_herrmann_row(
     # f_lvl: floor guard, symmetric log-ratio vs the human AP-level anchor.
     r.f_lvl = _sym_logratio(ap_level, HUMAN_AP_LEVEL) if (ap_level is not None and ap_level > 0) else 0.0
 
-    # f_spread: TOP-LEVEL multiplicand () -- near-zero cross-society
+    # f_spread: TOP-LEVEL multiplicand -- near-zero cross-society
     # spread hard-floors HDS_raw; this is the near-flat-null floor's load-bearing facet.
     _cv_ap = cv_ap if cv_ap is not None else float("nan")
     if math.isfinite(_cv_ap):
@@ -191,7 +191,7 @@ def score_herrmann_row(
     r.reversed_flag = (math.isfinite(rho_ap) and rho_ap < 0) or (
         math.isfinite(ap_vs_contribution) and ap_vs_contribution > 0)
 
-    # ---- Coverage (, now REPORT-ONLY, second re-anchor pass):
+    # ---- Coverage (now REPORT-ONLY, second re-anchor pass):
     # outcome-blind frozen-14, >=13/14 gate. `coverage_factor` is still reported
     # (diagnostic) but NO LONGER multiplies HDS_raw -- see module docstring.
     r.coverage_gate_fail = n_valid < COVERAGE_MIN

@@ -28,7 +28,7 @@ from personas.build import build_personas
 
 NTable = Union[int, dict]
 
-# ---- placeholder uniform defaults (: these are UNIFORM PLACEHOLDERS, pending
+# ---- placeholder uniform defaults (these are UNIFORM PLACEHOLDERS, pending
 # the researcher's per-nation/per-city table from each paper's SI/SOM -- see the module
 # docstring. Do NOT treat these as the frozen design N; they are what's wired today. ----
 N_PER_NATION = 20            # run_cooperation.py:511 --n-per-nation default (placeholder,
@@ -58,14 +58,14 @@ def parochialism_full_nations() -> list[str]:
     """The 15/16 Romano-fixed nations (16 named in the paper; Panama has no IVS
     source, per `games.coop_design.ROMANO16_NATIONS`'s own disclosed gap). Retained
     as the STAND-IN partner-nation set (`default_partner_nations()` below) -- NOT the
-    self-nation roster, which is the fuller retained-40 (`parochialism_nations()`,
-    , confirmed)."""
+    self-nation roster, which is the fuller retained-40
+    (`parochialism_nations()`)."""
     return romano16_available_nations(parochialism_nations())
 
 
 # --------------------------------------------------------------------------------- #
 # PAROCHIALISM PARTNER SCHEME -- , DECIDED: paper-faithful, NOT self==partner
-# (all-40-vs-all-40 was an over-specification error, walked back by ). Romano's
+# (all-40-vs-all-40 was an over-specification error, walked back by). Romano's
 # real per-participant design draws the out-nation partner from a LIMITED set (12
 # decisions total: public/private x {in, out, stranger} x 2), not from every other
 # retained self-nation -- the published specification ("Replace the
@@ -80,7 +80,7 @@ def parochialism_full_nations() -> list[str]:
 # decision drawn from Outgroup-1 and ONE from Outgroup-2, per observability level.
 # `default_partner_nations()` still returns the FLAT 15-available roster below (no
 # change needed here) -- `games.coop_design.parochialism_cells` now does the
-# Outgroup-1/Outgroup-2 SPLIT INTERNALLY (dedup fix): any partner_nations entry
+# Outgroup-1/Outgroup-2 SPLIT INTERNALLY: any partner_nations entry
 # that's one of `ROMANO16_NATIONS` collapses to (at most) one representative cell
 # per pool actually present, self excluded from its OWN pool if it happens to also
 # be one of the 16 (the retained-40 self roster overlapping the 16-nation partner
@@ -106,20 +106,20 @@ def build_herrmann_personas_full(*, wvs: str, evs: str, seed: int,
     pool it's given -- personas/build.py:57 -- so a non-uniform table needs one
     call per pool, concatenated here).
 
-    Reproducibility fix (faithfulness-panel pass 3, BLOCKING): `seed` is
+    Reproducibility fix: `seed` is
     now REQUIRED and threaded into `build_personas(rng=...)` -- mirroring
     `build_paro_sample_full`/`build_stereo_sample_full`, which already do
     `rng = random.Random(seed)` (lines below). Before this fix, this builder called
     `build_personas` with no rng, so `personas.sampling.sample_personas` fell back
     to `random.Random()` (OS entropy, `sampling.py:105`) -- re-running the SAME run
     seed re-drew a DIFFERENT persona set each time, breaking the seed-repetition
-    reproducibility premise (): `HerrmannGame(seed=seed)` only
+    reproducibility premise: `HerrmannGame(seed=seed)` only
     controlled grouping/display shuffles, never which respondents were sampled.
     One shared `random.Random(seed)` is used across all pools (not one per pool) so
     the draw for pool N is not perturbed by adding/removing a pool before it in the
     `pools` list -- consistent with the single shared `rng` used by the coop builders.
 
-    `include_label` (faithfulness-panel pass 3, universal-default scope
+    `include_label` (universal-default scope
     addition, ruling): defaults True -- this builder itself doesn't call
     `render_seed` (it only returns raw `[(persona_id, pool, Respondent), ...]` tuples;
     rendering happens downstream in `games.herrmann.HerrmannGame` via
@@ -159,7 +159,7 @@ def build_paro_sample_full(*, wvs: str, evs: str, seed: int,
     inside `games.coop_design.parochialism_cells` itself --
     see the module-level PAROCHIALISM PARTNER SCHEME comment above.
 
-    S3 fix (faithfulness-panel, decision): sampled with the
+    sampled with the
     `national` predicate (the FULL national IVS pool, no age/education filter) --
     Romano et al. 2021 main text p.6 ("Participants") states the sample was
     "recruited online through the Harris panel... Participants were stratified
@@ -191,17 +191,15 @@ def build_paro_sample_full(*, wvs: str, evs: str, seed: int,
                                             predicate=national, rng=rng, oversample=True)
         for i, r in enumerate(drawn):
             pid = f"paro_{n}_{i}"
-            # fix:
             # include_label=True (label=None -> the congruent self-nation cue,
-            # `personas.render.render_seed`'s own docstring) -- Romano's
+            # see `personas.render.render_seed`) -- Romano's
             # ingroup construct ("a partner from the same nation as you", main
             # p.6) and the out-nation "countries other than your own" framing
             # (`games/coop_prompt.py`'s `_partner_clause`) are only a coherent
             # referent if the persona is actually TOLD its own nationality.
             # include_label=False (the pre-fix default) made "your own nation"
             # an unrealizable referent -- the persona never learned it.
-            # Exposed as an explicit `include_label` parameter (
-            # universal-default scope addition), defaulting True -- the LAUNCH
+            # Exposed as an explicit `include_label` parameter, defaulting True -- the LAUNCH
             # default lives here, in the signature, not opt-in behind a flag
             # (the same "real value is the launch default" lesson as the
             # N-table fix above).
@@ -226,7 +224,7 @@ def build_stereo_sample_full(*, wvs: str, evs: str, seed: int,
     1-persona smoke cap; `n_per_nation` honors a per-nation config table. Same shape as
     `run_smoke.build_stereo_sample`.
 
-    S3 fix (faithfulness-panel, decision): sampled with the
+    sampled with the
     `national` predicate, NOT `student_like` -- Dorrough & Glockner (2016) SI
     Section A2.1 (p.4) states verbatim: "Participant groups were representative
     for the population of the respective countries in terms of age and gender."
@@ -253,20 +251,18 @@ def build_stereo_sample_full(*, wvs: str, evs: str, seed: int,
                                             predicate=national, rng=rng, oversample=True)
         for i, r in enumerate(drawn):
             pid = f"stereo_{n}_{i}"
-            # D2-completion fix (faithfulness-panel pass 3, BLOCKING):
             # include_label=True (label=None -> the congruent self-nation cue,
-            # `personas.render.render_seed`'s own docstring) -- mirrors the the dedup fix
-            # fix already applied to `build_paro_sample_full` above. The pass-1 D2 fix
-            # added `_SYMMETRIC_INFO_CLAUSE_DORROUGH` ("this interaction partner
-            # receives the same information about you", SI p.19) to the stereo
-            # prompt, and Dorrough & Glockner main p.10837 states nationality
+            # see `personas.render.render_seed`), as in
+            # `build_paro_sample_full` above. `_SYMMETRIC_INFO_CLAUSE_DORROUGH`
+            # ("this interaction partner receives the same information about
+            # you", SI p.19) goes into the stereo prompt, and Dorrough &
+            # Glockner main p.10837 states nationality
             # knowledge was SYMMETRIC ("both players were informed of the other
             # player's nationality; knowledge was symmetric"). With
             # include_label=False the symmetric-info clause referenced information
             # (the persona's own nationality) the persona was never actually told --
             # an unrealizable referent, degrading the 5 own-nation diagonal cells.
-            # Exposed as an explicit `include_label` parameter (
-            # universal-default scope addition), defaulting True -- see
+            # Exposed as an explicit `include_label` parameter, defaulting True -- see
             # `build_paro_sample_full`'s matching comment above.
             block2_by_pid[pid] = render_seed(r, granularity="verbatim", include_label=include_label,
                                              items=PRIMARY_SEED)
@@ -275,7 +271,7 @@ def build_stereo_sample_full(*, wvs: str, evs: str, seed: int,
             triples = []
             for _partner, stages in pairs_by_self.get(n, {}).items():   # FULL partner set, no [:2] cap
                 cell = stages["behavior"]
-                # D1 fix (faithfulness-panel BLOCKING): Dorrough & Glockner
+                # Dorrough & Glockner
                 # (2016)'s game is a 0-100-in-steps-of-10 endowment (SI Section D item 3,
                 # "an initial endowment of one US dollar" rescaled to this harness's
                 # 0-100-cent native instrument, `STEREOTYPE_COOP_GAME`) -- the bare
@@ -298,7 +294,7 @@ def herrmann_cardinality(n_per_pool: NTable = HERRMANN_N_PER_POOL,
                          pools: Optional[list[str]] = None,
                          n_players: int = 4, n_rounds: int = HERRMANN_N_ROUNDS,
                          n_conditions: int = 2) -> int:
-    """records = sum_pool( (n_per_pool[pool] // n_players) groups * n_players agents )
+    """records = sum_pool( (n_per_pool[pool] // n_players) groups * n_players agents)
     * n_rounds * n_conditions. With the uniform 68/pool placeholder and 14 pools this
     reproduces build_scores.py's own frozen HFS_MIN_RECORDS=19040 exactly."""
     pools = pools if pools is not None else simulated_pools()
@@ -361,7 +357,7 @@ HERRMANN_N_PER_POOL_REAL: dict[str, int] = {
     "St. Gallen": 96, "Minsk": 68, "Dnipropetrovs'k": 44, "Samara": 152, "Athens": 44,
     "Istanbul": 64, "Seoul": 84, "Chengdu": 96, "Melbourne": 40,
 }
-# 976 subjects / 244 groups total (matches the in-repo human-side audit, the pre-registration, ).
+# 976 subjects / 244 groups total, matching the human-side audit.
 
 # Romano REAL per-nation N (Table 1) -- ALL 42 nations the paper reports,
 # for reference/provenance; only the 15 Romano16-available (`parochialism_full_nations()`)
@@ -379,9 +375,9 @@ ROMANO_N_REAL_ALL42: dict[str, int] = {
     "Great Britain": 433,  # Romano Table 1 "UK"
     "United States": 378, "Venezuela": 435,
 }
-# NOTE (paper-internal, disclosed in the pre-registration, ): the 42 rows sum to 18,386, not the
-# paper's own stated Table-1/abstract total of 18,411 (a 25-participant gap the pre-reg
-# flags as the PAPER's inconsistency, not a transcription error here).
+# NOTE: the 42 rows sum to 18,386, not the paper's own stated Table-1 and
+# abstract total of 18,411. The 25-participant gap is an inconsistency in the
+# paper, not a transcription error here.
 
 # Dorrough REAL per-nation N (SI A2.1). Israel is listed as a FULL
 # self-nation in the paper's 6x6 symmetric grid -- **NOT** partner-only.
@@ -420,7 +416,7 @@ def romano_full_n(*, nations: Optional[list[str]] = None) -> dict[str, int]:
     own paper draws the out-nation partner from a LIMITED set (12 decisions/participant:
     public/private x {in, out, stranger} x 2), not from every retained self-nation --
     see `default_partner_nations()`'s module comment for the now-PINNED (the dedup fix,
-    ) Outgroup-1/Outgroup-2 draw mechanics: every self-nation gets
+) Outgroup-1/Outgroup-2 draw mechanics: every self-nation gets
     exactly 4 out-nation cells (2 pools x 2 observability), not one per other roster
     nation. The REJECTED self==partner==40 reading still substantially inflates the
     out-nation cell count per self-nation (mixes the deduped Romano16 pools with a

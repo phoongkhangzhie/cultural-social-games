@@ -402,7 +402,7 @@ def test_api_key_path_used_when_env_set(monkeypatch):
 
 
 def test_entra_id_fallback_when_api_key_unset(monkeypatch):
-    """AZURE_API_KEY unset/empty (: some Azure resources are AD-only and 401 on
+    """AZURE_API_KEY unset/empty (some Azure resources are AD-only and 401 on
     a plain api-key) -> falls back to azure_ad_token_provider via
     DefaultAzureCredential, never raises."""
     monkeypatch.delenv("AZURE_API_KEY", raising=False)

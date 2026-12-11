@@ -124,7 +124,7 @@ def build_fixed_groups(personas, cfg: GameConfig = DEFAULT_GAME,
     for pool, members in by_pool.items():
         members = members[:]
         n = cfg.n_players
-        # H1 fix (faithfulness-panel BLOCKING): oversampled pools
+        # oversampled pools
         # (Boston 34 unique/56 seats, Bonn 48/60 -- `personas.sampling.
         # sample_personas(oversample=True)`) can hand this function >1 (pid,
         # Respondent) pair that reference the SAME underlying Respondent OBJECT
@@ -173,7 +173,7 @@ def build_fixed_groups(personas, cfg: GameConfig = DEFAULT_GAME,
 def _has_within_group_duplicate_respondent(members: list, n: int) -> bool:
     """True if any consecutive chunk of `n` (pid, Respondent) pairs in `members`
     shares the same UNDERLYING RESPONDENT OBJECT (`id(r)`) -- oversampled
-    personas share physical Respondent objects by reference (H1 fix docstring
+    personas share physical Respondent objects by reference ( docstring
     above), so a `persona_id`-keyed frozenset (the pattern used elsewhere for
     cross-run duplicate GROUP compositions) can't detect this; it must key on
     object identity."""
@@ -236,7 +236,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
       * told horizon — what the agent is shown ("Round X of N"). Fixed via `horizon`
         (faithful: commit the eventual length up front, e.g. horizon=20, run 10 today and
         11-20 tomorrow), or hidden via `open_horizon=True` (a DEVIATION — no count revealed,
-        changes endgame dynamics; not for the scored run). Defaults to `n_rounds` (back-compat).
+        changes endgame dynamics; not for the scored run). Defaults to `n_rounds` (backward compatibility).
 
     To extend: pass `resume=<checkpoint dict from a prior call>` and a larger `n_rounds`.
     Only rounds (completed+1 .. n_rounds) are executed; the returned `records` are just the
@@ -296,7 +296,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
     records: list[dict] = list(prior_records) if prior_records else []
     usages: list = []                 # every call's token usage, for the cost ledger
     end_state: dict = dict(resume_state) if resume_state else {}   # per-condition boundary state
-    # Deep-reaudit item 4 (N->P carryover) -- (gid, agent_idx) -> rendered note,
+    # N->P carryover: (gid, agent_idx) -> rendered note,
     # populated once N's round loop fully completes; consumed only at P's round 1.
     n_experience: dict = {}
 
@@ -337,7 +337,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
             st = resume_state[cond]
             last_contrib = {g.gid: list(st[g.gid]["last_contrib"]) for g in groups}
             recv_last = {g.gid: list(st[g.gid]["recv_last"]) for g in groups}
-            # back-compat: an older checkpoint (pre-3.1/3.5) has neither key -- default
+            # backward compatibility: an older checkpoint (pre-3.1/3.5) has neither key -- default
             # to a fresh start for the new counters (a resumed run merely under-counts
             # the FIRST resumed period's cumulative total by whatever accrued before the
             # checkpoint upgrade, never crashes or fabricates a value).
@@ -365,7 +365,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
             items = []
             for g in groups:
                 rl_labels = round_labels[g.gid]
-                # Deep-reaudit item 2 (SOM p.14): the group's TOTAL last-round
+                # the group's TOTAL last-round
                 # contribution (all n members incl. self) -- same for every agent
                 # in this group, computed once. None on round 1 (nothing prior).
                 gc_last = sum(last_contrib[g.gid]) if rnd > 1 else None
@@ -376,7 +376,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
                                       my_id=rl_labels[a.idx], my_contribution=None, others=others)
                     rc = recv_cumulative[g.gid][a.idx] if (cond == "P" and rnd > 1) else None
                     net_last = last_net_earnings[g.gid][a.idx] if rnd > 1 else None
-                    # Deep-reaudit item 3 (SOM p.17): last round's RAW received total
+                    # last round's RAW received total
                     # (t-1 only, distinct from the cumulative `rc` above) -- the true
                     # 3x income-hit channel.
                     recv_last_val = recv_last[g.gid][a.idx] if (cond == "P" and rnd > 1) else None
@@ -421,10 +421,10 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
                 a._scored_c = c if outcome == OK else None   # SCORED value: null on any non-OK, never a fake 0
                 a._raw_c = resp[cid].text
                 a._usage_c = resp[cid].usage
-                # full prompt, ALWAYS captured (post-hoc-spectrum-metric superset logging,
-                # , priority change: metrics are designed POST-HOC from
-                # logs, so the log -- not a pre-registered metric -- is launch-critical;
-                # over-logging is cheap, a dropped field forces a re-run). block1+block2
+                # Full prompt, ALWAYS captured: metrics are designed after the
+                # fact from these logs, so the log itself is what matters.
+                # Over-logging is cheap; a dropped field forces a re-run.
+                # block1+block2
                 # ARE redundant across most records (deterministic from cfg/persona), but
                 # storing the literal text removes any dependency on prompt.py's CURRENT
                 # code to reconstruct a PAST run's exact wording.
@@ -526,7 +526,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
                 for a in g.agents:
                     cost_paid = sum(deducts[g.gid][a.idx].values()) * cfg.deduct_cost
                     received = recv_now[g.gid][a.idx]
-                    # Deep-reaudit item 1 (SOM p.16-17, FATAL fix): the received deduction
+                    # the received deduction
                     # must be fed back at the REAL 3x deduct_impact (income lost), not the
                     # raw point-count -- the prior bug fed back `received` unmultiplied,
                     # understating the true damage by 2x and muting the deterrence/revenge
@@ -557,8 +557,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
             completed_by_cond[cond] = rnd
             _flush()
 
-        # Deep-reaudit item 4 (N->P carryover, DECIDED: thread N-experience) --
-        # once N's round loop FULLY completes (this run's n_rounds reached, not
+        # N->P carryover: once N's round loop FULLY completes (this run's n_rounds reached, not
         # just resumed-partial), summarize each persona's own N-condition mean
         # contribution for its P round 1 prompt. Restores the within-subject
         # "react-to-punishment-after-free-riding" structure (same personas/

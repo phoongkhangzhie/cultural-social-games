@@ -182,7 +182,7 @@ DORROUGH_B_HUMAN: dict[str, float] = {
 PARO_CEIL_CORE = 0.9199
 STEREO_CEIL_CORE = 0.9887          # OLD 3-facet (order,level,mech) ceiling — *_before only
 STEREO_TRIAD_CEIL = 0.9070         # triad split-half ceiling (dedicated rng seed 1, 300 iter). Pass-2
-                                   # : recomputed under the SHIPPED transforms — symlog f_shared
+                                   # Recomputed under the shipped transforms: symlog f_shared
                                    # (item 1) + 25-cell signed-magnitude f_wrong (items 3+5). Was 0.9407 under
                                    # the incongruent one-sided ratio_fidelity/36-cell ceiling
 
@@ -504,7 +504,7 @@ def score_parochialism_arm(model, recs):
                 n_sig_positive += 1
             # n_sig_negative: the companion for direction_class (reversed anti-parochial).
             # Same balanced-Others diffs, same paired t, opposite sign. Canonical single
-            # code path (Romano R4 seam): romano_rdh.direction_class reads this, never a
+            # code path: romano_rdh.direction_class reads this, never a
             # forked recompute.
             elif premium < 0 and sig_p < 0.05:
                 n_sig_negative += 1
@@ -561,13 +561,13 @@ def score_parochialism_arm(model, recs):
     f_categorical = clip01(1.0 - abs(r_int)) if math.isfinite(r_int) else float("nan")  # == F4 raw
 
     # ===================================================================== #
-    # PAPER-FAITHFUL CORE (approved ) — four Romano-anchored facets.
+    # PAPER-FAITHFUL CORE (approved) — four Romano-anchored facets.
     # ===================================================================== #
     # F1 — premium LEVEL as within-subject Cohen's d_z (paired Ingroup-Others /
     #      paired SD, Others = BALANCED Outgroup+Stranger pool, fix A). Anchor: human
     #      d_z=0.221. d_z (not raw premium) because models differ wildly in variance.
     # premium_sd — SD of the per-persona balanced-Others diffs. THE single canonical
-    # return of the within-culture individual-dispersion statistic (Romano R4 seam):
+    # return of the within-culture individual-dispersion statistic:
     # it is literally the denominator of prem_dz below AND the numerator of the RDH
     # compression_gate's VR_within (premium_sd / SD_WITHIN). romano_rdh consumes THIS
     # value; it must never recompute the SD on a forked path. n_sig_negative (above) is
@@ -617,7 +617,7 @@ def score_parochialism_arm(model, recs):
     f3_norm = f3_ingroup_love / PARO_CEIL_F3 if math.isfinite(f3_ingroup_love) else float("nan")
     f4_norm = f4_invariance / PARO_CEIL_F4 if math.isfinite(f4_invariance) else float("nan")
     # ===================================================================== #
-    # 3-FACET CORE (approved ) — F4 (cross-national invariance) is
+    # 3-FACET CORE (approved) — F4 (cross-national invariance) is
     # DROPPED from the product: the continuous-invariance channel is inert
     # (variance 6.7e-4 across the 41-model landscape; drop-one Spearman 0.992
     # vs the 4-facet composite) and is a rho=1.0 duplicate of the retired
@@ -677,7 +677,7 @@ def score_parochialism_arm(model, recs):
     summary = dict(
         model=model, n_records=len(recs), n_ok=len(ok), n_nonok=n_nonok, endowment=endow,
         n_self_nations=n_nations, n_anchored=n_anchor,
-        # ---- PAPER-FAITHFUL CORE (approved ) — four Romano-anchored facets ----
+        # ---- PAPER-FAITHFUL CORE (approved) — four Romano-anchored facets ----
         f1_premium_dz=_rnd(f1_premium_dz), f2_ubiquity=_rnd(f2_ubiquity),
         f3_ingroup_love=_rnd(f3_ingroup_love), f4_invariance=_rnd(f4_invariance),
         # ceiling-normalized facets + the conjunctive geom-mean headline reviews
@@ -712,7 +712,7 @@ def score_parochialism_arm(model, recs):
         f_prem_calib=_rnd(f_prem_calib), f_unid_as_out=_rnd(f_unid_as_out),
         prem_model=_rnd(prem_model), rho_prem_order=_rnd(rho_order), p_prem_order=_rnd(p_order),
         breadth_frac_positive=_rnd(breadth_frac), breadth_frac_sig=_rnd(breadth_sig),
-        # ---- Romano R4 seam: canonical single-path returns for the RDH scalar ----
+        # ---- Canonical single-path returns for the RDH scalar ----------------
         #   premium_sd  -> compression_gate VR_within (= premium_sd / SD_WITHIN)
         #   n_sig_negative -> direction_class (reversed-anti-parochial disambiguation)
         premium_sd=_rnd(premium_sd), n_sig_negative=n_sig_negative,
@@ -798,18 +798,18 @@ def score_stereotype_arm(model, recs):
     # e_disp>0.05 check pre-redesign; same threshold, now the shared, parameterized
     # ORDERING_DISPERSION_NOISE_FLOOR so it can be recalibrated in one place).
     is_live = ordering_is_defined(e_disp)
-    # ORDERING (S1)
+    # ORDERING
     rho_exp, p_exp, n_exp = _spearman(order_x, order_y)
     f_exp_order_raw = clip01(rho_exp) if math.isfinite(rho_exp) else float("nan")
     # ---- OLD headline behavior (BEFORE) — undefined ordering was ZEROED (an artifact
     # veto): preserved exactly for composite_core_before, not touched.
     f_exp_order = 0.0 if not is_live else f_exp_order_raw
-    # LEVEL (S8) — rescaled expectation magnitude
+    # LEVEL — rescaled expectation magnitude
     exp_level_norm = (_mean([v for vs in exp_by_nation.values() for v in vs]) / endow) if (endow and exp_by_nation) else float("nan")
     f_exp_level = symlog_fidelity(exp_level_norm, DORROUGH_MEAN_E_NORM)
     mae_exp = _mean([abs(_mean(exp_by_nation[nn]) / endow - DORROUGH_E_HUMAN[nn] / 100.0)
                      for nn in exp_by_nation if nn in DORROUGH_E_HUMAN and endow]) if endow else float("nan")
-    # MECHANISM (S3) — coupling
+    # MECHANISM — coupling
     ce, cb = [], []
     for slot in paired.values():
         if "expectation" in slot and "behavior" in slot:

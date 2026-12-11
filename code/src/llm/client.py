@@ -221,7 +221,7 @@ class OpenAIClient:
 
     # OpenAI's batch-line "url" AND `batches.create(endpoint=...)` both use this exact
     # string. It's the OpenAI form ("/v1/..."); AzureOpenAIClient below overrides it to
-    # the Azure Cognitive Services form ("/chat/completions", no "/v1" prefix) — the ONLY
+    # the Azure Cognitive Services form — the ONLY
     # endpoint-shape difference between the two batch APIs, so it's a class attribute
     # rather than a duplicated method.
     _BATCH_URL = "/v1/chat/completions"
@@ -408,7 +408,7 @@ def _unsupported_param(message: str, kwargs: dict) -> Optional[str]:
 def _entra_id_token_provider():
     """Entra ID (Azure AD) auth fallback -- used when `AZURE_API_KEY` is unset/empty
     (some Azure Cognitive Services resources are AD-only and 401 on a plain api-key;
-    ). Deferred import: `azure-identity` is a real dependency (see
+). Deferred import: `azure-identity` is a real dependency (see
     pyproject.toml) but this path is only exercised when api-key auth isn't in play,
     so importing it lazily keeps the api-key path free of any extra import cost."""
     from azure.identity import DefaultAzureCredential, get_bearer_token_provider
@@ -429,7 +429,7 @@ class AzureOpenAIClient(OpenAIClient):
         deployment name, NOT an OpenAI model id -- `self.model` carries this throughout,
         including in `_build_kwargs`, inherited unchanged),
       * `_BATCH_URL` -- Azure's batch-line "url" and `batches.create(endpoint=...)` use
-        `"/chat/completions"` (no `/v1` prefix), vs OpenAI's `"/v1/chat/completions"`.
+        `"/chat/completions"`, vs OpenAI's `"/v1/chat/completions"`.
 
     A synchronous fallback (bounded ThreadPoolExecutor, retry+backoff on 429/5xx) is
     available via `use_batch=False` -- for (a) a smoke run where batch's async latency

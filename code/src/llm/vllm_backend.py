@@ -116,7 +116,7 @@ _GPTOSS_PARSER_NAME = "openai_gptoss"
 
 
 def _extract_gptoss_content(token_ids: list[int], *, parse_fn: Any = None) -> tuple[str, str]:
-    """gpt-oss-specific harmony extraction (root-cause fix).
+    """gpt-oss-specific harmony extraction.
 
     Root cause: `vllm.reasoning.gptoss_reasoning_parser.GptOssReasoningParser.
     extract_reasoning` unconditionally raises `NotImplementedError` in vLLM
@@ -256,14 +256,14 @@ class VLLMBatchClient:
         self.seed = seed
         self.guided_json = guided_json
         self.system_handling = system_handling
-        # Opt-in knob (gemma-4-12b-it fix): reasoning models emit
+        # Opt-in knob: reasoning models emit
         # their answer through vLLM's reasoning-content channel rather than
         # the main content channel; the parser name (e.g. "gemma4") tells
         # vLLM which reasoning-parser to install. None (every other model)
         # leaves the LLM() construction byte-for-byte unchanged -- see
         # _map_outputs' reasoning_content fold-in for the read side.
         self.reasoning_parser = reasoning_parser
-        # Opt-in knob (offline reasoning-parser-plugin fix): SOME
+        # Opt-in knob: SOME
         # reasoning parsers (nemotron-3-nano-30b's "nano_v3") are not built
         # into vLLM -- they ship as a plugin FILE (`<name>_reasoning_parser.py`)
         # that must be imported (its top-level `@ReasoningParserManager.
@@ -329,7 +329,7 @@ class VLLMBatchClient:
         if max_num_seqs:
             kwargs["max_num_seqs"] = max_num_seqs
         if max_num_batched_tokens:
-            # Opt-in knob (gemma-4-31b-it offline follow-up fix):
+            # Opt-in knob:
             # the OFFLINE counterpart to `vllm serve --max-num-batched-tokens`
             # (llm/run_config.py's `_MODEL_SERVE_FLAG_OVERRIDES`, threaded
             # here by `games.client.VLLMOfflineClient` via

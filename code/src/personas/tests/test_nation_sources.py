@@ -41,7 +41,7 @@ def test_dorrough6_nations_excludes_israel():
 
 
 def test_dorrough6_partner_nations_includes_israel_as_partner_only():
-    # Blocking fix : Israel is excluded from dorrough6_nations
+    # Israel is excluded from dorrough6_nations
     # (the seedable self-nation set, no IVS microdata) but MUST be present in
     # dorrough6_partner_nations() (the partner-label set, no microdata needed).
     partners = dorrough6_partner_nations()
@@ -53,7 +53,7 @@ def test_dorrough6_partner_nations_includes_israel_as_partner_only():
 def test_dorrough6_included_nations_pinned_to_wvs6_or_documented_fallback():
     # WVS6 is the frozen target wave for this experiment (Dorrough & Glockner
     # ~2015 fieldwork). Every INCLUDED nation must be pinned to WVS6 exactly --
-    # there is no fallback case among the 5 survivors (audited ).
+    # there is no fallback case among the 5 survivors (audited).
     for name in dorrough6_nations():
         assert DORROUGH6_SOURCES[name].source == "WVS6", \
             f"{name} pinned to {DORROUGH6_SOURCES[name].source}, expected WVS6"

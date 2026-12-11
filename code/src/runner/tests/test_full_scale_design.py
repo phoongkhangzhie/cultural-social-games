@@ -1,7 +1,7 @@
 """
-Hermetic (no real IVS .dta needed) tests for the faithfulness-panel fixes to
+Hermetic (no real IVS .dta needed) tests for thees to
 `runner.design`'s builders -- S3 (representative sampling, not
-student-like, for parochialism/stereotype_recall) and D1 (Dorrough endowment
+student-like, for parochialism/stereotype_recall) and the Dorrough endowment
 logged correctly). `load_nation_respondents` is monkeypatched to a synthetic
 respondent pool spanning BOTH the student-like stratum and the wider national
 population, so the two predicates are actually distinguishable.
@@ -78,10 +78,10 @@ def test_build_stereo_sample_full_draws_more_than_the_student_like_cell_allows()
 
 
 # --------------------------------------------------------------------------- #
-# D1: Dorrough & Glockner's 0-100-step-10 endowment must be logged correctly
+# Dorrough & Glockner's 0-100-step-10 endowment must be logged correctly
 # --------------------------------------------------------------------------- #
 def test_build_stereo_sample_full_observations_carry_the_real_100_endowment():
-    """D1 fix (faithfulness-panel BLOCKING): every stereotype_recall
+    """every stereotype_recall
     Observation built by the launch path must have `my_endowment == 100`
     (STEREOTYPE_COOP_GAME), never the Romano/parochialism default of 10."""
     from games.coop_game import STEREOTYPE_COOP_GAME

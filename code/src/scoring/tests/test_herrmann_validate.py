@@ -128,7 +128,7 @@ def test_refused_punishment_is_nan_not_zero():
         {**base, "agent": "a1", "contribution": 10, "deduct": {}, "deduct_outcome": "ok"},
         # a2 punished a0 -> a real value survives
         {**base, "agent": "a2", "contribution": 10, "deduct": {"a0": 4}, "deduct_outcome": "ok"},
-        # a3 legacy record: no deduct_outcome key -> old 0-default (back-compat)
+        # a3 legacy record: no deduct_outcome key -> old 0-default (backward compatibility)
         {**base, "agent": "a3", "contribution": 10, "deduct": {}},
     ]
     df = to_dyad_rows(recs, preds)
@@ -520,7 +520,7 @@ def test_v12_follow_over_time_affordance_deleted():
 
 
 def test_v2b_others_contribution_vector_rendered_unlabeled_both_conditions():
-    """Deep-reaudit item 2 (FATAL, SOM p.14 information screen): the contribute-stage
+    """the contribute-stage
     prompt must render the anonymized (UNLABELED -- no re-randomised label, since a
     label cannot legitimately be attached to a PRIOR round's members under the 3.3
     re-randomisation) last-round others'-contribution vector + group sum, in BOTH N
@@ -543,7 +543,7 @@ def test_v2b_others_contribution_vector_rendered_unlabeled_both_conditions():
 
 
 def test_v3b_received_damage_wording_is_income_not_count_last_round_only():
-    """Deep-reaudit item 3 (SOM p.17): a distinct channel conveys the TRUE 3x income
+    """a distinct channel conveys the TRUE 3x income
     hit from punishment on a per-period (t-1, last-round-only) basis -- separate from
     the existing cumulative RAW point-count channel (spec 3.1's blind-revenge lever,
     unchanged). StageMock has every agent receive 3 raw points deducted each P round
@@ -559,7 +559,7 @@ def test_v3b_received_damage_wording_is_income_not_count_last_round_only():
 
 
 def test_v4b_np_carryover_n_experience_threaded_into_p_round1():
-    """Deep-reaudit item 4 (DECIDED: thread N-experience) -- restores the within-
+    """restores the within-
     subject 'react-to-punishment-after-free-riding' structure: the SAME personas/
     groups run N then P (Herrmann's own design), so P's round-1 prompt should carry
     a summary of the persona's own N-condition experience. StageMock contributes
@@ -615,7 +615,7 @@ def test_v15_net_earnings_feedback_rendered_at_round_gt_1():
     """Every agent contributes 10/20 each round (StageMock); with N=4, multiplier=1.6, the
     per-round income before punishment is (20-10) + 10*4*1.6/4 = 26; StageMock deducts
     1pt from each of the 3 others (cost 3) and receives 3 back RAW (points assigned by
-    others). The corrected math (deep-reaudit item 1, SOM p.16) applies the real 3x
+    others). The corrected math applies the real 3x
     deduct_impact to the RECEIVED side before the max(0,) income floor:
     net = max(0, 26 - 3*3) - 3 = max(0, 17) - 3 = 14 (clamp not triggered here)."""
     personas = build_personas(n_per_pool=8, mock=True, rng=random.Random(0))

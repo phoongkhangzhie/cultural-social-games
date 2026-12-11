@@ -1,5 +1,5 @@
 """
-Unit tests for the H2/H3/H4 faithfulness-panel fixes to
+Unit tests for the N/P verbatim prompt builders for
 `games.pgg_verbatim_prompt` , grounded in Herrmann et al. (2008)
 SOM pp.13, 15, 17, 19.
 """
@@ -12,7 +12,7 @@ from games.pgg_verbatim_prompt import (
 
 
 # --------------------------------------------------------------------------- #
-# H3: the inline "belief" key must be gone from the N system block's OUTPUT
+# the inline "belief" key must be gone from the N system block's OUTPUT
 # FORMAT (Herrmann's PGG never elicited a stated belief).
 # --------------------------------------------------------------------------- #
 def test_h3_belief_key_removed_from_output_format():
@@ -23,7 +23,7 @@ def test_h3_belief_key_removed_from_output_format():
 
 
 # --------------------------------------------------------------------------- #
-# H4: the "with the same people in the group" sentence (SOM p.19, step 8) must
+# the "with the same people in the group" sentence (SOM p.19, step 8) must
 # be present at the N->P transition.
 # --------------------------------------------------------------------------- #
 def test_h4_same_people_in_the_group_sentence_restored():
@@ -32,7 +32,7 @@ def test_h4_same_people_in_the_group_sentence_restored():
 
 
 # --------------------------------------------------------------------------- #
-# H2: per-period income + cumulative feedback (SOM p.13 "Result screen" / N;
+# per-period income + cumulative feedback (SOM p.13 "Result screen" / N;
 # p.16-17 "Income screen at the end of the second stage" / P).
 # --------------------------------------------------------------------------- #
 def test_h2_round_1_has_no_feedback_lines_nothing_prior():
@@ -48,7 +48,7 @@ def test_h2_n_condition_feedback_fields_and_values():
         retained_income_last=8, project_income_last=19.2,
         period_income_last=27.2, cumulative_income_last=27.2,
     )
-    # SOM p.13 field order: contribution vector (DEV-6 accepted omission of
+    # SOM p.13 field order: contribution vector (accepted omission of
     # "yours was X"), Sum of contributions, Income from retained tokens,
     # Income from the project, Your total income in this period, Your total
     # income including this period.
@@ -107,7 +107,7 @@ def test_h2_p_received_line_ungated_shows_even_at_zero():
 
 
 def test_h2_no_echo_of_raw_own_contribution_value_dev6_unaffected():
-    """DEV-6 (accepted, disclosed, NOT fixed): no line literally restates "your
+    """Accepted and disclosed: no line literally restates "your
     contribution was X" -- only DERIVED income figures are new."""
     text = build_contribute_turn(
         2, 10, is_p=False, contribution_vector=[12, 0, 0, 36],

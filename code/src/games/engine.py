@@ -228,9 +228,8 @@ class JsonlCheckpointSink:
 
 
 class Runner:
-    """Drives a `games.base.Game`'s `plan()` generator end to end
-   : `game.build_conversations` seeds the
-    threads, then the generator is driven by `.send`-ing back each yielded
+    """Drives a `games.base.Game`'s `plan()` generator end to end:
+    `game.build_conversations` seeds the threads, then the generator is driven by `.send`-ing back each yielded
     `Turn`'s executed results, until it returns. Drives all three games --
     `HerrmannGame` and `ParochialismGame`/`StereotypeGame`
     via `TwoTurnGame` -- from `smoke_multiturn/run_smoke.py`

@@ -18,7 +18,7 @@ The suite is split into three groups:
      truly unrecoverable, e.g. a truncated string mid-word). These MUST stay
      an explicit non-OK outcome -- never a silently-fabricated 0. This is the
      regression guard for the "deduct silent-zero-punishment" anti-pattern
-     the faithfulness panel flagged.
+     the design review flagged.
   3. CLEAN-MODEL REGRESSION GUARD -- known-good real samples from a 0%-fail
      model (gemma-3-12b-it), which must keep parsing exactly as before.
 """

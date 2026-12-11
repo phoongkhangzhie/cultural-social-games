@@ -43,8 +43,7 @@ def test_record_carries_full_cell_metadata():
 
 
 # --------------------------------------------------------------------------- #
-# Wave-variance arm tags (Ada's spec; seed_wave made REQUIRED
-# per Ada's final candidate checklist -- every persona in this
+# Wave-variance arm tags, with seed_wave REQUIRED -- every persona in this
 # harness is seeded from SOME wave, so None is never a legitimate value, only
 # a forgotten call site). seed_wave/seed_item_set are the join key the paired
 # WVS6/WVS4(-2item) delta depends on downstream.

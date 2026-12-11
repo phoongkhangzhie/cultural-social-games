@@ -127,9 +127,8 @@ def test_parochialism_cells_populates_value_distance_when_respondents_given():
 
 
 # --------------------------------------------------------------------------- #
-# parochialism_cells_for_launch (Ada's final candidate checklist
-# item 2: value_distance must be populated on every out-nation cell, not left
-# None relying on post-hoc recompute)
+# parochialism_cells_for_launch: value_distance must be populated on every
+# out-nation cell, not left None relying on post-hoc recompute
 # --------------------------------------------------------------------------- #
 def test_parochialism_cells_for_launch_requires_respondents_positionally():
     # respondents_by_nation has NO default -- a call site that forgets it is a
@@ -184,8 +183,7 @@ def test_stereotype_recall_cells_both_stages_present_per_pair():
 
 
 # --------------------------------------------------------------------------- #
-# Blocking fix (Ada's fit-check on PR #134): Israel as a
-# PARTNER-only nation -- separate self_nations / partner_nations rosters.
+# Israel as a PARTNER-only nation -- separate self_nations / partner_nations rosters.
 # Dropping Israel from both sides collapsed the human falsifier from rho=-0.49
 # to rho=-0.10; Israel needs no IVS microdata to serve as a partner label.
 # --------------------------------------------------------------------------- #
@@ -228,7 +226,7 @@ def test_israel_partner_cell_converts_to_out_nation_observation():
 
 
 def test_stereotype_recall_cells_partner_nations_is_required_not_defaulted():
-    # Launch-safety fix (Argus's review): the old None-defaults-to-
+    # Launch safety: the old None-defaults-to-
     # self_nations footgun is REMOVED -- a caller that forgets partner_nations
     # gets a TypeError, not a silently symmetric (Israel-less) roster.
     with pytest.raises(TypeError):
@@ -382,7 +380,7 @@ def test_parochialism_cell_to_observation_threads_observability():
 
 
 # --------------------------------------------------------------------------- #
-# R1 fix (faithfulness-panel BLOCKING): the fixed named Outgroup-1/
+# the fixed named Outgroup-1/
 # Outgroup-2 8-nation set, grounded in Romano et al. 2021 main text p.6
 # ("Public vs. private choices").
 # --------------------------------------------------------------------------- #
@@ -437,8 +435,8 @@ def test_parochialism_cells_excludes_self_from_its_own_outgroup_set():
 
 def test_parochialism_cells_partner_group_nations_none_for_non_romano16_partner():
     """Synthetic/hermetic nations (never meant to route through Romano's fixed
-    roster) get `partner_group_nations=None` -- the pre-R1 generic-count
-    rendering fallback, never a crash (back-compat for arbitrary-nation tests
+    roster) get `partner_group_nations=None` -- the earlier generic-count
+    rendering fallback, never a crash (backward compatibility for arbitrary-nation tests
     and the deliberately-kept-computable self==partner==40 cost comparison)."""
     from games.coop_design import parochialism_cells
     cells = parochialism_cells(["A", "B", "C"])

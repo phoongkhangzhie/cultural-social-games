@@ -25,7 +25,7 @@ from scoring.game_fidelity import (  # reuse only the anchor-agnostic transforms
     clip01, symlog_fidelity, geom_mean, signed_magnitude_distance,
 )
 
-# ---- Retained-40 anchors (, "engineering prerequisites"), spec-precise ---- #
+# ---- Retained-40 anchors ("engineering prerequisites"), spec-precise ---- #
 ROMANO_DZ = 0.2237
 ROMANO_BREADTH_SIG = 0.9250
 ROMANO_LOVE_GAP = 0.35930
@@ -37,7 +37,7 @@ SD_BETWEEN = 0.13564        # VR_between denominator (report-only)
 # Reproduced end-to-end from nat_par_data_full.Rda (retained-40) this freeze pass:
 #   SD_between OBSERVED (40 nation-mean premia, ddof=1)      = 0.13564
 #   SD_between SAMPLING-ONLY floor (equal-nations null)      = 0.06072
-#     = sqrt( mean_nation( within-nation participant-premium var / n_participants ) )
+#     = sqrt( mean_nation( within-nation participant-premium var / n_participants))
 #   ratio observed/sampling                                 = 2.234  (supra-sampling content EXISTS)
 # A nation-blind ANSWER-KEY (identical cell constants replicated across all 40 nations) collapses
 # SD_between to ~the sampling floor (ratio ~1.0); the human baseline sits at 2.2x it. This makes the
@@ -140,8 +140,8 @@ def p_premium_positive(diffs: np.ndarray, B: int = F2_SIGNED_BOOTSTRAP_B,
     """Per-nation bootstrap confidence that the mean per-participant balanced-Others
     premium is > 0. `diffs` are the per-persona (Ingroup - balanced Others) paired
     diffs for ONE nation -- the same basis F1/F2 already share (spec's balanced-pool
-    fix). m<2 degenerates to a coin-flip-free boundary read (matches Ada's estimator:
-    a single diff resolves to a certain call; an empty nation is an uninformative 0.5)."""
+    fix). m<2 degenerates to a coin-flip-free boundary read (a single diff resolves to a
+    certain call; an empty nation is an uninformative 0.5)."""
     if rng is None:
         rng = np.random.default_rng(0)
     m = len(diffs)
@@ -155,12 +155,12 @@ def p_premium_positive(diffs: np.ndarray, B: int = F2_SIGNED_BOOTSTRAP_B,
 def f2_signed_facet(diffs_by_nation: Mapping[str, Sequence[float]],
                     B: int = F2_SIGNED_BOOTSTRAP_B,
                     seed: int = F2_SIGNED_BOOTSTRAP_SEED) -> float:
-    """mean_over_nations( 2*P(premium>0) - 1 ) -- the raw (pre-pinning, pre-ceiling)
+    """mean_over_nations( 2*P(premium>0) - 1) -- the raw (pre-pinning, pre-ceiling)
     signed-confidence ubiquity facet. `diffs_by_nation` maps nation -> the per-persona
     balanced-Others diffs for that nation (nations with zero diffs are skipped, same
     discipline as the binary breadth_sig's `n_nations` denominator). Deterministic
     given (B, seed): one shared RNG stream consumed nation-by-nation in sorted order,
-    matching the canonical estimator Ada validated (f2_signed.py / model_rdh.py)."""
+    matching the canonical estimator."""
     rng = np.random.default_rng(seed)
     vals = []
     for name in sorted(diffs_by_nation):

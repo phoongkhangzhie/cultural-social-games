@@ -47,13 +47,13 @@ Per country c, with s = SD, x = mean, n = sample size:
     The (n_h - 1) df form here is Borenstein et al. (2009) Introduction to Meta-Analysis
     eq. 12.17 / Hedges (1983b) eq. 9; metafor's default LS uses n_h in that denominator,
     a difference of <0.13% of an already sub-dominant term at our n (every human n >= 400).
-    We use the RAW Glass's Delta (no Hedges small-sample cmi correction) to stay identical
+    We use the RAW Glass's Delta to stay identical
     to the Delta column; at df >= 399 that correction J = 1 - 3/(4df-1) ~
     0.998, negligible.
 
   lnVR_c = ln(s_m/s_h) + 1/(2(n_m-1)) - 1/(2(n_h-1))                   # Senior Eq (5), IND2
     sampling variance (Senior Eq (15), rho=0 independent):
-        v[lnVR_c] = 1/2 ( n_m/(n_m-1)^2 + n_h/(n_h-1)^2 )
+        v[lnVR_c] = 1/2 ( n_m/(n_m-1)^2 + n_h/(n_h-1)^2)
 
 RANDOM-EFFECTS POOL over a variable's countries (DerSimonian & Laird 1986):
   fixed-effect weights   w_c   = 1/v_c

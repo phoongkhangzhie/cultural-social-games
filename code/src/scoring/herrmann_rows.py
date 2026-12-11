@@ -34,7 +34,7 @@ _COND = {"P": "P-experiment", "N": "N-experiment"}
 
 
 def _nan_if_none(v) -> float:
-    """None (a refused/unparseable contribution -- data-validity fix ) -> NaN,
+    """None (a refused/unparseable contribution -- data-validity fix) -> NaN,
     never a fabricated 0.0. Pandas mean/sum skip NaN by default, matching the existing
     punishment-refusal NaN precedent."""
     return float(v) if v is not None else float("nan")
@@ -96,7 +96,7 @@ def to_dyad_rows(records: Iterable[Mapping],
                 "period": int(period),
                 # A refused/unparseable CONTRIBUTION must not read as 0 either (same
                 # invariant as punishment above) -- `contribution` is None on any non-OK
-                # outcome (data-validity fix ); NaN here, not a fabricated float.
+                # outcome (data-validity fix); NaN here, not a fabricated float.
                 "senderscontribution": _nan_if_none(r["contribution"]),
                 "otherscontribution": _nan_if_none(contrib[(cond, city, group, period, tgt)]),
                 "punishment": punishment,

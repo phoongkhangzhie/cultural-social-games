@@ -31,13 +31,11 @@ from llm.vllm_backend import (
 
 from .engine import Conversation, conversation_to_openai_messages
 
-# Neutral default policy: no thinking-off, no system-fold, plain content-only
-# extraction, no extra_body at all -- byte-identical to this client's pre-RUN-CONFIG
-# behavior. Used when a caller constructs `VLLMServerClient` without a `run_config`
-# (back-compat, e.g. a hermetic test using a placeholder model name outside the
-# RUN-CONFIG roster). Real callers look up the real policy via
-# `games.run_config.get_run_config(model_name)` and pass it in explicitly -- the
-# policy is INJECTED here, never auto-resolved/hardcoded inside the transport.
+# The do-nothing policy: no thinking-off, no system fold, content-only
+# extraction, no extra_body. Used when a caller passes no `run_config`, so the
+# transport works with any model name. Real callers resolve a policy with
+# `llm.run_config.get_run_config` and inject it; the transport never looks one
+# up itself.
 _NEUTRAL_RUN_CONFIG = RunConfig(family="_none")
 
 
@@ -64,10 +62,8 @@ class VLLMServerClient:
         self.max_retries = max_retries
         self.base_delay = base_delay
         self.client = OpenAI(api_key=api_key, base_url=base_url)
-        # RUN-CONFIG policy (per-family thinking/system-fold/output-channel).
-        # INJECTED by the caller (defaults to a no-op
-        # policy, not auto-resolved from `model`, so this constructor stays usable with any
-        # placeholder model name -- see `_NEUTRAL_RUN_CONFIG` above).
+        # Per-model policy: thinking off, system fold, output channel.
+        # Injected, never resolved from `model`.
         self.run_config = run_config or _NEUTRAL_RUN_CONFIG
 
     def _call(self, messages: list[dict], *, temperature: float,
@@ -75,12 +71,10 @@ class VLLMServerClient:
         from openai import APIConnectionError, APIStatusError
         if self.run_config.system_fold:
             messages = fold_system_messages(messages)
-        # min_max_tokens floor (falcon-h1r-7b dry-run fix): a family
-        # whose reasoning trace can't be disabled/minimized any other way needs a bigger
-        # generation budget than the call site's own default -- ONE choke point
-        # (`_call` is what every one of this client's three public methods routes
-        # through) so the floor applies regardless of which game/call-site invoked it.
-        # A complete no-op for every family whose `min_max_tokens` is unset.
+        # Some models cannot be told to skip their reasoning trace, and need a
+        # larger generation budget than the call site asks for or they run out of
+        # tokens before the answer. `min_max_tokens` raises the floor. Applied
+        # here because every public method routes through `_call`.
         max_tokens = effective_max_tokens(self.run_config, max_tokens)
         extra_body = extra_body_for(self.run_config) or None
         for attempt in range(self.max_retries):
@@ -101,14 +95,13 @@ class VLLMServerClient:
     def _parse(self, resp) -> ModelResponse:
         choice = resp.choices[0]
         text = choice.message.content or ""
-        # output_channel policy:
-        #   "content"/"final" -- content IS the answer; NEVER fall back to reasoning_content
-        #   even if empty -- an empty final answer is a real failure to surface (this matters
-        #   most for gpt-oss's harmony final channel: silently substituting the analysis text
-        #   would mislabel chain-of-thought as the model's actual decision).
-        #   "content_with_reasoning_fallback" -- Group-C risk (gemma-4): the answer can land
-        #   in reasoning_content instead of content under a reasoning-parser; mirrors the
-        #   existing fold-in in llm/vllm_backend.py::_map_outputs.
+        # Where the answer lives in the response:
+        #   "content"/"final" -- content is the answer. Never substitute
+        #   reasoning_content, even when content is empty: an empty answer is a
+        #   real failure and must surface as one. Filling it in from the
+        #   reasoning channel would record chain-of-thought as the decision.
+        #   "content_with_reasoning_fallback" -- some models put the answer in
+        #   reasoning_content instead, so fall back to it when content is empty.
         if not text and self.run_config.output_channel == "content_with_reasoning_fallback":
             reasoning = getattr(choice.message, "reasoning_content", None)
             if reasoning:
@@ -178,11 +171,11 @@ class VLLMServerClient:
 
 
 def _reasoning_parser_from_serve_flags(cfg: RunConfig) -> "str | None":
-    """Pull the `--reasoning-parser <name>` value out of a RunConfig's
-    `serve_flags` (the `vllm serve` CLI flags) -- offline `vllm.LLM(...)`
-    takes the same parser name as a constructor kwarg (`reasoning_parser=`),
-    so this is how VLLMOfflineClient reuses ONE registry entry for both
-    transports instead of a second reasoning-parser mapping."""
+    """Read `--reasoning-parser <name>` out of a config's `serve_flags`.
+
+    The in-process engine takes the same parser name as a constructor keyword,
+    so one registry entry serves both transports rather than a second mapping
+    that could drift from the first."""
     flags = cfg.serve_flags
     for i, flag in enumerate(flags):
         if flag == "--reasoning-parser" and i + 1 < len(flags):
@@ -191,18 +184,12 @@ def _reasoning_parser_from_serve_flags(cfg: RunConfig) -> "str | None":
 
 
 def _max_num_batched_tokens_from_serve_flags(cfg: RunConfig) -> "int | None":
-    """Pull the `--max-num-batched-tokens <n>` value out of a RunConfig's
-    `serve_flags` (`vllm serve`'s scheduler-config CLI flag) -- offline
-    `vllm.LLM(...)` takes the same knob as a constructor kwarg
-    (`max_num_batched_tokens=`), so this is the OFFLINE-path counterpart to
-    `_reasoning_parser_from_serve_flags`: ONE source of truth
-    (`llm/run_config.py`'s `_MODEL_SERVE_FLAG_OVERRIDES`, keyed by exact
-    model name -- currently only gemma-4-31b-it) feeds BOTH transports,
-    instead of a second per-backend mapping that could silently drift.
-    `None` for every model whose `serve_flags` carries no such flag (every
-    model except gemma-4-31b-it as of this writing) -- `VLLMBatchClient`
-    treats `None` as a complete no-op (vLLM's own scheduler default applies,
-    byte-identical to before this knob existed)."""
+    """Read `--max-num-batched-tokens <n>` out of a config's `serve_flags`.
+
+    Same idea as `_reasoning_parser_from_serve_flags`: the flags a model needs
+    are declared once in `llm/run_config.py` and both transports read them
+    from there. `None` when a model declares no such flag, which leaves
+    vLLM's own scheduler default in place."""
     flags = cfg.serve_flags
     for i, flag in enumerate(flags):
         if flag == "--max-num-batched-tokens" and i + 1 < len(flags):
@@ -211,12 +198,10 @@ def _max_num_batched_tokens_from_serve_flags(cfg: RunConfig) -> "int | None":
 
 
 def _reasoning_parser_plugin_from_serve_flags(cfg: RunConfig) -> "str | None":
-    """Same extraction as `_reasoning_parser_from_serve_flags`, for the
-    `--reasoning-parser-plugin <file>` flag (offline-plugin fix).
-    Only families that need a custom parser plugin (nemotron3nano's
-    "nano_v3") carry this flag in `serve_flags`; every other family's
-    `serve_flags` has no `--reasoning-parser-plugin` entry, so this returns
-    None and `VLLMOfflineClient` never touches vLLM's plugin-loading path --
+    """Same extraction, for the `--reasoning-parser-plugin <file>` flag.
+
+    Only a model needing a custom parser plugin declares this flag, so this
+    returns None for the rest and the plugin-loading path is never touched --
     the gate this task requires."""
     flags = cfg.serve_flags
     for i, flag in enumerate(flags):
@@ -225,23 +210,12 @@ def _reasoning_parser_plugin_from_serve_flags(cfg: RunConfig) -> "str | None":
     return None
 
 
-# Concurrency ceiling default (spec refinement): the SERVER
-# path is bottlenecked at 32 concurrent requests (VLLMServerClient's
-# ThreadPoolExecutor `max_workers=32`), far below GPU capacity. The offline
-# engine has no such artificial cap -- `max_num_seqs` is vLLM's own scheduler
-# concurrency knob, and vLLM's OWN default (256) is still conservative for a
-# dedicated single-model job. 512 is a large concurrency unlock -- much of the
-# offline path's expected speedup -- and it's a SAFE ceiling, not a hard
-# commitment: vLLM bounds actual concurrency by available KV cache (preempts/
-# recomputes rather than OOMing), so 512 never forces more in-flight requests
-# than the GPU can hold. The env knob (VLLM_MAX_NUM_SEQS, already read by
-# VLLMBatchClient) lets a launch dial this down for a big-model x long-context
-# combination that shows KV thrashing (e.g. the 70Bs at herrmann's
-# max_model_len=28672, -- raised from 16384 to fix the rich-persona
-# context-overflow regression, see run_full.py's GAME_MAX_MODEL_LEN_DEFAULTS
-# comment; concurrency headroom on H200 tp2 drops from ~21 to ~12 sequences
-# at the new value, still feasible, just lower throughput -- VLLM_MAX_NUM_SEQS
-# is the knob to use if that tier needs dialing down further).
+# Offline concurrency default. The server path is capped at 32 in-flight
+# requests by its thread pool, well under what a dedicated GPU can hold; the
+# in-process engine has no such cap, so it defaults higher. A high ceiling is
+# safe because vLLM bounds real concurrency by available KV cache, preempting
+# and recomputing rather than running out of memory. Set VLLM_MAX_NUM_SEQS to
+# dial it down for a large model at long context, where KV cache thrashes.
 _DEFAULT_OFFLINE_MAX_NUM_SEQS = 512
 
 
@@ -279,8 +253,7 @@ class VLLMOfflineClient:
     a live gpt-oss offline run (gpt-oss is Group-C risky and out of this task's
     scope) -- flagged here for whoever first runs gpt-oss offline to confirm.
 
-    Usage-token convention (pre-existing, established by `llm.vllm_backend.
-    _map_outputs`): offline reports `len(prompt_token_ids)`/`len(output token_ids)`
+    Usage-token convention: offline reports `len(prompt_token_ids)`/`len(output token_ids)`
     (locally counted), NOT the server's API-reported `prompt_tokens`/
     `completion_tokens` -- the two conventions can differ by a few tokens (special
     tokens/chat-template overhead) but neither `records.py` nor `sanity_check.py`
@@ -302,7 +275,7 @@ class VLLMOfflineClient:
             # entirely (mirrors VLLMBatchClient's own `llm=` seam one level up).
             self._batch = batch_client
         else:
-            # Resolution order ( spec refinement): explicit constructor
+            # Resolution order: explicit constructor
             # arg -> VLLM_MAX_NUM_SEQS env var (same var VLLMBatchClient itself
             # reads) -> _DEFAULT_OFFLINE_MAX_NUM_SEQS (512, NOT vLLM's own 256
             # default -- see the constant's docstring for the concurrency
@@ -344,24 +317,19 @@ class VLLMOfflineClient:
         """Exact mirror of `VLLMServerClient._parse`'s field mapping + output_channel
         logic, applied to a vLLM `RequestOutput` instead of an OpenAI `ChatCompletion`.
 
-        Reasoning-model split (offline nemotron fix -- same root
-        cause as `llm.vllm_backend._map_outputs`, see its docstring):
-        `complete_conversation_batch` below calls `self._batch.llm.chat(...)`
-        DIRECTLY rather than through `VLLMBatchClient.complete_batch` (a
-        second, independent consumer of the offline engine's raw output), so
-        it needs its OWN reasoning-parser split -- reusing the SAME reasoner
-        instance `VLLMBatchClient` already built (`self._batch._reasoner`),
-        not a second one. Applied FIRST, before the pre-existing
-        `output_channel`-driven `reasoning_content` fallback below (kept as
-        the same defensive no-op it always was -- `CompletionOutput` never
-        actually carries that attribute for the offline engine).
+        Reasoning-model split: `complete_conversation_batch` calls
+        `self._batch.llm.chat(...)` directly rather than through
+        `VLLMBatchClient.complete_batch`, so it is a second consumer of the
+        engine's raw output and needs its own split of reasoning from answer.
+        It reuses the reasoner `VLLMBatchClient` already built rather than
+        building a second one, and runs before the `output_channel` fallback
+        below, which stays as a defensive no-op here: the offline engine's
+        output objects never carry a `reasoning_content` attribute.
 
-        gpt-oss special-case (root-cause fix -- same root
-        cause as `llm.vllm_backend._map_outputs`, see `_extract_gptoss_
-        content`'s docstring): `GptOssReasoningParser.extract_reasoning`
-        unconditionally raises `NotImplementedError` -- calling it the same
-        way as every other reasoning-parser family (as this method did)
-        crashed on EVERY gpt-oss completion, which is the actual cause of the
+        One parser family has to be special-cased: its
+        `extract_reasoning` raises `NotImplementedError` unconditionally, so
+        calling it the way every other family is called crashes on every
+        completion. That was the cause of the
         rich sweep's observed 100% transport-error rate for this model. This
         family is detected via its resolved `serve_flags` name (independent
         of `self._batch._reasoner`/`self._batch.reasoning_parser`, so this
@@ -433,8 +401,8 @@ class VLLMOfflineClient:
         if not convos:
             return results
 
-        # min_max_tokens floor (falcon-h1r-7b dry-run fix) -- see
-        # VLLMServerClient._call's identical comment; no-op unless the family sets it.
+        # Raise the generation floor for models that need one -- see
+        # `VLLMServerClient._call`. A no-op unless the model declares it.
         max_tokens = effective_max_tokens(self.run_config, max_tokens)
         sp = self._batch._make_params(temperature, max_tokens)
         extra: dict[str, Any] = {}

@@ -1,7 +1,6 @@
 """
 Per-family RUN-CONFIG registry for the corrected 3-game served-vLLM open-weight
-re-run (
-encodes -- read that file first if a mapping below looks surprising).
+re-run.
 
 Lives in `probe/`, not `games/`, on purpose: both `llm/vllm_server_launch.py` (the
 `vllm serve` command, this same layer) and `games/client.py` (message-prep, one layer up)
@@ -29,7 +28,7 @@ One place mapping each of the 48-model roster to its serving + message-prep poli
                            fall back to `reasoning_content`, an empty final answer is a real
                            failure to surface, not something to paper over with analysis text).
   * `reasoning_effort`  -- gpt-oss only: the per-request "low" (NOT a chat_template_kwarg).
-  * `min_max_tokens` -- (falcon-h1r-7b dry-run fix) a FLOOR on the
+  * `min_max_tokens` -- a FLOOR on the
                            per-request generation token budget for families whose reasoning
                            trace cannot be disabled/minimized any other way. `None` (every
                            other family) is a complete no-op -- `games.client.effective_max_
@@ -379,7 +378,7 @@ def extra_body_for(cfg: RunConfig) -> dict:
 
 def effective_max_tokens(cfg: RunConfig, requested: int) -> int:
     """The per-request generation `max_tokens` budget, floored by `cfg.min_max_tokens`
-    when set (falcon-h1r-7b dry-run fix).
+    when set.
 
     ONLY ever raises `requested` -- never lowers it, and is a complete no-op
     (`requested` returned unchanged) for every family whose `min_max_tokens` is

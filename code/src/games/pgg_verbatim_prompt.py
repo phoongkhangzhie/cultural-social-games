@@ -67,14 +67,14 @@ def _n_result_screen_lines(contribution_vector: Optional[list[int]],
                            cumulative_income_last: Optional[float]) -> list[str]:
     """SOM p.13 "Result screen" (N condition) feedback lines -- shared by
     `build_contribute_turn`'s N branch (round > 1, mid-N-condition) and
-    `build_p_transition_turn` (H-B2 fix, : period `n_rounds`'s OWN
+    `build_p_transition_turn` (period `n_rounds`'s OWN
     result screen must be shown too, right before the "this experiment is now
     finished" announcement -- SOM p.19 step 6->7: the N-experiment's last
     period gets the same result/info screens as every other period BEFORE
     subjects are told the second experiment follows; the old transition turn
     skipped straight to the announcement, discarding period 10's feedback
     entirely). Each line is omitted (never fabricated) when the caller has no
-    number for it, same discipline as the H2 fix above."""
+    number for it, the same discipline as `build_contribute_turn` above."""
     lines: list[str] = []
     if contribution_vector is not None:
         vals = ", ".join(str(v) for v in contribution_vector)
@@ -106,13 +106,13 @@ def build_p_transition_turn(cfg: GameConfig = DEFAULT_GAME, *, n_rounds: int = 1
     continues (no new system block; block2 persona stays the same).
 
     `contribution_vector` / `retained_income_last` / `project_income_last` /
-    `period_income_last` / `cumulative_income_last` -- H-B2 fix (
-    faithfulness-panel pass 2): period `n_rounds`'s own N-condition result
+    `period_income_last` / `cumulative_income_last` -- period `n_rounds`'s
+    own N-condition result
     screen (SOM p.13), rendered FIRST (before the transition announcement),
     matching real subjects seeing period 10's result/info screens before being
     told the second experiment follows (SOM p.19 steps 6->7). None on any of
     these (e.g. an older call site) simply omits that line -- never a
-    fabricated placeholder, same discipline as `build_contribute_turn`'s H2 fix.
+    fabricated placeholder, the same discipline as `build_contribute_turn`.
     """
     cost, impact, cap = cfg.deduct_cost, cfg.deduct_impact, cfg.max_deduct_per_target
     E = cfg.endowment
@@ -133,7 +133,7 @@ def build_p_transition_turn(cfg: GameConfig = DEFAULT_GAME, *, n_rounds: int = 1
         f"{cap} deduction points to each other member. Every deduction point you assign "
         f"costs you {cost} point and reduces that member's income by {impact} points.\n"
         "\n"
-        # H-S3 fix (faithfulness-panel pass 2): SOM p.16's boxed formula
+        # SOM p.16's boxed formula
         # floors ONLY (first-stage income minus the impact x received-points
         # reduction); the cost of the points you assigned is subtracted AFTER that
         # floor, so your period income can still go negative from your own
@@ -157,7 +157,7 @@ def build_p_transition_turn(cfg: GameConfig = DEFAULT_GAME, *, n_rounds: int = 1
         "Deductions are anonymous: you are told only the total deduction points you "
         "received, never who assigned them.\n"
         "\n"
-        # H4 fix (faithfulness-panel): SOM p.19, step 8 ("subjects read
+        # SOM p.19, step 8 ("subjects read
         # the new instructions...") states verbatim: "This two-stage experiment will
         # be repeated 10 times with the same people in the group." -- the carryover
         # of the SAME fixed group from the first experiment into the second is a
@@ -189,13 +189,13 @@ def build_contribute_turn(round_number: int, n_rounds: int, *,
     period (None on round 1, where nothing prior exists). Deliberately carries NO
     "(yours was {own})" parenthetical (trust the thread --
     the persona reads its own number from its own prior assistant turn) -- an
-    ACCEPTED, DISCLOSED deviation (DEV-6), left as-is.
+    An accepted, disclosed deviation, left as-is.
 
     `received_last` -- the RAW deduction-point total received last period (P only,
     round > 1); rendered as the TRUE 3x income hit, matching V11/V15 of the
     post-build V-checklist.
 
-    H2 fix (faithfulness-panel, : "follow the paper"): SOM p.13
+    SOM p.13
     ("Result screen", N) and p.16-17 ("Income screen at the end of the second
     stage", P) show a per-period financial result screen with a CUMULATIVE
     running total every period, not just the raw contribution vector -- the
@@ -204,9 +204,9 @@ def build_contribute_turn(round_number: int, n_rounds: int, *,
     values for last period's result screen, using the SOM's own field labels;
     each is None on round 1 (nothing prior) or when the caller doesn't have the
     number (e.g. an older call site), in which case that line is simply omitted --
-    never a fabricated placeholder. This is orthogonal to DEV-6 above: none of
+    never a fabricated placeholder. This is orthogonal to that deviation: none of
     these lines restate the raw "your contribution was X" value directly (only
-    derived income figures), so DEV-6's own no-echo discipline is unaffected.
+    derived income figures), so that deviation's own no-echo discipline is unaffected.
     """
     E = cfg.endowment
     label = " (second experiment)" if is_p else ""
@@ -218,8 +218,7 @@ def build_contribute_turn(round_number: int, n_rounds: int, *,
             f"ordered list (identities not shown): {vals} tokens."
         )
         lines.append(f"Sum of contributions: {sum(contribution_vector)} tokens.")
-    # D-P-INCOME-SPLIT fix (faithfulness-panel pass 4, record-
-    # metadata-disclosures): the retained/project income SPLIT is an N-style
+    # The retained/project income SPLIT is an N-style
     # screen (SOM p.13 "Result screen"); the P-condition "Income screen at the
     # end of the second stage" (SOM p.16-17) shows only the COMBINED
     # first-stage figure, not the two-line split -- so gate the split lines to
@@ -230,7 +229,7 @@ def build_contribute_turn(round_number: int, n_rounds: int, *,
     if project_income_last is not None and not is_p:
         lines.append(f"Income from the project: {project_income_last:g} points.")
     if is_p:
-        # P fix (H2): SOM p.16-17's "Income screen at the end of the
+        # P fix: SOM p.16-17's "Income screen at the end of the
         # second stage" names "Your income at the first stage" explicitly -- the
         # same number as `period_income_last` would be for the N condition,
         # rendered under the P-specific label so the two stages of the P
@@ -263,7 +262,7 @@ def build_deduct_turn(others_labeled: list[tuple[str, int]], *,
     this round's FRESH re-randomised (label, contribution) pairs for the OTHER
     three members -- never the persona's own contribution (memory).
 
-    H-B1 fix (faithfulness-panel pass 2): the ONLY output schema
+    the ONLY output schema
     ever declared to the persona was the CONTRIBUTE shape, rendered once in
     `build_n_system_block`'s cached system block -- before P (and the deduct
     stage) exists. Neither this turn nor `build_p_transition_turn` ever stated

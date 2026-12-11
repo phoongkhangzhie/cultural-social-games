@@ -40,7 +40,7 @@ comment's ROUND 2 section for the full writeup.
 
 Resolution order (highest priority first), per game:
   1. an explicit --max-model-len-<game> flag
-  2. the global --max-model-len override (back-compat -- wins for every game
+  2. the global --max-model-len override (backward compatibility -- wins for every game
      if set)
   3. the per-game default (GAME_MAX_MODEL_LEN_DEFAULTS)
 ...then clamp to the model's native context (config.json's

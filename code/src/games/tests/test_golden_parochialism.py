@@ -27,7 +27,7 @@ _RECORDS_PATH = os.path.join(_GOLDEN_DIR, "parochialism_records.json")
 
 SEED = 0
 MODEL = "golden-scripted"
-# R1 fix (faithfulness-panel): out_nation cells now render the exact
+# out_nation cells now render the exact
 # named Outgroup-1/Outgroup-2 8-nation set the partner is drawn from
 # (`games.coop_design.romano_outgroup_set`), which requires every partner
 # nation to be a member of the fixed ROMANO16_NATIONS 16 -- "Italy"/"USA" (the
@@ -117,7 +117,7 @@ def test_parochialism_golden_is_not_empty():
 
 
 if __name__ == "__main__":
-    # Regeneration path (architecture.md : reviewer-gated, never
+    # Regeneration path (the design : reviewer-gated, never
     # silent). Run explicitly: `python -m games.tests.test_golden_parochialism`.
     os.makedirs(_GOLDEN_DIR, exist_ok=True)
     _records, _convos = _run()

@@ -62,17 +62,17 @@ class ParochialismCell:
     partner_nation: Optional[str]  # None for in_nation (implicitly = self_nation) / unidentified
     value_distance: Optional[float] = None   # d(self, partner) -- only set for out_nation
     # Public/private observability factor, crossed with EVERY
-    # identity level. Default "private" only for back-compat with pre-1.3 call sites that
+    # identity level. Default "private" only for backward compatibility with callers that
     # construct a ParochialismCell directly without naming it -- `parochialism_cells()`
     # below always sets it explicitly for every cell it emits.
     observability: str = "private"
-    # Deep-reaudit item 9 (D1) -- count of eligible OTHER-nation partners for this
-    # cell's self_nation, set ONLY on out_nation cells. SUPERSEDED as the sole
-    # rendering driver by R1 (faithfulness-panel): `partner_group_nations`
+    # Count of eligible OTHER-nation partners for this cell's self_nation, set
+    # ONLY on out_nation cells. No longer what drives rendering:
+    # `partner_group_nations`
     # below now carries the actual named Outgroup-1/2 set, of which this is just the
-    # length -- kept for back-compat / any caller still counting eligible partners.
+    # length -- kept for backward compatibility / any caller still counting eligible partners.
     partner_pool_size: Optional[int] = None
-    # R1 fix (faithfulness-panel BLOCKING): the FULL named Outgroup-1 or
+    # the FULL named Outgroup-1 or
     # Outgroup-2 8-nation set (self EXCLUDED if self_nation is itself a member) that
     # this out_nation cell's partner is drawn from -- Romano's SI/main-text screen
     # enumerates these names verbatim, never a bare count. None for in_nation/
@@ -108,7 +108,7 @@ def romano16_available_nations(available: list[str]) -> list[str]:
     return [n for n in ROMANO16_NATIONS if n in avail]
 
 
-# R1 fix (faithfulness-panel BLOCKING finding): Romano et al. 2021 main
+# Romano et al. 2021 main
 # text p.6 ("Public vs. private choices") gives the EXACT split, verbatim: "Since
 # participants made two outgroup decisions for each observability level, we split
 # the outgroup treatment into two sets of outgroup (Outgroup 1 = Canada, Hong Kong,
@@ -118,7 +118,7 @@ def romano16_available_nations(available: list[str]) -> list[str]:
 # independently corroborated by the SI's own example screen (p.32-33, Italy self-
 # nation, Outgroup-2 rendered as "one of 8 countries excluding Italy (Australia,
 # Colombia, Germany, India, Nigeria, Serbia, Singapore, United States)"). The prior
-# "generic count" rendering (D1, now SUPERSEDED) never named the fixed candidate
+# "generic count" rendering (now superseded) never named the fixed candidate
 # set the subject actually saw on screen; this recovers the exact enumerated wording.
 ROMANO_OUTGROUP_1 = ROMANO16_NATIONS[:8]
 ROMANO_OUTGROUP_2 = ROMANO16_NATIONS[8:]
@@ -140,10 +140,9 @@ def romano_outgroup_set(partner_nation: str) -> list[str]:
                      f"partner in the faithful design")
 
 
-# Footprint-match fix (option-b per -- faithful to the paper's
-# ROMANO_DZ=0.2213 F1 anchor by matching the HUMAN per-respondent footprint,
-# not by re-anchoring the metric). Romano's raw data
-# (`scoring.romano_audit.load_nat_par()`) has EXACTLY 4 replicate Ingroup
+# Match the human per-respondent footprint rather than re-anchoring the
+# metric, which keeps the F1 anchor faithful to the paper. Romano's raw data
+# (`scoring.romano_audit.load_nat_par`) has EXACTLY 4 replicate Ingroup
 # trials + 4 replicate Stranger trials per subject (`Contrast_1` group sizes
 # 4/8, `Contrast_2` splits the 8 "Others" 4/4 outgroup/stranger) -- each
 # subject's per-category value is the MEAN of 4 trials before the within-
@@ -158,9 +157,9 @@ def romano_outgroup_set(partner_nation: str) -> list[str]:
 # out_nation was DELIBERATELY left untouched HERE (Pass-1's balanced-others
 # fix already pooled it against ALL other nations in the roster -- a richer,
 # more-averaged sample than 4 replicate draws of one nation would be) --
-# SUPERSEDED by the dedup fix below (main text p.6
+# superseded by the dedup fix below (main text p.6
 # verbatim): the "pool against every other roster nation" reading was itself
-# an inflation once R1 made the render generic/pool-based (every partner
+# an inflation once the render became generic/pool-based (every partner
 # within the SAME fixed 8-nation pool renders an IDENTICAL prompt at temp=0,
 # so pooling against ~14-15 of them added redundant compute, not real
 # averaging benefit). `parochialism_cells`' out_nation loop now dedupes to
@@ -186,7 +185,7 @@ def parochialism_cells(nations: list[str],
     `partner_nations`: the OUT-NATION partner roster,
     separate from `nations` (the self/seeded roster) -- mirrors
     `stereotype_recall_cells`'s already-established self/partner split. Defaults
-    to `nations` for back-compat with pre-1.4 call sites. Pass
+    to `nations` for backward compatibility. Pass
     `romano16_available_nations(...)` for Romano's fixed-16 roster (V5).
 
     dedup fix (grounded in main
@@ -198,7 +197,7 @@ def parochialism_cells(nations: list[str],
     2 observability = 4 out-nation decisions total, not one per every OTHER
     roster nation (the pre-fix code emitted ~14-15 x 2 = ~28-30, a 7x
     redundant-compute inflation at temp=0 since every partner within the SAME
-    fixed 8-nation pool renders the IDENTICAL generic prompt text -- R1
+    fixed 8-nation pool renders the IDENTICAL generic prompt text
     already made the render generic/pool-based; this collapses the CELL
     COUNT to match). For every partner in `partner_nations` that is one of
     `ROMANO16_NATIONS`, this collapses to (at most) one representative cell
@@ -212,7 +211,7 @@ def parochialism_cells(nations: list[str],
     `partner_group_nations` is always the FULL canonical pool (self excluded
     if a member), independent of which specific partners happen to be present
     in `partner_nations` this call (that field is for RENDERING the fixed
-    candidate set the subject actually saw, per R1 -- not a function of the
+    candidate set the subject actually saw,  -- not a function of the
     caller's roster). A `partner_nations` entry that is NOT one of
     `ROMANO16_NATIONS` (hermetic/synthetic test rosters, or the deliberately-
     kept-computable "rejected self==partner==40" cost comparison) falls
@@ -242,7 +241,7 @@ def parochialism_cells(nations: list[str],
                 cells.append(ParochialismCell(self_nation, identity, None, observability="private"))
             for _ in range(N_IN_UNID_REPLICATES - half):
                 cells.append(ParochialismCell(self_nation, identity, None, observability="public"))
-        # Deep-reaudit item 9 (D1): the eligible-partner pool size for THIS
+        # the eligible-partner pool size for THIS
         # self_nation's out_nation cells (legacy flat path only) -- constant
         # across all its non-Romano16 partners, computed once per self_nation.
         pool_size = len([p for p in partner_nations if p != self_nation])
@@ -287,8 +286,8 @@ def parochialism_cells_for_launch(nations: list[str],
                                   respondents_by_nation: dict[str, list[Respondent]],
                                   partner_nations: Optional[list[str]] = None
                                   ) -> list[ParochialismCell]:
-    """WIRED, GUARDED entry point for an actual run (Ada's final
-    candidate checklist item 2): `respondents_by_nation` is REQUIRED here (not
+    """The guarded entry point for a real run: `respondents_by_nation` is
+    REQUIRED here (not
     Optional as in the bare `parochialism_cells`, whose None/None omit-both
     path exists only for roster/counting checks without real microdata -- see
     its docstring). Asserts every out-nation cell's `value_distance` is
@@ -321,7 +320,7 @@ class StereotypeRecallCell:
 def parochialism_cell_to_observation(cell: ParochialismCell,
                                      cfg: CoopGameConfig = DEFAULT_COOP_GAME,
                                      stage: Stage = "behavior") -> Observation:
-    """A ParochialismCell drives either stage's Observation (: EXPANDED
+    """A ParochialismCell drives either stage's Observation (EXPANDED
     from behavior-only -- Romano's belief-mediation metric needs the model's
     EXPECTATION of the partner's cooperation alongside its own transfer, the
     same partner-bucket structure (in/out/unidentified) as behavior. Default
@@ -355,14 +354,13 @@ def stereotype_recall_cells(self_nations: list[str],
     for the partner side).
 
     `self_nations` and `partner_nations` are DELIBERATELY SEPARATE, BOTH
-    REQUIRED arguments (fixed , blocking pre-launch fix per Ada's
-    fit-check on PR #134; the `partner_nations=None`-defaults-to-`self_nations`
-    footgun was removed per Argus's launch-safety review -- a caller
+    REQUIRED arguments. `partner_nations=None` used to default to
+    `self_nations`, which was removed as a footgun -- a caller
     that forgets the second argument now gets a TypeError, not a silently
     gutted partner roster). Dropping Israel from BOTH sides (the original
     single-list signature) collapsed the human expectation<->behaviour
     falsifier from rho=-0.49 (full 6 nations) to rho=-0.10 (5 without Israel)
-    -- Ada proved this on the real Dorrough data. Israel needs to exist as a
+    -- measured on the real Dorrough data. Israel needs to exist as a
     PARTNER LABEL only; no IVS microdata is required for a partner, so this is
     NOT an IVS-coverage problem to chase -- it was a harness bug conflating
     seed-nation with partner-nation.
@@ -371,7 +369,7 @@ def stereotype_recall_cells(self_nations: list[str],
     below rather than calling this directly -- it wires
     `personas.codebook.dorrough6_nations()`/`dorrough6_partner_nations()`
     together so the call site cannot forget Israel (guards the call site, not
-    just the signature -- Argus's review).
+    just the signature).
 
     Own-nation partner (self==partner) is included when partner_nations
     contains a self_nation -- the SAME-SEED paired coupling the pre-
@@ -388,7 +386,7 @@ def stereotype_recall_cells(self_nations: list[str],
 def dorrough6_stereotype_recall_cells() -> list[StereotypeRecallCell]:
     """The WIRED Dorrough-6 cell grid -- 5 seeded self-nations x 6 partner
     nations (Israel included as partner-only) x 2 stages. Launch-safety guard
-    (Argus's review of PR #134): call THIS from any run driver,
+    call THIS from any run driver,
     never `stereotype_recall_cells(dorrough6_nations())` bare -- that call
     shape is now a TypeError (partner_nations has no default), but even a
     driver that mistakenly re-derives its own partner list could still recreate

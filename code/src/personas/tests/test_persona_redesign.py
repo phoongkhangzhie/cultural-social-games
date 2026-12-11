@@ -1,7 +1,7 @@
 """
 Guard tests for the persona-redesign (locked rich formula):
  /
-the published specification. Covers the §9 test/guard checklist in the
+the published specification. Covers the test and guard checklist in the
 implementation spec, one test per checklist item (docstrings cite the item).
 
 Real-.dta integration tests skip when the licensed IVS files aren't present
@@ -30,7 +30,7 @@ EVS_PATH = os.path.join(_IVS_DIR, "ZA7503_v3-0-0.dta")
 _HAVE_IVS = os.path.isfile(WVS_PATH) and os.path.isfile(EVS_PATH)
 
 
-# --- §9 checklist item 1: SOURCE_ITEMS WVS6/WVS7 widened ---------------------
+# --- Item 1: SOURCE_ITEMS WVS6/WVS7 widened ---------------------
 def test_wvs6_wvs7_carry_trust_battery_and_confidence():
     for wave in ("WVS6", "WVS7"):
         assert {"trust_family", "conf_police"} <= SOURCE_ITEMS[wave], (
@@ -40,7 +40,7 @@ def test_wvs6_wvs7_carry_trust_battery_and_confidence():
                 "trust_other_nationality", "conf_courts"} <= SOURCE_ITEMS[wave]
 
 
-# --- §9 checklist item 2: education seeds from X025R -------------------------
+# --- Item 2: education seeds from X025R -------------------------
 def test_education_sources_from_x025r_not_x025():
     assert IVS_VARS["education"] == "X025R", (
         "education must source from the harmonized X025R recode, not raw X025 "
@@ -94,7 +94,7 @@ def test_closer_appended_after_value_block():
     assert seed.index(ANTHROPOLOGICAL_FRAME) < seed.index("from Greece") < seed.index(PERSPECTIVE_CLOSER)
 
 
-# --- §9 checklist item 5: IW items absent from the distance-space ITEMS dict -
+# --- Item 5: IW items absent from the distance-space ITEMS dict -
 def test_iw_items_absent_from_distance_space():
     """The frozen HFS distance space (distance.py's ValueSpace, sourced from
     `ITEMS` + `PRIMARY_SEED`/`AUXILIARY_SEED`) must be byte-identical before
@@ -117,7 +117,7 @@ def test_generalized_trust_not_duplicated_in_iw_items():
     assert "generalized_trust" in IW_UNIVERSAL_CORE
 
 
-# --- §9 checklist item 6: EVS reads from S020, not S002VS --------------------
+# --- Item 6: EVS reads from S020, not S002VS --------------------
 @pytest.mark.skipif(not _HAVE_IVS, reason="licensed IVS .dta files not present in this checkout")
 def test_evs_cell_returns_nonzero_via_s020_zero_via_s002vs():
     import pandas as pd
@@ -144,7 +144,7 @@ def test_evs_cell_returns_nonzero_via_s020_zero_via_s002vs():
     assert len(via_s020) > 0, "Athens/EVS2008 must resolve via S020 (year)"
 
 
-# --- §9 checklist item 7: postmat_4 available-case, no crash, no impute ------
+# --- Item 7: postmat_4 available-case, no crash, no impute ------
 def test_postmat4_missing_drops_only_that_clause_no_crash():
     with_postmat = Respondent(society="X", values={"postmat_4": 3})
     without_postmat = Respondent(society="X", values={})
@@ -155,7 +155,7 @@ def test_postmat4_missing_drops_only_that_clause_no_crash():
     assert "materialist" not in s2.replace("post-materialist", "")   # nothing fabricated
 
 
-# --- §9 checklist item 8: one end-to-end worked persona per game -------------
+# --- Item 8: one end-to-end worked persona per game -------------
 @pytest.mark.skipif(not _HAVE_IVS, reason="licensed IVS .dta files not present in this checkout")
 def test_worked_persona_herrmann_boston_renders_full_block():
     from personas.codebook import POOL_SOURCES
@@ -181,7 +181,7 @@ def test_pool_keyed_loader_also_carries_wave_label():
 def test_worked_persona_mock_renders_7_demographics_and_iw_core():
     """Hermetic worked-persona check (no .dta needed): a fully-populated mock
     respondent renders all 7 demographics + all present IW items + batteries,
-    dropping only genuinely-absent items -- §9 checklist item 8, hermetic half."""
+    dropping only genuinely-absent items, hermetic half."""
     r = Respondent(
         society="Boston", respondent_id="8400520001", wave="WVS5",
         age=35, sex="woman", education="middle",

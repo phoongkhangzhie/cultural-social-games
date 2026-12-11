@@ -52,8 +52,7 @@ EDU_BAND_R = {1: "lower", 2: "middle", 3: "higher"}
 # (respondent.py) and personas/tests/mock_data.py's fixtures. VERIFIED against
 # both trend files' Stata value labels (Trends_VS_1981_2022 + ZA7503): codes 1-8
 # have identical bucket boundaries in both. Without this band, `render.py` rendered
-# the raw numeric code verbatim ("from a 1 area") -- the FOUNDATION cosmetic fix
-# , mirroring EDU_BAND's pattern.
+# the raw numeric code verbatim ("from a 1 area"). Mirrors EDU_BAND's pattern.
 TOWN_SIZE_BAND = {1: "rural", 2: "rural", 3: "rural",
                   4: "town", 5: "town",
                   6: "city", 7: "city", 8: "city"}

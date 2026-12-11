@@ -7,8 +7,8 @@ unidentified per persona -- the model-side estimator; NOT the human-side raw Con
 "Others" category ceilings_romano.py uses), grouped per nation, then feeds
 `scoring.romano_rdh.f2_signed_facet` (canonical B=2000, seed=0 bootstrap).
 
-Deliberately a STANDALONE per-nation-diffs replica (mirrors Ada's validated model_rdh.py
-scratchpad) rather than a refactor of `score_parochialism_arm` -- that function is frozen
+Deliberately a STANDALONE per-nation-diffs replica rather than a refactor of
+`score_parochialism_arm` -- that function is frozen
 (F1/F3/gates untouched per the approved swap's scope) and already does far more than this
 extraction needs. A congruence guard (breadth_sig recomputed here must match the arm's own
 `breadth_frac_sig`) catches any drift between the two independent computations.

@@ -158,7 +158,7 @@ def test_freeze_unit_empty_pool_no_crash():
 
 
 # --------------------------------------------------------------------------- #
-# _resolve_repo_relative ( CWD-relative-footgun fix)
+# _resolve_repo_relative
 # --------------------------------------------------------------------------- #
 def test_resolve_repo_relative_resolves_a_relative_path_against_repo_root():
     resolved = _resolve_repo_relative("results/sweep-seed0-CLEAN")

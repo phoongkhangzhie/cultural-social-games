@@ -125,7 +125,7 @@ def build_romano():
             # return; blank in the lighter the observables stage modelside CSV -> nan diagnostic, honest).
             cell_in=_f(row, "cell_in"), cell_out=_f(row, "cell_out"), cell_str=_f(row, "cell_str"),
             sd_between_premium=_f(row, "sd_between_premium"),
-            # F2 metric swap: continuous signed-confidence ubiquity (approved ).
+            # F2 metric swap: continuous signed-confidence ubiquity (approved).
             f2_signed_raw=f2_signed_raw)
         out_rows.append({
             "model": model, "f1_premium_dz": r.f1_premium_dz, "f2_ubiquity": r.f2_ubiquity,
