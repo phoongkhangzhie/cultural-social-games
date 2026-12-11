@@ -142,7 +142,7 @@ IW_ITEMS: dict[str, Item] = {
 }
 
 # `generalized_trust` (A165) is the 9th self-expression indicator in the locked
-# formula (persona-formula-final.md sec 2.1, item 9) but is ALREADY in `ITEMS`
+# formula but is ALREADY in `ITEMS`
 # (shared with the civic battery) -- it is deliberately NOT duplicated here.
 # `render.py`'s IW narrative reads it from `ITEMS`/`r.values`, not `IW_ITEMS`.
 IW_TRADITIONAL_KEYS = ("importance_of_god", "national_pride", "just_abortion",

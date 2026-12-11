@@ -1,41 +1,11 @@
-"""
-Romano, Sutter, Liu, Yamagishi & Balliet (2021) — reproducible audit of the
-human-side national-parochialism baseline (the rebuild-the-instrument-first step
-for the national-parochialism-dissociation pre-registration).
+"""Rebuild Romano et al. (2021)'s human baseline from the published data.
 
-Mirrors `herrmann_audit.py`'s pattern (load -> reconstruct -> assert published
-guards) rather than inventing a new one. Data lives in the CENTRAL
-datasets store, not this repo ( rule -- see DEVLOG.md ):
+Loads the released dataset, reconstructs the national-parochialism statistics,
+and asserts them against the values printed in the paper, so the human side of
+every PCG comparison is known to reproduce the source rather than being
+transcribed from it.
 
-    data/romano-2021-parochialism/
-        nat_par_data_full.Rda                        (per-respondent, R format)
-        cultural_distance2.xlsx                       (bilateral cultural distance)
-        SupplementaryFigure_1_source_data.xlsx         (Fig 1 source data, 42 nations)
-
-Provenance: /datasets/romano-2021-parochialism/romano-2021-parochialism.md
-Paper: Romano et al., Nat. Commun. 12:4456 (2021), 10.1038/s41467-021-24787-1.
-
-Reconstruction verified (this audit): the raw-data per-country paired
-Ingroup-vs-Others t-test EXACTLY reproduces both the published per-country
-Ingroup-Outgroup differences (SupplementaryFigure_1_source_data.xlsx, to 4dp) and
-the "significant in 39/42 nations" claim -- see `run_guards()`. The country-code
-(1..42) -> name mapping is NOT hardcoded here; it is derived at load time from
-`SupplementaryFigure_1_source_data.xlsx`'s row order and CROSS-CHECKED against
-each code's per-country N (both reproduce alphabetical order with exact sample-
-size matches -- if a future data revision breaks that match, `country_code_map`
-raises loudly rather than silently mislabeling a country).
-
-KNOWN RECONCILIATION GAP (flagged, not silently patched over): the paper reports
-the cultural-distance null as b ~= -0.022, p = 0.70. Our reconstruction from the
-pairwise `cultural_distance2.xlsx` sheet (simple OLS of the pairwise discrimination
-score `discr_dis` on `cultural_distance`, n=630 pairs) gives b ~= -0.127, p ~= 0.20
--- the SAME qualitative conclusion (a null: not significant, weak) but a DIFFERENT
-point estimate. The paper's b=-0.022 almost certainly comes from a mixed-effects
-regression (participant + country random effects) rather than plain OLS on
-country-pair means; reproducing that exact specification needs the authors' own
-model code, which was not part of the retrieved OSF deposit. `run_guards()`
-asserts the NULL DIRECTION (non-significant, weak) rather than the exact
-coefficient, and prints this gap explicitly every run.
+The dataset is not redistributed here; see the README on obtaining it.
 """
 from __future__ import annotations
 

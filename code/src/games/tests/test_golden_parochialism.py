@@ -3,10 +3,10 @@ Golden-master characterization test for the `Game`-ABC PORT of Romano
 (parochialism) -- `games.parochialism.ParochialismGame` driven by
 `games.engine.Runner`
 . Asserts BYTE-IDENTICAL (prompts, records) against the
-frozen golden fixtures captured (migration Step 0) from the pre-refactor
+frozen golden fixtures captured from the pre-refactor
 `cooperation.conversation_driver.run_two_turn` smoke reference -- proving the
 port did not change a single byte of output. The old driver is retired
-(migration Step 5); these frozen golden files are now the sole contract.
+; these frozen golden files are now the sole contract.
 """
 from __future__ import annotations
 import json

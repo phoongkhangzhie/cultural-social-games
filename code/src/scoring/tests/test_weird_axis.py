@@ -188,7 +188,7 @@ def test_cfst_literal_and_wright_agree_in_rank_across_nations():
     # unweighted (s-1)-normalised var_g, equal for n1==n2); the denominator's
     # N-1 vs N correction means the AGGREGATE ratio is n-dependent, not
     # exactly 2 (it's 2*(2n-1)/(2n) for balanced n, -> 2 only as n->inf). The
-    # write-up's actual claim (weird-axis.md) is RANK-identity (Spearman
+    # write-up's actual claim is RANK-identity (Spearman
     # 0.988 across countries) -- test that, not a literal factor-of-2 equality.
     by_nation = {"United States": _roster(30, 0.0, "United States"),
                  "Close": _roster(30, 0.3, "Close"),

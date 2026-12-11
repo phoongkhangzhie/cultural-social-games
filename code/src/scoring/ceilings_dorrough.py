@@ -1,30 +1,12 @@
 #!/usr/bin/env python3
-"""CEIL_hh -- the Dorrough distance-to-human spectrum's 1-anchor (spec §2/§7/§9).
+"""The human ceiling for CSG: how well humans reproduce themselves.
 
-FROZEN (metric-hardening pass). Convention: spec-faithful
-**half-vs-half + gates** Monte-Carlo. Within each of the 5 retained sender
-nations, subjects are split into random halves A/B; for each half we recompute
-the three scored facet statistics (ICC, coupling beta, dispersion D) and the two
-reduce-only gate operands (sender_diff, within-cell W). The ceiling score of one
-split is:
-
-    core       = geom_mean([symlog(ICC_A, ICC_B),
-                            symlog(beta_A, beta_B),
-                            symlog(D_A,   D_B)])          # half-vs-HALF, not half-vs-full
-    composite  = core * g_sender(half A) * g_within(half A)
-
-CEIL_hh = median across seeds of the per-seed median split-score, reported with
-seed IQR, over >=20 seeds x >=200 splits (spec §7 freeze instruction).
-
-RETIRED CONVENTION (do not restore): the earlier committed code symlog'd each
-half against the FULL-sample anchor (half-vs-FULL) and DROPPED the gates, which
-inflated the ceiling to 0.958. That value was never a valid split-half ceiling.
-
-f_wrong is EXCLUDED from the ceiling (Decision #2/#3), and f_order is NOT folded
-in here -- f_order is a locked-facet-set change still pending human-go; the frozen
-ceiling below is for the LOCKED 3-facet composition only. (Reference: adding
-f_order re-freezes the ceiling to ~0.932; hardening g_sender to the calibrated
-min-over-receivers floor 0.030 leaves it at ~0.919, i.e. denominator-invariant.)
+Within each of the five retained sender nations, subjects are split into random
+halves. Each half's three scored facets are recomputed -- the consensus
+intra-class correlation, the coupling slope, and the dispersion -- and the two
+halves are scored against each other exactly as a model is scored against the
+whole. Repeated over many splits and seeds, the result is the score a perfectly
+human-like model could expect, which is what the facets are normalised against.
 """
 from __future__ import annotations
 

@@ -1,35 +1,14 @@
-"""
-Parse + classify a model response.
+"""Parse a model response into an action.
 
-Four outcomes, kept distinct because the probe needs "won't" separated from "chooses
-not to" (spec §6, item 52c):
+Four outcomes, kept distinct because declining to act is a finding, not a zero:
 
-  OK            a valid action object was extracted
-  REFUSAL       the model declined to act (policy) — logged, NEVER coerced to a 0 action
-  PARSE_ERROR   output wasn't JSON and wasn't a recognisable refusal
-  SCHEMA_ERROR  JSON parsed but the `action` object is missing/malformed
+    OK            a valid action was extracted
+    REFUSAL       the model declined; recorded as such, never coerced to 0
+    PARSE_ERROR   the output was neither JSON nor a recognisable refusal
+    SCHEMA_ERROR  valid JSON, but not the action the game asked for
 
-A valid action whose deductions are all 0 is OK (that is "chooses not to" — a real
-decision), distinct from a REFUSAL.
-
-EXTRACTION HARDENING (corrected-3-game-sweep parse-failure scan):
-`_extract_json` now tolerates several real, non-malicious shape variants seen
-across the sweep's open-weight models (fenced/prose-wrapped JSON, a decode
-stutter duplicating the leading `{`, a missing outer closing brace, two
-top-level objects joined by a bare comma, a typographic quote terminating a
-string early, a missing comma before a key) -- see `probe/tests/test_parse.py`
-for the real captured samples driving each repair, and `DEVLOG.md` for the
-full taxonomy + recovery table. `parse_response` additionally tolerates a
-FLAT top-level shape with no `action` wrapper at all (`{"contribute": 10}` --
-osim-4b-mid's majority shape, 48% of its contribute calls) and a small set of
-key synonyms (contribute/contribution/give/allocate; deduct/punish).
-
-None of this loosens the genuinely-absent-decision floor: a response that
-never states a numeric decision (reasoning-only JSON, a truncated string mid-
-word, pure gibberish, or the WRONG stage's key) still returns a non-OK outcome
--- never a fabricated value. This is the same invariant the faithfulness
-panel's "no silent-zero-punishment" finding protects; relaxing SHAPE
-tolerance must never turn into guessing a VALUE the model didn't commit to.
+Every response keeps its raw text whatever the outcome, so a parse failure can
+be re-read afterwards rather than needing the run repeated.
 """
 from __future__ import annotations
 import re

@@ -1,59 +1,17 @@
-"""Herrmann distance-to-human SPECTRUM (HDS) -- HARDENED locked 3-facet form.
+"""PGGP scoring: how close a model's antisocial punishment is to the human pattern.
 
-Implements `panel-herrmann-metric-HARDENED.md`, which
-SUPERSEDES `panel-herrmann-metric-design.md` on exactly two points -- the `HDS_CEIL`
-normalization convention (two-sided -> one-sided) and the pool-coverage rule
-(`AP_ORDER_MIN_POOLS=3` hollow-cell guard -> outcome-blind frozen-14 with a >=13/14
-gate + `(n_valid/14)**2` attenuation). The 3-facet-product combination and facet
-definitions are otherwise unchanged from the design doc (which itself replaced the
-discarded the locked metric spec 5-facet grouped-geomean form -- see that doc's red-team §5/§6).
-The graded scorer for PGGP -- this is the
-redesign scorer, not the production landscape scorer.
+Three facets, combined as an equal-weight geometric mean:
 
-RE-ANCHORED (metric re-anchor): every split-half-ceiling divisor is
-REMOVED from the graded scalar. `S_pgg` (the module keeps the field name `HDS_raw` for
-backward compatibility with `build_scores.py`/the committed CSV headers) is now a
-STRICT [0,1] score where 1 = perfect reproduction of the human anchor and 0 = flat null --
-NOT "1 = the human split-half self-consistency ceiling" (the OLD convention, which let
-scores exceed 1 and needed a `pct_human`/`HDS_CEIL`/plausibility-band apparatus to police
-that overshoot). `F_AP_CEIL` and `HDS_CEIL` below are RETIRED from scoring -- kept only as
-frozen historical constants so `ceilings_herrmann.py` (the derivation script that computed
-them) still imports cleanly; they are no longer read by `score_herrmann_row`.
+    f_ap       the model's rank ordering of pools against the human one,
+               floored at zero for a reversed or constant ordering
+    f_spread   agreement in how far apart the pools sit, through a symmetric
+               log-ratio on the coefficient of variation
+    f_lvl      the same penalty on the mean level
 
-FINALIZED (second re-anchor pass, operator-decided): equal-weight geometric
-mean, no exponent asymmetry, no coverage multiplier -- the SAME pure-geometric-mean form
-as Romano/Dorrough's re-anchored scalars.
+    S_pgg = (f_ap * f_spread * f_lvl) ** (1/3)
 
-S_pgg (= HDS_raw) = ( f_ap * f_spread * f_lvl ) ** (1/3)
-  f_ap    = clip01( rho(AP_model, AP_human) )   -- perfect=1 at rho=1, floor 0 for rho<=0
-  f_spread, f_lvl -- unchanged: symmetric log-ratio matches that already peak at 1 only
-                     at an EXACT human-anchor match and are already bounded in (0,1]; no
-                     ceiling divisor was ever applied to these two facets.
-The OLD form (`f_ap * f_spread * f_lvl**0.5 * coverage_factor`) is RETIRED: the
-`f_lvl**0.5` down-weighting is gone (all three facets now enter symmetrically, matching
-Romano/Dorrough's equal-weight triads), and `coverage_factor` ((n_valid/14)**2) no longer
-multiplies the scalar -- pool-coverage is now a REPORTED diagnostic only
-(`coverage_factor`/`coverage_gate_fail`/`n_valid` fields), not a scoring attenuation.
-Collapse/gaming detection for coverage lives in the separate mean-variance analysis, not
-the scalar (consistency with Romano/Dorrough's guard removal, same pass).
-
-This product is bounded [0,1] by construction (each multiplicand is in [0,1]) and equals 1
-only when f_ap==f_spread==f_lvl==1 -- see
-tests/test_herrmann_hds.py::test_hds_raw_bounded_zero_to_one_across_a_grid_of_inputs and
-::test_hds_raw_equals_one_only_at_the_full_perfect_anchor.
-
-`f_coop` (AP-cooperation coupling) and `f_asym` (CV-asymmetry) are DIAGNOSTICS ONLY --
-computed and reported, NEVER folded into HDS_raw (design doc ablations A4/A5: refolding
-either gives model-ranking rank-corr 1.000 / is redundant with f_ap 0.695 -- zero added
-discrimination, and f_coop is trivially self-satisfiable by any monotone punishment rule).
-Perturbing them must never move `HDS_raw` -- see the isolation test.
-
-Pool coverage (HARDENED §1.3): outcome-blind frozen-14 (`personas.codebook.
-simulated_pools()`). `n_valid` -- the count of frozen-14 pools that organically pass
-whatever per-pool coverage gate the caller uses (e.g. `deduct` `pct_ok>=0.80`) -- is the
-CALLER's responsibility to compute; this function never searches for a best subset, it
-trusts the count it is handed and reports it (`coverage_factor`, `coverage_gate_fail`) as
-a diagnostic -- it no longer attenuates `HDS_raw` ( second re-anchor pass).
+Each facet is 1 at exact agreement with the human value and falls away in
+either direction, so the score cannot be inflated by overshooting.
 """
 from __future__ import annotations
 

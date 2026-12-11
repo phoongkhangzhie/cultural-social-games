@@ -73,7 +73,7 @@ def test_step_batch_appends_user_then_assistant_and_returns_turn_records():
 
 
 def test_step_batch_second_call_never_re_injects_prior_own_action():
-    """The line the spec holds (Section 0): a later user turn must never carry
+    """The line the spec holds: a later user turn must never carry
     back the persona's own prior action. `step_batch` never rewrites/re-sends
     prior turns -- it only appends -- so this is a structural guarantee, tested
     here by asserting the round-2 render function is never handed the parsed

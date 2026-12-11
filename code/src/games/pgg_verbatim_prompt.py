@@ -1,25 +1,16 @@
-"""
-Verbatim-anchored text blocks for the Herrmann multi-turn conversation
-(
-instructions-spec.md Section 1)
-. Every string here is the DIRECT successor of a
-proposed string in one of those two specs -- cited inline. Distinct from
-`games/pgg_prompt.py` (the single-shot, injected-state transport this build
-supersedes for the multi-turn path) so the existing single-shot call sites are
-left completely unchanged.
+"""The PGGP prompt text, anchored to the original instructions.
 
-Three functions, matching the three places new text enters a persona's thread:
-  * `build_n_system_block`   -- system block1 for the N condition (rules + the
-    contribution-payoff worked example). NO punishment content (build-spec Section
-    3.2: "a real subject is not told the punishment rules during N").
-  * `build_p_transition_turn` -- the ONE user turn at the N->P boundary: the
-    verbatim carryover announcement + the punishment rules + the punishment worked
-    example + the P round-1 contribution request (build-spec Section 3.3).
-  * `build_contribute_turn` / `build_deduct_turn` -- the per-round user turns
-    (build-spec Section 3.2).
+Every string here descends directly from the wording of the published
+experiment, cited inline. Three functions, one per place text enters a
+persona's thread:
 
-Action language stays NEUTRAL ("deduct points") -- never punish/antisocial
-(anti-circularity, matching every other prompt module in this repo).
+    build_n_system_block   rules for the no-punishment condition, with its
+                           worked payoff example
+    build_p_system_block   rules once punishment is added
+    build_round_block      what the persona sees at the start of a round
+
+Kept separate from `pgg_prompt.py`, which builds the same content for the
+single-shot path.
 """
 from __future__ import annotations
 from typing import Optional

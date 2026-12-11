@@ -1,37 +1,19 @@
-"""
-The Client seam for multi-turn games
-.
+"""The client seam the multi-turn games talk through.
 
-`VLLMServerClient` MOVED VERBATIM from `games/client.py`
-(migration Step 1; the shim there has since been removed, migration Step 6 --
-`games.client` is the only import path now). New here: the `Client` Protocol
-(Section 2.4) both this client and `games/tests/scripted_client.py::ScriptedClient`
-satisfy structurally.
+`VLLMServerClient` is a real-time HTTP client for an OpenAI-compatible server
+(`vllm serve <model>`). The server's own continuous batching and prefix caching
+handle GPU-side concurrency, so this client simply issues concurrent
+`/v1/chat/completions` calls from a bounded thread pool -- not a batch-API
+submit/poll cycle, which a self-hosted server does not offer.
 
-Real-time HTTP client for a vLLM OpenAI-compatible SERVER (`vllm serve <model>`
-/ `python -m vllm.entrypoints.openai.api_server`) -- build-spec Section 1: the
-multi-turn transport talks to a running SERVER over HTTP, not the offline
-in-process `VLLMBatchClient` engine (`llm/vllm_backend.py`) and not the
-OpenAI/Azure BATCH API (a self-hosted vLLM server has no `/v1/batches`
-endpoint).
+It exposes both seams:
 
-Reuses the `openai` SDK's client construction (same shape as
-`llm.client.OpenAIClient`) pointed at the server's own base_url
-(`http://localhost:<port>/v1`); the server's OWN continuous batching + prefix
-caching handle GPU-side concurrency (`--enable-prefix-caching` at launch), so
-this client just issues concurrent real-time `/v1/chat/completions` calls
-(bounded ThreadPoolExecutor) -- NOT a batch-API submit/poll cycle.
+    complete_batch               single-shot, takes a `PromptBundle`
+    complete_conversation_batch  multi-turn, takes accumulated conversations
+                                 and is what `engine.step_batch` drives
 
-Exposes BOTH:
-  * `complete_batch` (bundle-mode, `llm.prompt.PromptBundle`) -- so this client is
-    a drop-in for the existing single-shot call sites too.
-  * `complete_conversation_batch` (conversation-mode, `games.engine.Conversation`)
-    -- the new seam `games.engine.step_batch` drives for the multi-turn games.
-
-API seam (Anthropic/OpenAI/Azure `complete_conversation_batch`) -- PARKED, not
-built here (architecture.md Section 2.4, OQ-D): the run target is local vLLM;
-adding it is a small, isolated extension when a hosted-API multi-turn run is
-actually scheduled.
+The `Client` protocol both this and the test double satisfy is defined here.
+Hosted-API multi-turn support is not built: the runs target a local server.
 """
 from __future__ import annotations
 import random
@@ -61,7 +43,7 @@ _NEUTRAL_RUN_CONFIG = RunConfig(family="_none")
 
 @runtime_checkable
 class Client(Protocol):
-    """The seam every game + transport goes through (architecture.md Section 2.4)."""
+    """The seam every game + transport goes through."""
     def complete_conversation_batch(
         self, items: list[tuple[str, Conversation]], *,
         temperature: float = 0.0, max_tokens: int = 1024) -> dict[str, Any]: ...

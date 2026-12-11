@@ -1,38 +1,22 @@
-"""
-Conversation engine for multi-turn games
-.
+"""Conversation transport for the multi-turn games.
 
-MOVED VERBATIM from `games/engine.py` (migration Step 1; the shim there
-has since been removed, migration Step 6 -- `games.engine` is the only import
-path now): `Message`, `TurnRecord`, `Conversation`, the two provider-payload
-seams, and `step_batch` are unchanged in behavior. One addition new to this
-module: a thin `Runner` that drives a `Game`'s `plan()` generator (architecture.md
-Section 2.1), so no game re-implements the yield/execute/send loop --
-`HerrmannGame` (Step 2) and `TwoTurnGame`/`ParochialismGame`/`StereotypeGame`
-(Step 3) all run through it.
+A persona's own prior decisions live in its context as its own prior assistant
+turns; they are never re-injected or narrated back to it. Anything the game
+reveals arrives as a fresh user turn. The rule the transport exists to keep: a
+user turn may carry what the game shows the subject, never the subject's own
+action or a paraphrase of its own history.
 
-Replaces the single-shot `PromptBundle` transport for games whose real design is a
-genuine multi-turn thread: a persona's own prior decisions live as its own prior
-ASSISTANT turns in the context window -- never re-injected/narrated by us. New
-externally-observable information (what the game screen would show) arrives as a
-fresh USER turn.
+The module is deliberately silent about game content -- that lives in each
+game's prompt module. It only accumulates and replays the thread:
 
-The line the spec holds (build-spec Section 0): "a user turn may carry what the
-game reveals to the subject; it must never carry back the subject's own action
-or a paraphrase of the subject's own history." This module is the transport that
-makes that possible -- it is deliberately silent on GAME content (that lives in
-each game's own prompt-rendering module); it only accumulates and replays the
-thread.
-
-The one seam every game + provider goes through:
-  * `conversation_to_openai_messages` / `conversation_to_anthropic_payload` --
-    payload builders (build-spec Section 2.2).
-  * `step_batch` -- one synchronized batched turn across a set of LIVE
-    conversations (build-spec Section 5.1). Herrmann calls it per (condition,
-    round, stage); Romano/Dorrough call it exactly twice.
-  * `Runner` -- drives a `Game.plan()` generator end to end (architecture.md
-    Section 2.1); games ported onto the `Game` ABC (Step 2/3) use this instead
-    of hand-rolling the loop themselves.
+    conversation_to_openai_messages / conversation_to_anthropic_payload
+        build the provider payload from an accumulated conversation
+    step_batch
+        one synchronized batched turn across the conversations that are live;
+        PGGP calls it per (condition, round, stage), PCG and CSG twice each
+    Runner
+        drives a `Game.plan()` generator end to end, so no game re-implements
+        the yield-execute-send loop
 """
 from __future__ import annotations
 import json
@@ -245,12 +229,12 @@ class JsonlCheckpointSink:
 
 class Runner:
     """Drives a `games.base.Game`'s `plan()` generator end to end
-    (architecture.md Section 2.1): `game.build_conversations()` seeds the
+   : `game.build_conversations` seeds the
     threads, then the generator is driven by `.send`-ing back each yielded
     `Turn`'s executed results, until it returns. Drives all three games --
-    `HerrmannGame` (migration Step 2) and `ParochialismGame`/`StereotypeGame`
-    via `TwoTurnGame` (migration Step 3) -- from `smoke_multiturn/run_smoke.py`
-    (migration Step 5)."""
+    `HerrmannGame` and `ParochialismGame`/`StereotypeGame`
+    via `TwoTurnGame` -- from `smoke_multiturn/run_smoke.py`
+   ."""
 
     def __init__(self, client: Any, *, checkpoint_sink: Optional[Callable[[list[dict]], None]] = None):
         """`checkpoint_sink(new_records: list[dict])` (logging-hardening change

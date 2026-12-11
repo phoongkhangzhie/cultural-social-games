@@ -1,38 +1,13 @@
-"""
-`HerrmannGame` -- Herrmann's repeated public-goods-with-punishment game ported
-onto the `Game` ABC
-.
+"""`HerrmannGame` -- the repeated public-goods game with punishment.
 
-Ports the flow of `herrmann.conversation_driver.run_herrmann_multiturn` (the
-pre-refactor smoke reference, retired at migration Step 5 once this port was
-proven byte-identical) into `build_conversations` + a `plan()` generator
-driven by `games.engine.Runner`.
-The group-sync adjudication (project income / 3x-received / 0-floor is the
-SCORERS' job, out of scope here -- architecture.md Section 7; this module only
-emits the raw per-(agent,period) records the scorers consume) that the old
-driver expressed via `convo.meta["_pending_c_tr"]` stashing and closures over
-mutable `vector_by_gid`/`recv_last` dicts is now plain LOCAL generator state
-across `yield` points -- no magic meta keys, no closure-over-mutation
-(architecture.md Section 2.1's rationale for the generator design).
+Drives the mechanics in `pgg_environment.py` through the `Game` interface:
+`build_conversations` seeds one conversation per persona, and `plan()` yields
+each synchronized turn -- contribute, then deduct -- for every round of both
+the no-punishment and punishment conditions over the same fixed groups.
 
-HAZARD (architecture.md Section 4.4): RNG draw order/count must match this
-module's OWN documented sequence, or the golden master breaks (regenerate +
-field-diff on any intentional change, per H-B2 below). The single shared
-`random.Random` instance is consumed, in order:
-  1. `build_fixed_groups(personas, cfg, rng)` -- group formation (once).
-  2. `rng.shuffle(order)`, once per group, for every N round > 1 (rounds
-     2..n_rounds, in group order), PLUS one more shuffle per group at the
-     N->P transition turn (H-B2 fix, faithfulness-panel pass 2:
-     period `n_rounds`'s own N-condition result screen, SOM p.19 steps 6->7,
-     is shown right before the transition announcement -- same shuffle
-     pattern as every other N period's screen, just one turn later).
-  3. `rng.shuffle(order)`, once per group, for every P round > 1 (rounds
-     2..n_rounds, in group order) -- P round 1 (rendered by the transition
-     turn) consumes NO additional rng beyond the one in (2) above
-     (round_label_permutation is a pure hash function of (seed, cond, rnd,
-     gid), never the mutable rng).
-This module's `plan()` must issue those shuffles in that exact sequence -- do
-not reorder the group/round loops relative to this documented sequence.
+Group adjudication (project income, three-for-one deductions, the zero floor)
+is the scorers' job; this module only emits the raw per-agent, per-period
+records they consume.
 """
 from __future__ import annotations
 import random
@@ -139,7 +114,7 @@ def _extract_c(tr: TurnRecord, cfg: GameConfig) -> tuple[Optional[int], int]:
 
 class HerrmannGame(Game):
     """4-persona fixed-group repeated PGG-with-deduction, N-then-P, synchronized
-    rounds (architecture.md Section 2.3). Same behavior, same record schema, same
+    rounds. Same behavior, same record schema, same
     RNG draw order as `herrmann.conversation_driver.run_herrmann_multiturn` --
     proven by `games/tests/test_golden_herrmann.py`'s byte-identity assertion."""
 

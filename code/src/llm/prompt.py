@@ -4,7 +4,7 @@ Prompt assembly: the nested static-prefix layout.
 Block 1 (game rules + JSON schema) and Block 2 (persona) are byte-stable so they sit
 behind a prefix-cache breakpoint; Block 3 carries the per-round state that changes.
 
-Three blocks, mapped to the prefix-cache breakpoints in the spec (§7):
+Three blocks, mapped to the prefix-cache breakpoints:
 
     BLOCK 1  global static prefix   game rules · neutral action labels · payoff ·
              [cache run-wide]       output JSON schema · response instructions

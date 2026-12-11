@@ -1,16 +1,11 @@
-"""
-Shared, game-agnostic JSON-extraction repair primitives -- pure text-level
-functions, no game/stage semantics -- factored out (corrected-
-3-game-sweep parse-hardening) so `llm/parse.py` (Herrmann) and
-`games/coop_parse.py` (parochialism/stereotype_recall) reuse ONE
-implementation of each repair instead of maintaining near-duplicate copies
-(charter §6, reuse over create). Every repair here targets a SPECIFIC,
-grounded decode artifact seen in a real parse-failure scan over live
-`the run output directory` checkpoints (see `probe/tests/test_parse.py` for the exact
-captured samples) -- none of these are blanket rewrites; each is narrow
-enough that it cannot turn an already-valid JSON document into something
-else, and none of them ever fabricate a missing VALUE, only repair the
-document's SHAPE so a value the model already stated can be reached.
+"""Text-level repairs for almost-JSON model output.
+
+Pure string functions with no game or stage semantics: unwrap a fenced block,
+insert a missing comma, unescape a stray quote. Both parsers use these, so a
+repair is implemented once rather than drifting between two near-copies.
+
+A repair only ever makes a malformed response parseable; none of them can
+change what a well-formed response says.
 """
 from __future__ import annotations
 import json

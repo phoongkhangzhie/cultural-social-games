@@ -1,45 +1,9 @@
-"""
-Full-design-scale cell/persona builders for the production 3-game sweep
+"""The full design: which personas play which cells, in every game.
 
-.
-
-These are the SAME real production builders `smoke_multiturn.run_smoke` drives
-(`parochialism_cells_for_launch`, `dorrough6_stereotype_recall_cells`, `build_personas`) --
-this module only removes the smoke caps ([:2] partner cells, n_per_pool=1/4, 2-round
-Herrmann) and wires the design constants that are grounded in the corrected-game-
-protocols-spec + the codebook registries, never invented.
-
-**N-per-nation/per-pool is a CONFIG TABLE, not a single scalar** (
-correction): the paper-faithful per-city (Herrmann) / per-nation (Romano, Dorrough)
-sample sizes are NON-UNIFORM (tabulated in each paper's SI/SOM) -- a uniform N is a
-placeholder pending the researcher's row-level extraction, never the frozen design.
-Every builder here therefore takes `n_per_key: int | dict[str, int]` -- pass an int for
-a uniform placeholder (today's default, current wired `run_cooperation.py
---n-per-nation` value = 20), or a dict for the real per-nation/per-city table once it
-lands; a dict missing any roster key FAILS LOUD (never silently falls back to a
-default for the missing keys -- an incomplete table in an expensive sweep is a
-forgotten row, not a "use some default" case).
-
-  * Herrmann: 14 pools (`personas.codebook.simulated_pools()`), N=4 fixed partners,
-    n_rounds=10; n_per_pool config
-    table (uniform default: 68 = 17 groups x 4, oversampled where the eligible stratum
-    is smaller -- Boston/Bonn)
-.
-    `build_herrmann_personas_full` calls `build_personas` PER POOL (its own
-    `n_per_pool` is a single scalar applied uniformly across all pools passed to it --
-    `personas/build.py:57` -- so a per-pool table needs one call per pool,
-    concatenated) then `HerrmannGame(..., n_rounds=10)` chunks each pool's sampled
-    respondents into groups of 4 internally.
-  * Parochialism (Romano): self AND partner (out-nation) rosters are BOTH the Romano-16
-    fixed set intersected with IVS availability (`romano16_available_nations`, 15/16 --
-    Panama has no IVS source) -- `run_cooperation.py::build_parochialism_personas`'s
-     (spec 1.4, V5) docstring is the ground truth here: the self-nation roster
-    was narrowed from the full 39/40-nation sweep to this same 15-nation set, matching the
-    out-nation partner restriction. n_per_nation config table (uniform placeholder: 20,
-    `run_cooperation.py:511` --n-per-nation default).
-  * Stereotype-recall (Dorrough-6): self-nations = `dorrough6_nations()` (5, Israel
-    dropped -- no IVS source), partner-nations = `dorrough6_partner_nations()` (6, Israel
-    partner-only). n_per_nation config table (uniform placeholder: 20, same CLI default).
+Builds the persona roster per pool or nation and the design cells each persona
+faces -- partner identity and observability for PCG, the six sender-receiver
+pairings for CSG, the fixed groups and ten rounds for PGGP -- at the scale the
+paper reports rather than a reduced one.
 """
 from __future__ import annotations
 import json

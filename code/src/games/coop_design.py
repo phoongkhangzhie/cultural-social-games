@@ -1,12 +1,9 @@
-"""
-Design-cell generation: value distance + the (self-nation, partner-identity,
-partner-nation) grid for both experiments.
+"""The design cells for PCG and CSG.
 
-Reuses `games.value_distance.ValueSpace`/`euclidean` (the SAME machinery the
-project already uses for cross-pool value distance) rather than inventing a new
-metric -- charter §6, reuse over create. The frozen metric (per the parochialism
-pre-registration): Euclidean over standardised PRIMARY_SEED items, computed in the
-SAME value space used for seeding.
+Builds the (self-nation, partner-identity, partner-nation) grid each persona
+plays, and the value distance attached to each out-nation cell: Euclidean
+distance over the standardised seed items, computed in the same value space the
+personas are drawn from rather than a second metric invented for the purpose.
 """
 from __future__ import annotations
 import math

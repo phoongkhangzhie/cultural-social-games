@@ -44,7 +44,7 @@ def build_block1(cfg: GameConfig = DEFAULT_GAME, *, condition: str = "P",
     """
     n, E, m = cfg.n_players, cfg.endowment, cfg.multiplier
     cost, impact, cap = cfg.deduct_cost, cfg.deduct_impact, cfg.max_deduct_per_target
-    # Label re-randomisation (corrected-game-protocols-spec.md 3.3):
+    # Label re-randomisation:
     # the Fehr & Gachter (2000) parametric basis Herrmann builds on re-randomised
     # participant labels EVERY PERIOD specifically to prevent individual reputation
     # formation. The stable-tracking claim ("your label and theirs do not change

@@ -1,17 +1,11 @@
-"""
-The scorer-compatible record builders
- -- the sole home for both scorer-facing record schemas.
+"""The record builders the scorers read.
 
-`build_decision_record`/`RunManifest`/`git_commit`/`dataset_hash` MOVED VERBATIM
-from `games/records.py` (migration Step 1; the shim there has since been
-removed, migration Step 6 -- `games.records` is the only import path now) --
-this is the Romano/Dorrough schema (Section 3.2).
+Two schemas, one per game family. `build_decision_record` emits the PCG and CSG
+rows; `herrmann_record` emits the per-agent, per-period rows for PGGP. Both are
+byte-stable: the scorers key on these exact shapes, and the golden transcripts
+assert them.
 
-`herrmann_record` factors the inline dict literal the retired
-`games/herrmann.py`'s `_emit` used to build (Section 3.1) into a
-named, independently-testable builder -- proven byte-identical to that inline
-shape by `games/tests/test_records.py`, and wired into `games/herrmann.py`'s
-`HerrmannGame.plan()` (migration Step 2).
+`RunManifest`, `git_commit` and `dataset_hash` record what produced a run.
 """
 from __future__ import annotations
 
@@ -38,7 +32,7 @@ if TYPE_CHECKING:
 
 
 # --------------------------------------------------------------------------- #
-# Herrmann record (Section 3.1) -- factored from games/herrmann.py's _emit
+# Herrmann record -- factored from games/herrmann.py's _emit
 # --------------------------------------------------------------------------- #
 def herrmann_record(
     *,
@@ -73,7 +67,7 @@ def herrmann_record(
 ) -> dict:
     """One per-(agent,period) Herrmann record -- byte-compatible with
     `to_herrmann.to_dyad_rows` / `culture_fidelity` / `n2p_fidelity` /
-    `build_scores` (architecture.md Section 3.1's key table). Every keyword is
+    `build_scores`. Every keyword is
     required/explicit (no silent defaults on the scorer-consumed fields) so a
     forgotten call-site argument is a `TypeError`, not a quietly wrong record --
     the same discipline `build_decision_record`'s required `seed_wave` already
@@ -111,7 +105,7 @@ def herrmann_record(
 
 # --------------------------------------------------------------------------- #
 # Romano/Dorrough per-decision record -- MOVED VERBATIM from games/records.py
-# (Section 3.2). Built COMPREHENSIVE from the start ( logging directive,
+#. Built COMPREHENSIVE from the start ( logging directive,
 # , via the coordinator): runs are expensive (model x nation x arm) and
 # expand fast, so the log must support ANY downstream analysis WITHOUT a re-run.
 # --------------------------------------------------------------------------- #
@@ -150,7 +144,7 @@ def build_decision_record(
     # if today's scoring doesn't use it -- a dropped field forces a re-run.
     granularity: Optional[str] = None,        # "verbatim" | "graded" (personas.render_seed)
     include_label: Optional[bool] = None,      # personas.render_seed(include_label=...)
-    # (corrected-game-protocols-spec.md): public/private observability
+    #: public/private observability
     # factor (parochialism only, spec 1.3) + the comprehension-check covariate
     # (parochialism only, spec 1.2) -- both None for stereotype_recall.
     comprehension_pass: Optional[bool] = None,

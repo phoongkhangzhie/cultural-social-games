@@ -1,16 +1,14 @@
-"""Herrmann-faithful repeated-PGG environment.
+"""The repeated public-goods game, as Herrmann ran it.
 
-Fixed groups of N=4, 10 rounds, both N (no-punishment) and P (punishment) conditions over
-the SAME groups, anonymous punishment totals, label-free personas. Display labels are
-RE-RANDOMISED every round (corrected-game-protocols-spec.md 3.3 -- the Fehr & Gachter (2000)
-parametric basis Herrmann builds on re-randomised labels every period to prevent individual
-reputation formation; a persona's underlying identity across rounds is always its
-`persona_id`, never the label). Batches one `client.complete_batch` per (condition, round,
-stage). Emits tidy per-(agent,period) records consumed by `to_herrmann.to_dyad_rows` /
-`validate.validate`.
+Fixed groups of four, ten rounds, played under both the no-punishment and the
+punishment condition over the same groups, with punishment totals anonymous.
 
-Scoring is NOT done here — `validate.py` recomputes every metric from the emitted records
-via the audited `herrmann_audit.py` (identical code on sim and human).
+Display labels are re-randomised every round, following the Fehr & Gachter
+design Herrmann builds on, so that no reputation can attach to an individual
+across periods. A persona's identity across rounds is its `persona_id`; the
+label it is shown is deliberately not stable.
+
+Emits one record per agent per period, which is what the scorers read.
 """
 from __future__ import annotations
 

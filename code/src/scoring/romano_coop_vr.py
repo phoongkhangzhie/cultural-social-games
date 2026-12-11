@@ -1,42 +1,10 @@
 #!/usr/bin/env python3
-"""Persona-within-nation VR for the RAW Romano cooperation LEVELS (in-group, out-group).
+"""Within-nation spread of the raw PCG cooperation levels.
 
-Fills the gap in the banked within-group-variance analysis: VR was banked per-variable
-for Herrmann (contribution N/P) and Dorrough (expectation/transfer), but for Romano only
-on the DERIVED co-national premium -- NOT on the raw in-group / out-group cooperation
-levels. The six-variable SMD/VR table (smd_vr_tables.py) needs a per-variable VR for
-Romano in-group and out-group coop at the SAME grain as the other channels.
-
-Grain (matches the banked Herrmann/Dorrough VR grain, within-group-variance-analysis.md §1):
-
-    VR(model) = median_over_nations [ SD_model(nation) / SD_human(nation) ]
-
-  - grouping UNIT = nation; both sides SD across the unit's members, ddof=1, n>=2.
-  - MODEL member = one persona's MEAN coop level (persona-within-nation dispersion);
-    streamed from results/sweep-seed0-CLEAN/<model>/seed_0/records.jsonl.gz.
-  - HUMAN member = one subject's MEAN coop level (subject-within-nation dispersion),
-    from the Romano .Rda via scoring.romano_audit.
-  - This is NOT the decision-level sd in raw-behavior-mean-variance.csv (verified to
-    diverge) -- it is the finer persona/subject-within-nation grain.
-
-DV definitions (identical to raw-behavior-mean-variance.csv's coop_ingroup/coop_outgroup):
-  in-group  = partner_identity == 'in_nation'         (human Contrast_1 == 'Ingroup')
-  out-group = partner_identity in {out_nation, unidentified}  pooled "Others"
-              (human Contrast_1 == 'Others')
-
-Join guard (the task's required correctness check): the POOLED balanced-Others premium SD
-divided by the frozen human within SD (SD_WITHIN = 1.2419) must reproduce the banked
-`romano_prem_pooled` column to <0.5% for every model. If it does not, the streaming
-persona-grouping / nation-aliasing / value-extraction is wrong and we STOP.
-
-Retained-40 nations (drop Panama, South Afrika); model nation aliases normalized to the
-Romano spelling (Great Britain->United Kingdom, Hong Kong SAR->Hong Kong, Taiwan ROC->Taiwan).
-
-Sequential, single process, memory-bounded streaming (one model's records at a time; the
-per-persona reservoir peaks well under 1 GB). No multiprocessing.
-
-Output: extends within-group-variance-VR.csv IN PLACE with two
-new columns -- romano_coop_in, romano_coop_out -- preserving all existing columns/rows.
+The variance comparison needs a spread for every elicited variable. PGGP and
+CSG had one for each; PCG had one only for the derived premium, not for the
+in-group and out-group levels the premium is built from. This computes those
+two, so all six variables are measured the same way.
 """
 from __future__ import annotations
 

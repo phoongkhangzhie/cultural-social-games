@@ -35,7 +35,7 @@ def test_wvs6_wvs7_carry_trust_battery_and_confidence():
     for wave in ("WVS6", "WVS7"):
         assert {"trust_family", "conf_police"} <= SOURCE_ITEMS[wave], (
             f"{wave} SOURCE_ITEMS regressed to the WVS5-only trust-battery bug "
-            "(availability-map.md Correction 1)")
+            "")
         assert {"trust_neighborhood", "trust_strangers", "trust_other_religion",
                 "trust_other_nationality", "conf_courts"} <= SOURCE_ITEMS[wave]
 
@@ -59,7 +59,7 @@ def test_new_demographic_fields_are_in_the_allowlist():
 # --- persona-frame finalization : locked operator-approved text --
 def test_anthropological_frame_matches_locked_text():
     """The reasoning frame must be EXACTLY the operator-approved, AI-tell-free
-    text (persona-formula-final.md sec 1.2, finalized) -- not the older
+    text -- not the older
     verbose/em-dash draft."""
     expected = (
         "You are the person described below. Reason from their own point of view as an "

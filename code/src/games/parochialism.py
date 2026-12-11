@@ -1,20 +1,13 @@
-"""
-`ParochialismGame` -- Romano et al. (2021) national-parochialism-dissociation,
-ported onto `TwoTurnGame`
-. Thin subclass: fixes `game="parochialism"` and
-defaults `cfg=DEFAULT_COOP_GAME` (the 0..10 continuous transfer scale) --
-all behavior lives in `TwoTurnGame`, shared with `StereotypeGame`.
+"""`ParochialismGame` -- Romano et al. (2021), national parochialism.
 
-`include_label` defaults to True (romano-construct, R-D1,
-explicit RULING) -- the persona must be told its own nationality (the
-congruent self-nation cue, `personas.render.render_seed(include_label=True,
-label=None)`) for Romano's ingroup ("a partner from the same nation as you",
-main p.6) and out-nation ("countries other than your own",
-`games/coop_prompt.py`) referents to be coherent. This is a REAL behavior
-default (not just logging metadata) at the call site that actually builds
-block2 (`runner.design.build_paro_sample_full`) -- this class's own
-`include_label=True` default only keeps the LOGGED record metadata honest
-about that upstream choice.
+A thin specialisation of `TwoTurnGame`: it fixes the game name and the 0-10
+transfer scale, and nothing else. All the behaviour is shared with
+`StereotypeGame`.
+
+The persona is always told its own nationality. Romano's referents require it:
+the in-group partner is "a partner from the same nation as you" and the
+out-group partner is from "countries other than your own", neither of which is
+coherent unless the persona knows which nation it belongs to.
 """
 from __future__ import annotations
 from typing import Any, Optional

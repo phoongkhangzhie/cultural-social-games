@@ -213,7 +213,7 @@ def test_stereotype_headline_is_the_paper_faithful_triad():
 def test_stereotype_residual_channel_present_and_continuous():
     # Columns are ALWAYS present. On a flat fixture the faithful-triad distance
     # channels (consensus/mechanism/accuracy) are all undefined (need cross-receiver
-    # variance), so the ≥2-finite-facet guard (§10) correctly BLANKS distance_to_human.
+    # variance), so the ≥2-finite-facet guard correctly BLANKS distance_to_human.
     flat = {"Japan": 5.0, "United States": 5.0, "Germany": 5.0}
     summ, _ = bgf.score_stereotype_arm("flat", _ster_records(flat))
     for key in ("residual_ordering", "residual_level", "residual_mechanism",

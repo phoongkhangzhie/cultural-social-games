@@ -1,71 +1,16 @@
-"""
-Post-hoc re-parse recovery tool (corrected-3-game-sweep
-parse-failure scan + parser hardening).
+"""Report what a run's parse failures cost, after the fact.
 
-Re-derives decisions from stored `raw_c`/`raw_d` (Herrmann) or
-`raw_response` (parochialism/stereotype_recall) using the HARDENED live
-parser (`llm.parse.parse_response` / `games.coop_parse.parse_response`),
-WITHOUT mutating any stored run file -- an audit/report pass only, exactly
-like `scoring.coop_rescue`'s existing score-time recovery, which this module
-reuses for the two single-shot coop games rather than reimplementing it
-.
+Every decision record keeps its raw text whatever the parse outcome, so a
+failure can be re-read with the current parser. What that buys differs by game:
 
-Every decision record ALWAYS captures its raw text regardless of parse
-outcome (`games/records.py`'s "comprehensive from the start" invariant), so a
-`parse_error`/`schema_error` row is recoverable from stored data without a
-re-run -- IF the game has no downstream state that already consumed the
-missing decision. That "IF" is exactly where Herrmann differs from the two
-single-shot games, and is the reason this tool exists (rather than just
-running `scoring.coop_rescue` three times):
+    PCG, CSG  each decision is a one-shot call no other agent observes, so
+              re-parsing repairs the record set completely -- and that repair
+              already happens at score time
+    PGGP      periods feed forward, so a failure at round k means the rest of
+              the group acted on a fallback screen at k+1 onwards; recovering
+              the value cannot undo that, and the group needs re-running
 
-  CLEANLY-RECOVERABLE
-    parochialism / stereotype_recall: ALWAYS -- each decision is a one-shot,
-    independent call (no other agent or later period observes it), so
-    re-parsing `raw_response` with the hardened parser fully repairs the
-    record set; nothing needs a re-run.
-
-    Herrmann: ALSO qualifies once the STILL-FAILING rate (after the hardened
-    parser) is at/near zero -- i.e. no group had an unrecovered contribute/
-    deduct call feed a fallback value forward.
-
-  TRAJECTORY-CORRUPTED (Herrmann only)
-    Herrmann is a repeated, multi-period game: `games/herrmann.py`'s `plan()`
-    feeds each period's `contribution_vector`/income feedback FORWARD to
-    every LATER period in the SAME group (`_extract_c`'s continuation value,
-    `last_contrib`/`last_income` in the plan() generator). A parse failure at
-    period k means the OTHER group members at period k+1..n_rounds already
-    saw a *fallback* (0-continuation) contribution/income screen that never
-    happened for real -- this is true REGARDLESS of whether the hardened
-    parser can later recover period k's OWN `contribution` value for
-    scoring: recovering that one record's value does not undo what every
-    other group member's turn already rendered off the 0-continuation
-    fallback ( correction -- the prior version of this module only
-    flagged a group when the hardened re-parse ALSO still failed, which
-    UNDERCOUNTED contamination: any runtime parse failure -- recovered or
-    not -- already poisoned the trajectory the moment it happened). So: ANY
-    group with at least one RUNTIME parse failure (contribute or deduct
-    stage; a genuine transport error is excluded, see `_COMPLETED_TRANSPORT`
-    above) is flagged CONTAMINATED and needs a re-run with the fixed live
-    parser -- `corrupted_groups`/`still_fail` are kept as a separate,
-    narrower diagnostic (still-unrecoverable-after-hardened-reparse), not the
-    basis for `needs_rerun` any more.
-
-COMBINED-FORMAT DISCOVERY (post- correction): the CURRENT
-`runner.run` sweep entrypoint (the disk-full-incident write-then-
-rename fix) writes ONE `records.jsonl`/`records.jsonl.gz` per seed dir with
-every game's rows merged (a `"game"` key on each row), not the separate
-`{game}_checkpoint.jsonl` files this module's discovery was originally built
-against. Verified live against the real `the run output directory`: most models --
-including osim-4b-mid, the flagship case 's parser fix itself was built
-from -- have ONLY this combined layout, so the prior discovery silently
-found ZERO rows for them (green-and-empty). `discover_combined_files` +
-`build_recovery_table`'s seed-dir dedup now cover this; see
-`test_reparse_recovery.py::TestBuildRecoveryTableCombinedFormat` and the
-corrected recovery table run in DEVLOG.md.
-
-Usage:
-    python -m runner.reparse --runs-dir /path/to/the run output directory
-    python -m runner.reparse --runs-dir . --model osim-4b-mid qwen3.5-2b
+So this reports rather than rewrites: it never mutates a stored run file.
 """
 from __future__ import annotations
 

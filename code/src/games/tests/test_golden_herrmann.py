@@ -2,11 +2,11 @@
 Golden-master characterization test for Herrmann -- `games.herrmann.HerrmannGame`
 driven by `games.engine.Runner`
 . Asserts BYTE-IDENTICAL (prompts, records)
-against the frozen golden fixtures captured (migration Step 0) from the
+against the frozen golden fixtures captured from the
 pre-refactor `herrmann.conversation_driver.run_herrmann_multiturn` smoke
 reference -- proving the port did not change a single byte of output. The
-old driver is retired (migration Step 5); these frozen golden files are now
-the sole contract. A byte change here means the step FAILS (Section 4.5).
+old driver is retired; these frozen golden files are now
+the sole contract. A byte change here means the step FAILS.
 
 Fixed sample (OQ-E, small-but-branch-covering): 4 mock (non-IVS) respondents
 forming ONE group, `n_rounds=3` (small for a fast hermetic test -- exercises the
@@ -86,9 +86,9 @@ def _fixed_personas() -> list[tuple[str, str, Respondent]]:
 
 
 def _run():
-    """Drives `HerrmannGame` + `Runner` (migration Step 2) against the fixed
+    """Drives `HerrmannGame` + `Runner` against the fixed
     fixture -- must reproduce the SAME golden bytes the pre-refactor smoke
-    driver produced (architecture.md Section 4.5). Adapts `Runner`'s
+    driver produced. Adapts `Runner`'s
     `RunResult` (dataclass) to a `{"records", "conversations"}` dict shape.
 
     NOTE on the `conversations` key shape: the frozen Step-0 golden capture
@@ -112,7 +112,7 @@ def _run():
 
 def _render_prompts(conversations: dict) -> str:
     """Every conversation's full rendered thread, sorted by convo_id for a
-    stable, reviewable diff (architecture.md Section 4.2)."""
+    stable, reviewable diff."""
     lines = []
     for cid in sorted(conversations):
         lines.append(f"=== {cid} ===")

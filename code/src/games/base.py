@@ -1,16 +1,17 @@
-"""
-The `Game` ABC -- the shared vocabulary every game (Herrmann, Romano/
-parochialism, Dorrough/stereotype) is ported onto (-
-architecture.md Section 2.2).
+"""The `Game` interface every game implements.
 
-`HerrmannGame` (`games/herrmann.py`, migration Step 2) and `TwoTurnGame` +
-its `ParochialismGame`/`StereotypeGame` subclasses (`games/two_turn.py`,
-`games/parochialism.py`, `games/stereotype.py`, migration Step 3) are the
-concrete subclasses, each driven by `games.engine.Runner` and asserted
-byte-identical against `games/tests/golden/*` (Section 4.5). The ABC's shape
-here is deliberately thin so a port has nowhere to hide game-specific
-behavior outside the generator body, where it reads as the natural
-imperative game flow.
+A game owns its own mechanics; the runner only drives this contract:
+
+    build_conversations()  seed one conversation per persona
+    plan()                 yield each synchronized turn, receive the replies
+    records()              the scorer-compatible rows produced along the way
+    seed_manifest()        which value seed each persona was rendered from
+
+`HerrmannGame` implements it for the repeated public-goods game; `TwoTurnGame`
+implements the shared act-then-expect flow that `ParochialismGame` and
+`StereotypeGame` specialise. Keeping the interface this thin means a game has
+nowhere to put behaviour except the generator body, where it reads as the
+game's own flow.
 """
 from __future__ import annotations
 from abc import ABC, abstractmethod
@@ -22,7 +23,7 @@ from .engine import Conversation, TurnRecord
 
 @dataclass
 class Decision:
-    """The shared parsed-outcome vocabulary (Section 2.2)."""
+    """The parsed outcome of one decision."""
     outcome: str                       # "ok" | "refusal" | "parse_error" | "schema_error"
     value: Optional[int] = None        # scored transfer/contribution (None on non-OK -- never fabricated 0)
     action: Optional[dict] = None      # raw action dict (e.g. {"contribute": c} / {"deduct": {...}})
@@ -32,7 +33,7 @@ class Decision:
 
 @dataclass
 class Turn:
-    """One synchronized batched step the `Runner` executes (Section 2.2)."""
+    """One synchronized batched step the `Runner` executes."""
     stage: str                         # "contribute" | "deduct" | "behavior" | "expectation"
     live: list[Conversation]           # which conversations decide this step
     render: Callable[[Conversation], str]                       # the user turn text for each conversation
@@ -41,13 +42,8 @@ class Turn:
     max_tokens: int = 1024
     temperature: float = 0.0
 
-    # NOTE: `parse` returns `(parsed, outcome)` -- `step_batch`'s actual parse_fn
-    # contract (games.engine.step_batch), matching how `Runner.run` wires it
-    # today. Architecture.md's Section 2.2 pseudocode shows `parse` returning a
-    # `Decision` directly; no game is wired onto this ABC yet (migration Step
-    # 2/3), so that's aspirational until a real port needs to decide between
-    # "return the raw (pr, outcome) step_batch already expects" vs. "wrap it in
-    # Decision here." Flagged for whoever does that port, not resolved now.
+    # `parse` returns (parsed, outcome), matching what `engine.step_batch`
+    # expects from its parse_fn.
 
 
 @dataclass
@@ -89,14 +85,12 @@ class Game(ABC):
 
     @property
     def records(self) -> list[dict]:
-        """The scorer-compatible records emitted during plan() (byte-compat --
-        architecture.md Section 3)."""
+        """The scorer-compatible records emitted during plan()."""
         return self._records
 
     @property
     def seed_manifest(self) -> list[dict]:
-        """One value-seed provenance entry per persona_id (`games.seed_manifest`,
-        logging-hardening change D), populated by `build_conversations` -- a
+        """One value-seed entry per persona_id, populated by `build_conversations` -- a
         game that can't reach the raw Respondent at build time (see
         `TwoTurnGame`'s optional `respondents_by_pid`) leaves this `[]`, which
         is honest (no manifest to write), not a fabricated one."""

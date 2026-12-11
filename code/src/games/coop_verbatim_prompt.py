@@ -1,14 +1,10 @@
-"""
-In-context worked-example text,
-appended to `games.coop_prompt.build_block1` -- this REPLACES the separate
-comprehension-check GATE (PASS 1 in `run_cooperation.py`'s single-shot driver) for
-the multi-turn transport: the correct answer is SHOWN in the rules block instead of
-elicited via a turn/retry. `comprehension_pass` becomes `None` (build-spec OQ-6
-default: retire the covariate -- Romano found first-attempt-correct immaterial).
+"""Worked examples appended to the PCG and CSG rules block.
 
-Reuses `games.coop_prompt.build_block1` UNCHANGED (the rules text, the neutral
-action language, the non-cumulative incentivization framing) -- only the worked
-example is new here.
+Showing the worked answer in the rules replaces eliciting it through a separate
+comprehension-check turn, so no retry logic is needed and `comprehension_pass`
+is left unset. Romano found first-attempt-correct immaterial to behaviour.
+
+The rules text itself is unchanged -- this only adds the examples.
 """
 from __future__ import annotations
 

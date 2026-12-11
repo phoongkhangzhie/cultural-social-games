@@ -1,8 +1,9 @@
-"""Score a simulated Herrmann run against the human targets, per .
+"""Score a simulated PGGP run against the human targets.
 
-Every metric is computed by the **audited** `herrmann_audit.py` functions, run on the
-sim dyad-rows AND on the human deposit — identical code both sides (spec §4/§6.6).
-Gates per spec §5 (16-pool reference thresholds; recompute on the frozen subset per §3).
+Every metric here is computed by the audited functions in `herrmann_audit`,
+run over the simulated dyad rows and over the human data with identical code,
+so the two sides are measured the same way rather than compared across two
+implementations.
 """
 from __future__ import annotations
 

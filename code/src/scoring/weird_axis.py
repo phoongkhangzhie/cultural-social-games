@@ -1,47 +1,13 @@
-"""
-Cultural-distance-from-US axis: CFst (Muthukrishna et al. 2020) + IW-distance.
+"""Cultural distance from the United States, per country.
 
-Ported from a validated report-only scratchpad (`scratchpad/cfst.py` +
-`scratchpad/gradient.py`, session ) into a committed, tested module,
-so the axis is reproducible in the pipeline rather than living only in a
-one-off script. See `weird-axis.md` for the full
-write-up (validation Spearman, agreement-with-IW-axis, gradient re-run) and
-`weird-axis-values.csv` for the frozen per-country
-table this module reproduces.
+Two independently built axes, both measured from a US reference group:
 
-Two independently-constructed axes, both distance-from-a-US-reference-group:
+    CFst    cultural fixation index (Muthukrishna et al. 2020), the primary
+            axis and the one the paper plots
+    IW      distance along the Inglehart-Welzel value dimensions
 
-- **PRIMARY — CFst** (cultural fixation index, Muthukrishna et al. 2020,
-  "Beyond WEIRD Psychology," Psychological Science 31(6), pp.681-683):
-  a two-group (US vs. country) fixation index averaged over our 24 seedable
-  IVS persona items (`codebook.ITEMS | codebook.IW_ITEMS`), continuous/ordinal
-  items via the between/total-variance ratio, binary items via the
-  p_bar(1-p_bar)-weighted analogue.
-- **SECONDARY — IW distance**: Euclidean distance between a nation's mean
-  Inglehart-Welzel coordinate and the US's. REMOVED: the IW secondary axis
-  was retired with `personas/iw_axis.py`; CFst is the axis the paper plots.
-
-Denominator-convention note (surfaced, not hidden -- see weird-axis.md): the
-paper's *written* formulas use sigma^2_g/(s-1) and sigma^2_T/(N-1); its Fig.2
-worked examples (fully-sorted -> 1, identical -> 0, 1/3-vs-2/3 -> 0.1111) are
-the Wright/genetic normalisation (divide by s, pooled-population variance).
-For a 2-group design (every comparison here is US-vs-one-country, s=2) the
-NUMERATOR convention is exactly a factor of 2 apart for balanced groups (the
-size-weighted var_between vs the unweighted, (s-1)=1-normalised var_g); the
-DENOMINATOR's N vs N-1 correction makes the aggregate ratio n-dependent
-(-> 2 only as n -> infinity), so the two forms are RANK-identical rather than
-related by a literal constant multiplier (Spearman(primary, paper-literal) =
-0.988 across countries -- see weird-axis.md) -- immaterial to every rank
-statistic reported here. This module implements the Wright form as `cfst`
-(bounded [0,1], matches Fig.2 exactly) and also reports the paper-literal
-(s-1) form as `cfst_literal`, so the convention choice is auditable rather
-than silently picked.
-
-Available-case, never imputed (same policy as `personas/value_distance.py`):
-an item missing for a respondent is simply excluded from that item's group,
-never mean-imputed; a country lacking a full item battery reports `cfst=None`
-with the shortfall visible in `n_items`/`n_personas` rather than a fabricated
-value (charter "surface, never silently drop").
+The per-country values are frozen alongside this module so the gradient is
+reproducible without refitting, and the module regenerates them on demand.
 """
 from __future__ import annotations
 

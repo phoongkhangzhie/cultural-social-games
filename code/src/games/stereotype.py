@@ -1,23 +1,12 @@
-"""
-`StereotypeGame` -- Dorrough & Glockner (2016) stereotype-recall-expectation-
-behavior, ported onto `TwoTurnGame`
-. Thin subclass: fixes
-`game="stereotype_recall"` and defaults `cfg=STEREOTYPE_COOP_GAME` (the
-0-100-in-steps-of-10 native scale) -- all behavior lives in `TwoTurnGame`,
-shared with `ParochialismGame`.
+"""`StereotypeGame` -- Dorrough & Glockner (2016), cooperation stereotypes.
 
-`include_label` defaults to True (faithfulness-panel pass 3, D2-
-completion + universal-default scope addition, ruling) -- mirrors the
-`ParochialismGame` R-D1 default. Dorrough & Glockner main p.10837 states
-nationality knowledge was SYMMETRIC ("both players were informed of the other
-player's nationality; knowledge was symmetric"), and the pass-1 D2 fix already
-added `_SYMMETRIC_INFO_CLAUSE_DORROUGH` to the stereo prompt -- with
-include_label=False that clause referenced information (the persona's own
-nationality) the persona was never actually told. This is a REAL behavior
-default (not just logging metadata) at the call site that actually builds
-block2 (`runner.design.build_stereo_sample_full`) -- this class's own
-`include_label=True` default only keeps the LOGGED record metadata honest
-about that upstream choice.
+A thin specialisation of `TwoTurnGame`: it fixes the game name and the native
+0-100-in-tens transfer scale, and nothing else. All the behaviour is shared
+with `ParochialismGame`.
+
+The persona is told its own nationality, mirroring the original study, where
+nationality knowledge was symmetric -- both players were informed of the
+other's nationality.
 """
 from __future__ import annotations
 from typing import Any, Optional

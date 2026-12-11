@@ -1,65 +1,17 @@
-"""Romano distance-to-human SPECTRUM (RDH) — the locked metric spec locked Channel-1 redesign.
+"""PCG scoring: how close a model's national parochialism is to the human pattern.
 
-Implements the metric specification exactly. Channel 1
-(the parochialism PREMIUM: magnitude + love-dominant structure + ubiquity) is the
-scored spectrum; Channel 2 (general-cooperation levels) is diagnostic-only, out of
-the score (spec §0/locked). ADDITIVE to `game_fidelity.py`'s shipped parochialism
-scorer -- reuses its pure transform primitives (never re-derives them), but computes
-its OWN composition + NEW retained-40 anchors, so the shipped landscape is untouched.
+What is scored is the in-group premium -- how much more a persona transfers to a
+co-national than to a foreigner -- along three facets, combined as an
+equal-weight geometric mean:
 
-RE-ANCHORED (metric re-anchor): every split-half-ceiling divisor
-(`/CEIL_F1`, `/CEIL_F2_signed`, `/CEIL_F3soft`) is REMOVED from `core`. `S_par` (the
-module keeps the field name `RDH_romano`) is now a STRICT [0,1] score, 1 = perfect
-reproduction of the human anchor, 0 = flat null -- NOT "1 = the human split-half
-self-consistency ceiling" (the OLD convention). `CEIL_F1`/`CEIL_F2`/`CEIL_F2_SIGNED`/
-`CEIL_F3SOFT` and the RDH plausibility band (`PLAUSIBILITY_P05_RDH`/`P95_RDH`,
-`IMPLAUSIBLE_ABOVE_RDH`) below are RETIRED from scoring -- kept only as frozen
-historical constants (`ceilings_romano.py`, the derivation script, still imports them)
-and are no longer read by `score_romano_row`.
+    f1  the magnitude of the premium, as a within-participant effect size
+    f2  its breadth: how consistently it holds across nations
+    f3  its structure: whether it comes from favouring co-nationals rather
+        than penalising foreigners
 
-FINALIZED (second re-anchor pass, operator-decided): DROP ALL GUARDS from
-the scalar (consistency: Herrmann has none). `RDH_romano = core` -- the pure
-geometric mean of the three facets, nothing else.
-compression, parse failure, selective-nation refusal) now lives in the separate
-mean-variance analysis + these reported diagnostics, not the scalar.
+    RDH_romano = geom_mean(f1, f2, f3)
 
-S_par (= RDH_romano) = core = geom_mean( F1, F2_signed, F3 ) = (F1*F2_signed*F3)**(1/3)
-  -- each facet already peaks at 1 at exact anchor match and is already bounded in
-  (0,1]; clip01 wrapped defensively (belt-and-suspenders). Bounded [0,1] by
-  construction; =1 iff F1==F2_signed==F3==1.
-F2_signed    = clip01( symlog_fidelity( mean_over_40_nations(2*P(premium>0)-1), ROMANO_F2_SIGNED_ANCHOR ) )
-  -- (operator-decided) match-to-human-anchor, NOT the absolute ubiquity
-  value: F2_signed==1 iff the model's breadth equals the human anchor (0.9775), same
-  form as F1/F3 -- consistency fix so S_par reaches 1 at exact human reproduction.
-
-F2 (approved metric swap, 2026-07): CONTINUOUS signed-confidence ubiquity, NOT the
-OLD binary significance-count. P(premium>0) is the per-nation bootstrap confidence that the
-balanced in-group premium is positive -- a genuinely-positive-but-underpowered nation now
-earns PARTIAL credit instead of a hard 0. The old binary breadth_sig is retained as a
-report-only diagnostic beside the scalar (Romano's own "39/42" ubiquity framing), never
-scored. See `f2_signed_facet` / `p_premium_positive` / `CEIL_F2_SIGNED`.
-
-F3 LOVE/DEROG RE-ANCHOR (, validated against Romano 2021 by the researcher):
-Romano's unidentified/"stranger" partner is the NEUTRAL BASELINE, not the out-group. The prior
-`ROMANO_LOVE_GAP`/`ROMANO_DEROG_GAP` (0.2128 / 0.1465) and the gap definitions feeding them
-(`love = In-Out`, `derog = Out-Str`) were WRONG: `love=In-Out` conflates in-group love with
-out-group derogation into one number, and `derog=Out-Str` is SIGN-FLIPPED against the neutral
-baseline (it scores "Out rated above Str" as positive "derogation", backwards). CORRECTED
-constructs (nation-weighted cell means, `cell_in`/`cell_out`/`cell_str` = mean(Ingroup) /
-mean(Outgroup) / mean(Stranger), reused verbatim from `game_fidelity.score_parochialism_arm`
--- never re-derived): `love_std = cell_in - cell_str` (in-group boost over the neutral
-baseline) and `derog_std = cell_str - cell_out` (out-group rated BELOW the neutral baseline =
-genuine derogation; POSITIVE = derogation present, NEGATIVE = no derogation -- the human
-anchor itself is NEGATIVE, -0.14637, i.e. humans do NOT derogate out-groups below the stranger
-baseline, they simply love their in-group more). `ROMANO_LOVE_GAP = 0.35930` and
-`ROMANO_DEROG_GAP = -0.14637` are the retained-40 human anchors for these corrected constructs
-(reproduced from `cell_in`/`cell_out`/`cell_str` this pass). `f3_love_soft`'s BODY is unchanged
-(already `symlog_fidelity` for love + `signed_magnitude_distance` for derog -- the latter
-already handles a negative anchor correctly); only the anchor CONSTANTS and the caller's gap
-DEFINITIONS moved. `love_dominant_signed` (`love_gap>0 AND love_gap>derog_gap`) is UNCHANGED --
-it still holds under the new sign convention: a negative `derog_gap` (no derogation) is
-trivially dominated by any positive `love_gap`, and a positive `derog_gap` (real derogation)
-is compared on the same footing as before.
+General cooperation levels are reported alongside but are not scored.
 """
 from __future__ import annotations
 

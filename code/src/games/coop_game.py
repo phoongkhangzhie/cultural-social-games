@@ -31,7 +31,7 @@ from typing import Literal, Optional
 
 PartnerIdentity = Literal["in_nation", "out_nation", "unidentified"]
 Stage = Literal["behavior", "expectation"]
-# Public/private observability factor (corrected-game-protocols-spec.md 1.3):
+# Public/private observability factor:
 # Romano et al. 2021 crossed EVERY identity cell (in/out/unidentified) with two blocks of
 # six decisions -- a PUBLIC block (both partners' choices published under their own
 # nickname in a widely distributed blog, SI p.30) and a PRIVATE block (not reported to

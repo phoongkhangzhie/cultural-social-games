@@ -1,28 +1,13 @@
-"""
-`TwoTurnGame` -- the shared `Game` ABC port for Romano (parochialism) and
-Dorrough & Glockner (stereotype_recall), the two 2-turn coop games
-.
+"""`TwoTurnGame` -- the shared flow behind PCG and CSG.
 
-Ports `cooperation.conversation_driver.run_two_turn`'s exact flow onto the
-`Game` ABC: `build_conversations` seeds one `Conversation` per (persona, cell)
--- identical construction order to the smoke reference (dict + list iteration
-order preserved, since RECORD LIST ORDER is part of the golden-master byte
-contract, not just per-record key content) -- and `plan()` yields exactly two
-`Turn`s (behavior, then expectation), no adjudication between them, matching
-build-spec Section 4.1: the persona's own turn-1 transfer lives as its own
-prior ASSISTANT message, never re-injected/echoed into the turn-2 render.
+Both games are two turns: the persona transfers, then states what it expects
+back. `build_conversations` seeds one conversation per persona and design cell,
+and `plan()` yields exactly those two turns with no adjudication between them,
+so the persona's own transfer sits in its context as its own prior assistant
+message rather than being narrated back to it.
 
-Reuses, UNCHANGED, everything `run_two_turn` reused: `build_block1_with_examples`
-+ `build_block3` (`games.coop_verbatim_prompt` / `games.coop_prompt`),
-`parse_response` (`games.coop_parse`), `build_decision_record`
-(`games.records`, already re-homed at Step 1). This module adds NO new prompt
-wording, payoff, or record key -- only the driver shape changes (generator +
-`Runner`, not a hand-rolled `step_batch` pair).
-
-`cooperation.conversation_driver.run_two_turn` (the pre-refactor smoke driver)
-is retired (migration Step 5) now that this port reproduces its output
-byte-for-byte against the frozen golden fixtures
-(`games/tests/golden/{parochialism,stereotype}_*`).
+`ParochialismGame` and `StereotypeGame` specialise this with their own payoff
+configuration and game name; everything else is here.
 """
 from __future__ import annotations
 from typing import Any, Iterator, Optional

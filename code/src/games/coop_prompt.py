@@ -1,28 +1,12 @@
-"""
-Prompt structure for the partner-identity cooperation game -- the same
-nested static-prefix layout as `llm/prompt.py` (BLOCK 1 game rules / BLOCK 2
-persona / BLOCK 3 dynamic decision), reused rather than reinvented. The
-numbering here names CONTENT, not render order: `games/two_turn.py` (the live
-multi-turn transport) renders the persona (block2) BEFORE the game rules
-(block1) in `Conversation.system` (prompt-block-reorder) --
-`build_bundle`'s `PromptBundle.full_text()` below is the single-shot legacy
-path and still concatenates block1/block2/block3 in numeric order.
+"""Prompt structure for the two-turn cooperation games.
 
-Action language is NEUTRAL ("transfer points") -- no "cooperate"/"stereotype"/
-"reputation" framing (anti-circularity).
+Three blocks: the game rules, the persona, and the per-decision state. The
+numbering names content, not render order -- the live multi-turn transport
+renders the persona before the rules, so the persona's framing is established
+first.
 
-The EXPECTATION wording is FROZEN per the stereotype-recall-expectation-behavior
-pre-registration ("Needs judgment" item 1, resolved): no reputation cue,
-just a number.
-
- (corrected-game-protocols-spec.md): the payoff rendered here CHANGED
-from a one-sided dictator allocation to a symmetric MUTUAL doubling give-some
-game (Romano et al. 2021 1.1 / Dorrough & Glockner 2016 2.1) -- same strategic
-FORM at two scales (parochialism: endowment 10, step 1; stereotype_recall:
-endowment 100, step 10, via `STEREOTYPE_COOP_GAME`). The incentivization framing
-also changed to a non-cumulative single-decision-may-be-paid clause (spec 1.6 /
-2.6), superseding the generic cross-cutting "treat them as real" sentence used
-elsewhere in the repo (games/pgg_prompt.py) for these two games specifically.
+Action language is neutral throughout: the prompt never names cooperation,
+punishment or any other outcome term the scoring measures.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -30,7 +14,7 @@ from typing import Optional
 
 from .coop_game import CoopGameConfig, DEFAULT_COOP_GAME, Observation
 
-# FROZEN wording (stereotype-recall-expectation-behavior.md, "DV wording" decision),
+# FROZEN wording,
 # UPDATED (deep-reaudit item 10, D7): restores the "(before it is
 # doubled)" disambiguator -- without it, "how much do you expect them to
 # transfer to you" is ambiguous between the raw transfer and its doubled value
