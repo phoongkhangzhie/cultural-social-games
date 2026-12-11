@@ -54,18 +54,6 @@ HUMAN_SENDER_DIFF_MIN = 0.044396   # min-over-receivers between-sender SD/endow 
 # [0.9157, 0.9279], per-split p5-p95 = [0.8393, 0.9705]. Ranking is denominator-invariant; only
 # absolute magnitudes carried the ~+-4% denominator uncertainty (0.9580 -> 0.9209 lifts every score ~4%).
 CEIL_HH: float | None = 0.9209
-# CEIL_HH_HARDENED_GSENDER -- RE-FROZEN from committed `ceilings_dorrough.py
-# --hardened` (median-of-seed-medians 0.9193, seed IQR [0.9170, 0.9214], seed range
-# [0.9144, 0.9264], split p5-p95 [0.8226, 0.9696], 20 seeds x 200 splits). This SUPERSEDES
-# the earlier hand-pinned value of the same number (0.9193), which was flagged PROVISIONAL
-# in panel-dorrough-metric-HARDENED.md sec 3 because its only prior generator lived in an
-# uncommitted scratchpad -- it now reproduces digit-for-digit from committed code. NOT yet
-# wired as score_dorrough_row's default `ceil_hh` (see build_scores.py -- the hardened
-# g_sender gate is opt-in via `sender_diff_min`, and this ceiling must travel WITH it if/when
-# the hardened path becomes the graded default). CEIL_HH_HARDENED_PLUS_FORDER (0.9322,
-# f_order folded in) remains a locked-facet-set change pending human-go, untouched here.
-CEIL_HH_HARDENED_GSENDER = 0.9193
-CEIL_HH_HARDENED_PLUS_FORDER = 0.9322
 
 
 @dataclass
@@ -144,24 +132,11 @@ def score_dorrough_row(
 # --------------------------------------------------------------------------- #
 
 
-# --------------------------------------------------------------------------- #
-# f_interaction -- the neutralizer of the additive per-sender
-# main-effect attack. Reads the sender x receiver INTERACTION (double-centered
-# residual), the one signal every current facet is blind to. Opt-in; does NOT
-# touch score_dorrough_row (digit-validated). See
-# dorrough-interaction-facet.md for the full
-# validation + frozen constants + red-team disposition.
-# --------------------------------------------------------------------------- #
-INT_H = 0.023900              # human interaction magnitude (DC SD / endow), raw xls
 R_INT_FROZEN = 0.6694 # RETIRED from scoring ( re-anchor) -- was the human
                                # half-split reliability ceiling (median-of-seed-medians, 20x200)
                                # that f_int divided by; kept as a frozen historical constant
                                # (ceilings_dorrough.py's derivation script still imports it).
 R_CRIT_INTERACTION = 0.513    # empirical finite-sample null p99 @ n~205/cell (NOT analytic 0.364)
-                               # -- UNCHANGED by the re-anchor: this is a null-vs-signal
-                               # threshold on the raw correlation r (folded into `w`, the
-                               # bootstrap confidence weight), not a ceiling r is divided by.
-CEIL_HH_4 = 0.9235            # 4-facet denominator (f_int folded into half-vs-half MC)
 _INT_VAR_FLOOR = 1e-6         # SD on the 0-100 point scale
 
 # RE-ANCHOR : f_int's denominator is now the THEORETICAL PERFECT

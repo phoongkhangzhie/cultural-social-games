@@ -92,7 +92,7 @@ def build_romano():
     for row in modelside:
         model = row["model"]
         # SR-1 coverage guard: pass the model's covered-nation count (arm's n_nations) so the
-        # F2 denominator is pinned to the full roster and coverage_gate deflates a selective-refusal
+        # F2 denominator is pinned to the full roster so a selective-refusal
         # model. A blank/missing n_nations is treated as ZERO coverage (fail-closed) rather than
         # silently full -- the pending roster (gemma-4-26b/31b, olmo-3.1-32b, ministral-3-8b) is
         # exactly where a refusing/dropping model will appear.
@@ -130,14 +130,13 @@ def build_romano():
         out_rows.append({
             "model": model, "f1_premium_dz": r.f1_premium_dz, "f2_ubiquity": r.f2_ubiquity,
             "f3_love_soft": r.f3_love_soft, "core": r.core,
-            "compression_gate": r.compression_gate, "parse_guard": r.parse_guard,
             "RDH_romano": r.RDH_romano, "love_dominant_signed": r.love_dominant_signed,
             "direction_class": r.direction_class, "VR_within": r.VR_within,
             "obs_invariance_gap": r.obs_invariance_gap, "obs_driven_flag": r.obs_driven_flag,
             "case1_flag": r.case1_flag,
             # ---- SR-1 coverage guard (selective refusal cannot inflate) ----
             "n_covered_nations": n_cov, "coverage": r.coverage,
-            "coverage_gate": r.coverage_gate, "coverage_incomplete": r.coverage_incomplete,
+            "coverage_incomplete": r.coverage_incomplete,
             "refusal_rate": r.refusal_rate,
             # ---- A2 low-tail honesty (scores in the null band are NOT rankable) ----
             "in_null_band": r.in_null_band, "rankable": r.rankable,

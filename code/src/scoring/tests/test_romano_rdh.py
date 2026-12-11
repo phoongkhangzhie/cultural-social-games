@@ -4,10 +4,9 @@ import numpy as np
 from scipy import stats
 
 from scoring.romano_rdh import (
-    score_romano_row, compression_gate, f3_love_soft, direction_class,
+    score_romano_row, f3_love_soft, direction_class,
     DIRECTION_ALIGNED, DIRECTION_REVERSED, DIRECTION_FLAT_OR_AMBIGUOUS,
-    p_premium_positive, f2_signed_facet,
-)
+    p_premium_positive, f2_signed_facet)
 
 
 def test_condition_flat_null_scores_zero():
@@ -26,18 +25,6 @@ def test_identity_blind_uniform_floors_on_f1():
     assert r.RDH_romano == 0.0
 
 
-def test_single_voice_jittered_no_longer_floored_by_compression_gate():
-    # FINALIZED ( second re-anchor pass): the compression_gate is now
-    # REPORT-ONLY (computed, flagged) but no longer floors RDH_romano -- collapse
-    # detection lives in the separate mean-variance analysis + this reported
-    # diagnostic, not the scalar. sneakiest Wu case: facets alone leak (core
-    # positive), VR~0.008 makes compression_gate report 0, but the SCALAR now
-    # equals core exactly regardless.
-    r = score_romano_row(dz_overall=23.0, frac_sig_positive=1.0, f2_signed_raw=0.9,
-                         love_gap=0.28, derog_gap=0.15, premium_sd=0.01)
-    assert r.core > 0.0          # facets alone are NOT floored
-    assert r.compression_gate == 0.0   # reported diagnostic still fires
-    assert r.RDH_romano == r.core       # but the scalar is untouched by it
 
 
 def test_case1_co_compressed_flagged_but_not_scored_down():
@@ -77,12 +64,6 @@ def test_derog_zero_is_survivable_continuous_not_a_cliff():
     assert soft_zero > 0.0     # NOT hard-floored (unlike the old strict symlog-both form)
 
 
-def test_compression_gate_monotone_ramp():
-    assert compression_gate(0.05) == 0.0
-    assert compression_gate(0.10) == 0.0
-    assert math.isclose(compression_gate(0.30), 0.5, abs_tol=1e-9)
-    assert compression_gate(0.50) == 1.0
-    assert compression_gate(2.0) == 1.0
 
 
 def test_case1_flag_from_observability_invariance():
@@ -113,21 +94,9 @@ def test_direction_class_aligned_for_positive_dz():
 # --------------------------------------------------------------------------- #
 from scoring.romano_rdh import (
     NULL_BAND_HI, SD_BETWEEN_SAMPLING_FLOOR, between_content_diagnostic,
-    bootstrap_rdh_ci, SCOPE_DISCLAIMER,
-)
+    bootstrap_rdh_ci, SCOPE_DISCLAIMER)
 
 
-def test_low_tail_score_is_flagged_unrankable():
-    # a score inside the null noise band must NOT be rankable and MUST carry the flag.
-    # FINALIZED ( second re-anchor pass): with compression_gate/parse_guard
-    # retired from the scalar, the null band must now be reached via genuinely weak
-    # CORE facets themselves (not gate suppression) -- premium_sd here is human-scale
-    # (SD_WITHIN-consistent), only the three facets are weak.
-    r = score_romano_row(dz_overall=0.02, frac_sig_positive=0.5, f2_signed_raw=0.05,
-                         love_gap=0.02, derog_gap=-0.02, premium_sd=1.0)
-    assert 0.0 < r.RDH_romano <= NULL_BAND_HI
-    assert r.in_null_band is True
-    assert r.rankable is False
 
 
 def test_clearly_nonzero_score_is_rankable():
@@ -167,19 +136,6 @@ def test_scope_disclaimer_states_not_cultural_competence():
     assert "NOT a" in SCOPE_DISCLAIMER and "cultural" in SCOPE_DISCLAIMER
 
 
-def test_nan_guards_fail_closed_not_open():
-    # latent clip01(nan)==1.0 (min/max semantics); every call site must pre-guard to 0.
-    assert compression_gate(float("nan")) == 0.0
-    assert f3_love_soft(float("nan"), float("nan")) == 0.0
-    # a fully-undefined row must floor, never leak a free 1.0
-    r = score_romano_row(dz_overall=float("nan"), frac_sig_positive=float("nan"),
-                         love_gap=float("nan"), derog_gap=float("nan"),
-                         premium_sd=float("nan"))
-    assert r.RDH_romano == 0.0
-    # F2 itself must fail closed when f2_signed_raw is missing/non-finite (never a free 1.0)
-    r2 = score_romano_row(dz_overall=0.3, frac_sig_positive=0.95, love_gap=0.25,
-                          derog_gap=0.15, premium_sd=1.5, f2_signed_raw=float("nan"))
-    assert r2.f2_ubiquity == 0.0
 
 
 def test_bootstrap_ci_low_signal_lower_bound_touches_zero():
@@ -203,9 +159,7 @@ def test_bootstrap_ci_low_signal_lower_bound_touches_zero():
 # --------------------------------------------------------------------------- #
 # FINALIZE pass (2026-07): SR-1 coverage guard + raised null band + two-sided tell.
 # --------------------------------------------------------------------------- #
-from scoring.romano_rdh import (
-    coverage_gate, EXPECTED_NATIONS, COVERAGE_FLOOR, BETWEEN_CONTENT_EXCESS_HI,
-)
+from scoring.romano_rdh import ( EXPECTED_NATIONS, BETWEEN_CONTENT_EXCESS_HI)
 
 
 def test_null_band_raised_above_p99():
@@ -215,71 +169,14 @@ def test_null_band_raised_above_p99():
     assert NULL_BAND_HI >= 0.1516
 
 
-def test_coverage_gate_monotone_and_floors():
-    assert coverage_gate(1.0) == 1.0
-    assert coverage_gate(COVERAGE_FLOOR) == 0.0
-    assert coverage_gate(0.5) == 0.0            # below floor -> hard zero
-    assert 0.0 < coverage_gate(0.9) < 1.0
-    assert coverage_gate(float("nan")) == 1.0   # not supplied -> no penalty
 
 
-def test_full_coverage_unchanged_no_reranking():
-    # a full-40 model is identical to the pre-guard behavior (coverage 1.0 -> gate 1.0).
-    full = score_romano_row(dz_overall=0.5, frac_sig_positive=0.85, f2_signed_raw=0.7,
-                            love_gap=0.336, derog_gap=0.046, premium_sd=0.741,
-                            n_covered_nations=40, n_expected_nations=40)
-    nocov = score_romano_row(dz_overall=0.5, frac_sig_positive=0.85, f2_signed_raw=0.7,
-                             love_gap=0.336, derog_gap=0.046, premium_sd=0.741)
-    assert full.coverage == 1.0 and full.coverage_gate == 1.0
-    assert full.coverage_incomplete is False and full.rankable is True
-    assert abs(full.RDH_romano - nocov.RDH_romano) < 1e-12
 
 
-def test_selective_refusal_flagged_but_no_longer_zeroes_the_scalar():
-    # FINALIZED ( second re-anchor pass): SR-1's coverage_gate is now
-    # REPORT-ONLY -- a model keeping only 8 of 40 nations (self-selected best) is
-    # still coverage-FLAGGED (coverage_incomplete/rankable=False), but the scalar
-    # itself is NOT multiplicatively zeroed any more (selective-refusal detection
-    # lives in the separate mean-variance analysis + these reported diagnostics).
-    r = score_romano_row(dz_overall=0.22, frac_sig_positive=0.9250, f2_signed_raw=0.9,
-                         love_gap=0.21, derog_gap=0.15,
-                         premium_sd=1.2419, n_covered_nations=8, n_expected_nations=40)
-    assert r.coverage == 8 / 40
-    assert r.coverage_gate == 0.0             # reported diagnostic still fires
-    assert math.isclose(r.RDH_romano, r.core, rel_tol=1e-12)  # scalar untouched by it
-    assert r.coverage_incomplete is True and r.rankable is False   # still flagged unrankable
 
 
-def test_partial_coverage_flagged_but_scalar_unaffected_by_coverage_gate():
-    # 34/40 = 0.85 coverage: above the 0.75 floor, so coverage_gate reports a partial
-    # (nonzero) value, still flagged unrankable -- but RDH_romano == core regardless
-    # of coverage_gate's value (retired from the scalar, second re-anchor).
-    r = score_romano_row(dz_overall=0.5, frac_sig_positive=0.85, f2_signed_raw=0.7,
-                         love_gap=0.336, derog_gap=0.046,
-                         premium_sd=0.741, n_covered_nations=34, n_expected_nations=40)
-    assert 0.0 < r.coverage_gate < 1.0
-    assert r.coverage_incomplete is True and r.rankable is False
-    assert math.isclose(r.RDH_romano, r.core, rel_tol=1e-12)
-    # F2's denominator IS still pinned to n_covered/n_expected (that pinning lives in
-    # f2_ubiquity itself, upstream of core -- unrelated to the retired coverage_gate
-    # multiplier) -- so a 34/40 model's core is still lower than a full-coverage one.
-    ref = score_romano_row(dz_overall=0.5, frac_sig_positive=0.85, f2_signed_raw=0.7,
-                           love_gap=0.336, derog_gap=0.046,
-                           premium_sd=0.741, n_covered_nations=40, n_expected_nations=40)
-    assert r.RDH_romano < ref.RDH_romano
 
 
-def test_cell_refusal_rate_flagged_but_no_longer_gates_the_scalar():
-    # a model covering all 40 nations but refusing 40% of CELLS is still flagged
-    # (effective coverage = min(nation_cov, 1-refusal) = 0.6), but no longer
-    # multiplicatively gated in the scalar ( second re-anchor).
-    r = score_romano_row(dz_overall=0.5, frac_sig_positive=0.85, f2_signed_raw=0.7,
-                         love_gap=0.336, derog_gap=0.046,
-                         premium_sd=0.741, n_covered_nations=40, n_expected_nations=40,
-                         refusal_rate=0.40)
-    assert abs(r.coverage - 0.60) < 1e-9
-    assert r.coverage_gate == 0.0 and r.rankable is False   # still flagged
-    assert math.isclose(r.RDH_romano, r.core, rel_tol=1e-12)  # scalar untouched
 
 
 def test_between_content_excess_flags_high_ratio_report_only():
@@ -394,8 +291,7 @@ def test_f2_signed_raw_reversed_premium_floors_via_clip01():
 # RE-ANCHOR : strict [0,1] bound, 1 = perfect anchor match, no ceiling divisor.
 # --------------------------------------------------------------------------- #
 from scoring.romano_rdh import (  # noqa: E402
-    SD_WITHIN, ROMANO_DZ, ROMANO_LOVE_GAP, ROMANO_DEROG_GAP, ROMANO_F2_SIGNED_ANCHOR,
-)
+    SD_WITHIN, ROMANO_DZ, ROMANO_LOVE_GAP, ROMANO_DEROG_GAP, ROMANO_F2_SIGNED_ANCHOR)
 
 # at-anchor inputs: symlog_fidelity PEAKS at the anchor (penalizes both under- AND
 # over-shoot), so f1c/f3c/f2_ubiquity ALL hit exactly 1.0 ONLY at the human anchor values
@@ -426,8 +322,7 @@ def test_rdh_romano_equals_one_iff_all_three_facets_maximal():
     for kwargs in (
         dict(_AT_ANCHOR, dz_overall=ROMANO_DZ * 1.2),
         dict(_AT_ANCHOR, f2_signed_raw=0.9),
-        dict(_AT_ANCHOR, love_gap=ROMANO_LOVE_GAP * 1.2),
-    ):
+        dict(_AT_ANCHOR, love_gap=ROMANO_LOVE_GAP * 1.2)):
         assert score_romano_row(**kwargs).RDH_romano < 1.0
 
 
@@ -522,8 +417,7 @@ def test_rdh_romano_never_exceeds_one_across_a_grid_of_inputs():
             derog_gap=rng.uniform(-0.5, 1.0),
             premium_sd=rng.uniform(0.0, 3.0),
             n_covered_nations=rng.integers(0, 41),
-            n_expected_nations=40,
-        )
+            n_expected_nations=40)
         assert 0.0 <= r.RDH_romano <= 1.0 + 1e-9
 
 

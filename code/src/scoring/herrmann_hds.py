@@ -136,22 +136,11 @@ def _load_f_ap_ceil() -> float:
         return 0.87799  # frozen fallback -- matches the committed JSON to 5dp
 
 
-F_AP_CEIL = _load_f_ap_ceil()
 HUMAN_AP_LEVEL = 0.289291          # frozen-14 AP level, human_anchors_frozen14.json
 HUMAN_CV_AP = 0.906620             # frozen-14 CV(AP) ddof=1, human_anchors_frozen14.json
 FROZEN_POOLS_N = 14
 COVERAGE_MIN = 13                  # HARDENED §1.3 -- retires AP_ORDER_MIN_POOLS=3
 
-# HDS_CEIL -- RETIRED FROM SCORING ( re-anchor). Was the ONE-SIDED split-half
-# self-consistency ceiling (HARDENED §1.1) that `pct_human = HDS_raw / HDS_CEIL` divided
-# by, allowing scores above 1 (policed by the plausibility band below). Under the
-# re-anchor, `HDS_raw` itself is the final [0,1] score (1 = perfect anchor match), so this
-# divisor and the whole `pct_human`/plausibility-band apparatus are gone from
-# `score_herrmann_row`. Kept as a frozen historical constant only -- pinned via
-# `ceilings_herrmann.one_sided_ceiling` (bootstrap resample vs the fixed frozen-14 anchor,
-# mgroupid the resampling unit): n=5000, seed=0, F_AP_CEIL=0.87799 -> median
-# 0.8042098215309406 (0.8042 rounded). See `ceilings_herrmann.py` for the full derivation.
-HDS_CEIL = 0.8042111193242092
 
 # ---- DIAGNOSTIC-ONLY anchors (never enter the graded product -- design doc §2.4) ----
 RHO_APC_H = -0.881319           # coupling rho(AP, cP), frozen-14 -- REVERSED-sign diagnostic

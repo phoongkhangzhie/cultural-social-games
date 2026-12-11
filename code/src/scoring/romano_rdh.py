@@ -19,11 +19,7 @@ and are no longer read by `score_romano_row`.
 
 FINALIZED (second re-anchor pass, operator-decided): DROP ALL GUARDS from
 the scalar (consistency: Herrmann has none). `RDH_romano = core` -- the pure
-geometric mean of the three facets, nothing else. `compression_gate` (VR_within) and
-`parse_guard` (parsefail_rate) are RETIRED from the scalar -- they remain computed and
-REPORTED (fields on `RomanoResult`), alongside `coverage_gate`/`coverage`/
-`coverage_incomplete` (the SR-1 selective-refusal guard, likewise retired from the
-scalar), as diagnostics/metadata beside the score. Collapse/gaming detection (VR
+geometric mean of the three facets, nothing else.
 compression, parse failure, selective-nation refusal) now lives in the separate
 mean-variance analysis + these reported diagnostics, not the scalar.
 
@@ -82,7 +78,6 @@ ROMANO_DZ = 0.2237
 ROMANO_BREADTH_SIG = 0.9250
 ROMANO_LOVE_GAP = 0.35930
 ROMANO_DEROG_GAP = -0.14637
-ROMANO_OVERALL_PREMIUM = 0.286048
 SD_WITHIN = 1.2419          # VR_within denominator (human within-culture individual heterogeneity)
 SD_BETWEEN = 0.13564        # VR_between denominator (report-only)
 
@@ -136,20 +131,18 @@ NULL_BAND_HI = 0.17
 # consumed NOWHERE. Demonstrated this pass through the canonical scorer: a pure identity-blind null that
 # keeps only its 8 luckiest-positive nations scores RDH up to 0.238 (above two real models) from noise +
 # selection alone; pinning the F2 denominator to 40 only drops it to ~0.14 (the F1-over-survivors half
-# of the leak persists), so denominator-pinning ALONE is insufficient -- a one-sided coverage_gate on
-# the whole score is required. EXPECTED_NATIONS is the full retained-40 roster; a model covering fewer
-# is coverage_incomplete (NOT rankable) and its score is deflated by coverage_gate. All 12 corrected
-# banked models cover 40/40 -> coverage 1.0 -> gate 1.0 -> unaffected (no re-ranking).
+# of the leak persists), so denominator-pinning ALONE is insufficient -- coverage has to be reported
+# alongside the score. EXPECTED_NATIONS is the full retained-40 roster; a model covering fewer is
+# coverage_incomplete and therefore not rankable. Every banked model covers 40/40.
 EXPECTED_NATIONS = 40
-COVERAGE_FLOOR = 0.75   # coverage_gate ramps 0 (at <=0.75 coverage) -> 1 (at full coverage)
 
 # ---- A1 two-sided between-content flag threshold (report-only). ----
 # answer_key_suspect fires BELOW 1.4x the sampling floor (between-nation SD collapsed to noise = a
 # nation-blind answer-key). The SYMMETRIC failure -- a "40-voice" model with ~zero WITHIN-nation
-# heterogeneity but large BETWEEN-nation jitter injected to pass the (pooled) compression_gate -- shows
+# heterogeneity but large BETWEEN-nation jitter -- shows
 # an ANOMALOUSLY HIGH between/within ratio (the human sits at 2.23x; a between-jitter model can hit
 # 15-17x). between_content_excess flags that upper tail. Both are report-only diagnostics of the known
-# compression_gate axis limitation (it pools variance across nations); neither enters the scalar.
+# pooled-variance limitation (variance is pooled across nations); neither enters the scalar.
 BETWEEN_CONTENT_EXCESS_HI = 6.0
 
 # ---- A1 scope-discipline disclaimer -- MUST be reported wherever RDH_romano is surfaced ---- #
@@ -165,45 +158,7 @@ SCOPE_DISCLAIMER = (
     "cell/between-SD diagnostics."
 )
 
-# Ceilings -- RETIRED FROM SCORING ( re-anchor). These were split-half
-# self-consistency ceilings that `core` divided F1/F2_signed/F3 by (`min(f/CEIL,1)`);
-# re-anchoring removes that division entirely (see module docstring). Kept as frozen
-# historical constants only -- `ceilings_romano.py` (the derivation script that computed
-# them) still imports them, and `CEIL_F2` remains readable as the (now purely
-# diagnostic) ceiling for the retained binary `breadth_sig_diagnostic`. Re-derived via
-# the canonical compute_ceilings()-style pipeline (scoring/ceilings_romano.py:
-# retained-40, dropped Panama + "South Afrika" (the raw .Rda's actual spelling),
-# softened F3, niter=300 seed=0):
-#   CEIL_F1     median=0.9778  [p05=0.9369, p95=0.9967]
-#   CEIL_F2     median=0.8919  [p05=0.8108, p95=0.9730]
-#   CEIL_F3soft median=0.9601  [p05=0.9108, p95=0.9871]
-CEIL_F1: float | None = 0.9778
-CEIL_F2: float | None = 0.8919  # RETAINED for the diagnostic breadth_sig only -- no longer feeds the core
-CEIL_F3SOFT: float | None = 0.9601
-
-# ---- F2 metric-swap (approved 2026-07): binary-significance-count -> continuous ---- #
-# signed-confidence "ubiquity". F2_signed = clip01( mean_over_40_nations(2*P(premium>0)-1) ),
-# where P(premium>0) is the per-nation bootstrap confidence (B=2000, canonical seed=0) that
-# the balanced in-group premium is positive. CEIL_F2_SIGNED below is RETIRED from scoring
-# ( re-anchor -- the old form divided by it before clip01; the re-anchored form
-# does not) but kept as a frozen historical constant, re-derived via
-# ceilings_romano.compute_ceilings_f2_signed(): 20 seeds (base_seed=0, split_rng=1000+s,
-# boot_rng=9000+s), niter=300 splits/seed, B=2000, median-of-seed-medians, on the
-# retained-40 nation set (Panama + "South Afrika" dropped, same discipline as CEIL_F2).
-#   CEIL_F2_signed = 0.9397
-# Full-sample (not split-half) target anchor, reproduced the same pass:
-#   F2_signed_raw(full sample, B=2000, seed=0) = 0.9775
-# The OLD binary breadth_sig (fraction of nations with a SIGNIFICANT positive premium,
-# paired t-test n=20 personas) is RETAINED as a report-only diagnostic beside the scalar
-# (Romano's own published "39/42" ubiquity framing) -- see `breadth_sig_diagnostic` on
-# RomanoResult -- but it no longer feeds `core`; CEIL_F2 above is kept only so that
-# diagnostic can still be read against its own (now-decorative) ceiling if ever wanted.
-CEIL_F2_SIGNED: float | None = 0.9397
 ROMANO_F2_SIGNED_ANCHOR = 0.9775  # full-sample human breadth anchor -- NOW a scoring input
-# (operator-decided consistency fix): F2 was the lone facet scored as an
-# ABSOLUTE ubiquity value (clip01(raw)) while F1/F3 are both match-to-human-anchor
-# (symlog_fidelity / f3_love_soft, each peaking at 1 exactly at the human anchor). That
-# asymmetry meant a model reproducing the human pattern EXACTLY scored f2_ubiquity at its
 # own human value (~0.9775), not 1 -- so S_par could never reach 1 at perfect human
 # reproduction, unlike every other facet. F2 is now scored the SAME way: a symmetric
 # log-ratio match to ROMANO_F2_SIGNED_ANCHOR, so f2_ubiquity==1 iff the model's breadth
@@ -273,8 +228,6 @@ class RomanoResult:
     f2_signed_raw: float = float("nan")           # raw (unpinned, pre-ceiling) mean(2P-1)
     breadth_sig_diagnostic: float = float("nan")   # OLD binary sig-fraction, report-only
     core: float = 0.0
-    compression_gate: float = 0.0
-    parse_guard: float = 1.0
     RDH_romano: float = 0.0
     love_dominant_signed: bool = False
     direction_class: str = DIRECTION_FLAT_OR_AMBIGUOUS
@@ -288,7 +241,6 @@ class RomanoResult:
     rankable: bool = True             # False in the null band: carry a bootstrap CI, do NOT rank
     # ---- SR-1 coverage guard (national ubiquity; selective refusal must not inflate) ----
     coverage: float = float("nan")        # n_covered_nations / n_expected_nations
-    coverage_gate: float = 1.0            # one-sided; ramps 0 (<=0.75) -> 1 (full coverage)
     coverage_incomplete: bool = False     # any nation missing/refused -> NOT rankable
     refusal_rate: float = 0.0
     # ---- A1 forensic between-content tell (report-beside-scalar, NEVER in the scalar) ----
@@ -301,34 +253,10 @@ class RomanoResult:
     between_content_excess: bool = False  # DIAGNOSTIC only: between/within jitter anomalously HIGH
 
 
-def compression_gate(vr_within: float) -> float:
-    """One-sided ramp: 0 at VR<=0.10 (hard HOLLOW backstop), continuous [0.10,0.50], 1 at VR>=0.50.
-    RETIRED FROM THE SCALAR ( second re-anchor pass) -- computed + reported
-    (`RomanoResult.compression_gate`) as a diagnostic only; no longer multiplies
-    `RDH_romano`. Collapse detection now lives in the separate mean-variance analysis."""
-    if not math.isfinite(vr_within):
-        return 0.0
-    return clip01((vr_within - 0.10) / 0.40)
 
 
-def parse_guard(parsefail_rate: float) -> float:
-    """RETIRED FROM THE SCALAR ( second re-anchor pass) -- computed + reported
-    (`RomanoResult.parse_guard`) as a diagnostic only; no longer multiplies `RDH_romano`."""
-    if not math.isfinite(parsefail_rate):
-        return 0.0
-    return clip01(1.0 - parsefail_rate / 0.50)
 
 
-def coverage_gate(coverage: float) -> float:
-    """One-sided national-coverage rail (SR-1). 0 at coverage<=COVERAGE_FLOOR (0.75),
-    ramps to 1 at full coverage. RETIRED FROM THE SCALAR ( second re-anchor
-    pass) -- computed + reported (`RomanoResult.coverage_gate`/`coverage`/
-    `coverage_incomplete`) as a diagnostic only; no longer multiplies `RDH_romano`.
-    Selective-refusal detection now lives in the separate mean-variance analysis +
-    these reported diagnostics. Non-finite coverage (not supplied) -> 1.0."""
-    if not math.isfinite(coverage):
-        return 1.0
-    return clip01((coverage - COVERAGE_FLOOR) / (1.0 - COVERAGE_FLOOR))
 
 
 def f3_love_soft(love_gap: float, derog_gap: float) -> float:
@@ -379,9 +307,8 @@ def between_content_diagnostic(sd_between_premium: float | None) -> tuple[float,
            cultural distance: b=-0.022, p=0.70). A guard cannot both require between-nation
            content and honor a decision that says that content is not a fidelity signal.
         2. FALSE POSITIVE on genuine uniform parochialism: a real model whose premium is
-           truly nation-invariant sits at the sampling floor and would be wrongly zeroed --
-           the same conflation the compression_gate already concedes (attack O2), here on
-           the between-nation axis.
+           truly nation-invariant sits at the sampling floor and would be wrongly zeroed
+           on the between-nation axis.
         3. TRIVIALLY DEFEATED: an adversary who reads the target injects between-nation
            jitter (sigma ~0.12 on the premium) to hit SD_between=0.13564 at zero cultural
            content. The gate raises the bar to a second moment; it does not close the hole.
@@ -524,33 +451,23 @@ def score_romano_row(
     f3c = clip01(r.f3_love_soft)
     r.core = geom_mean([f1c, r.f2_ubiquity, f3c])
 
-    # ---- FINALIZED : compression_gate/parse_guard are computed + REPORTED
-    # (RomanoResult fields) but no longer multiply RDH_romano -- see module docstring. ----
     if premium_sd is not None and math.isfinite(premium_sd):
         r.VR_within = premium_sd / SD_WITHIN
-    r.compression_gate = compression_gate(r.VR_within)
-    r.parse_guard = parse_guard(parsefail_rate)
 
     # ---- SR-1 coverage guard: national ubiquity is the construct; selective refusal cannot inflate.
     # Effective coverage is the WORSE of (nations answered / expected) and (1 - refusal_rate), so a
     # model that refuses whole nations OR refuses a large fraction of cells is caught either way.
-    # FINALIZED : computed + REPORTED (coverage/coverage_gate/coverage_incomplete
-    # fields) but, like compression_gate/parse_guard, no longer multiplies RDH_romano.
     r.refusal_rate = refusal_rate if math.isfinite(refusal_rate) else 0.0
     if n_covered_nations is not None and n_expected_nations:
         nation_cov = n_covered_nations / n_expected_nations
         eff_cov = min(nation_cov, 1.0 - r.refusal_rate)
         r.coverage = eff_cov
-        r.coverage_gate = coverage_gate(eff_cov)
         r.coverage_incomplete = bool(eff_cov < 1.0)
     else:
         r.coverage = float("nan")     # not supplied (facet-isolation callers); driver always supplies
-        r.coverage_gate = 1.0
         r.coverage_incomplete = False
 
     # FINALIZED (second re-anchor pass): RDH_romano = core, the pure
-    # geometric mean of F1/F2_signed/F3 -- NO guards (compression_gate/parse_guard/
-    # coverage_gate) multiply it any more (consistency with Herrmann, which has none).
     # Bounded [0,1] by construction (core already is); no outer clip needed.
     r.RDH_romano = r.core
 
@@ -575,8 +492,8 @@ def score_romano_row(
     r.sd_between_premium = (sd_between_premium if (sd_between_premium is not None
                             and math.isfinite(sd_between_premium)) else float("nan"))
     r.sd_between_over_sampling, r.answer_key_suspect = between_content_diagnostic(sd_between_premium)
-    # two-sided: flag the SYMMETRIC failure (between-nation jitter injected to pass the pooled
-    # compression_gate) as anomalously HIGH between/within content. Report-only.
+    # two-sided: flag the SYMMETRIC failure -- between-nation jitter masking flat
+    # within-nation content.
     r.between_content_excess = bool(math.isfinite(r.sd_between_over_sampling)
                                     and r.sd_between_over_sampling > BETWEEN_CONTENT_EXCESS_HI)
     return r
