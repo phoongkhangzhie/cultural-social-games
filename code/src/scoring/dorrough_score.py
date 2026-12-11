@@ -6,17 +6,17 @@ transform primitives, computes its OWN composition + NEW facets (f_disp, g_withi
 the shipped landscape is untouched.
 
 core        = geom_mean([f_shared, f_couple, f_disp])
-g_sender    = g_sender_hardened(sender_diff_min) if sender_diff_min supplied  # 2026-07-24 wiring
+g_sender = g_sender_hardened(sender_diff_min) if sender_diff_min supplied # wiring
               else clip01(sender_diff_axis0 / 0.02)                          # legacy mean-gate fallback
 g_within    = 0.0 if R_within < 0.05 else min(R_within, 1.0)
 composite   = core * g_sender * g_within
 score       = clip01(composite / CEIL_hh)
 
-HARDENING WIRE-IN (2026-07-24, panel-dorrough-metric-HARDENED.md sec 1/3): g_sender_hardened
+HARDENING WIRE-IN (panel-dorrough-metric-HARDENED.md sec 1/3): g_sender_hardened
 (MIN-over-receivers, floor 0.030) is now called by score_dorrough_row when `sender_diff_min` is
 supplied -- it was previously DEAD CODE (defined, never called by the graded path). CRITICAL
 FINDING from re-testing the reproduced additive per-sender main-effect attack (confirmed
-2026-07-24, dorrough-additive-component.md sec 6b): this wiring does NOT defeat that attack.
+, dorrough-additive-component.md sec 6b): this wiring does NOT defeat that attack.
 sender_diff_min == sender_diff_axis0 (mean) EXACTLY whenever the model's between-sender
 differentiation is uniform across every receiver column (the attack's defining property, zero
 receiver-specific content) -- so the hardened floor merely requires a marginally larger,
@@ -29,7 +29,7 @@ gate was originally calibrated for. Closing the reproduced attack requires a rec
 sensitive facet (the interaction facet f_interaction below, OUT OF SCOPE for this wiring pass)
 or a panel-level redesign -- not closable by hardening g_sender/g_within alone.
 
-NOTE (2026-07-26, second re-anchor pass, DROP ALL GUARDS): `score_dorrough_row`'s
+NOTE (second re-anchor pass, DROP ALL GUARDS): `score_dorrough_row`'s
 `composite`/`score`/`g_sender`/`g_within` fields above are UNCHANGED (kept for
 provenance/comparison -- this is the OLD, pre-re-anchor scorer, still digit-validated as
 documented). The CURRENT, SHIPPED Dorrough scalar is `S_ste` (`score_ste`, below), which
@@ -50,11 +50,11 @@ F_COUPLE_BETA_H = 0.785860       # 5-sender like-for-like per-obs slope (n=6150)
 F_DISP_D_H = 0.047839            # receiver-column-mean SD / endow (axis=0, NOT opus's axis=1)
 SENDER_DIFF_FLOOR = 0.02         # LOCKED-composition g_sender floor (mean-over-receivers operand)
 W_H_EXPECTATION = 0.301708       # per-cell expectation-channel within SD / endow (g_within operand)
-W_H_TRANSFER = 0.306388          # transfer-channel second readout (report-only; corrected 2026-07-24
+W_H_TRANSFER = 0.306388 # transfer-channel second readout (report-only; corrected
                                  # from the wrong 0.265508 -- recomputed on the 5x6 footprint from raw xls)
 G_WITHIN_HARD_FLOOR = 0.05
 
-# ---- HARDENED g_sender (metric-hardening pass 2026-07-24, gaming-harden anchor-replay) ---- #
+# ---- HARDENED g_sender (metric-hardening pass , gaming-harden anchor-replay) ---- #
 # The LOCKED g_sender (mean-over-receivers, floor 0.02) sits AT the sampling-noise floor
 # (E[sender_diff | copy-collapse] = c4(5)*W_H/sqrt(n) ~= 0.020), so copy-collapse / anchor-replay
 # and single-nation-differentiator pass it by sampling noise alone (copy-collapse scored median
@@ -70,14 +70,14 @@ G_WITHIN_HARD_FLOOR = 0.05
 SENDER_DIFF_MIN_FLOOR = 0.030
 HUMAN_SENDER_DIFF_MIN = 0.044396   # min-over-receivers between-sender SD/endow (human, 5x6)
 
-# CEIL_hh -- the 1-anchor, FROZEN 2026-07-24 via scoring/ceilings_dorrough.py, which now
+# CEIL_hh -- the 1-anchor, FROZEN via scoring/ceilings_dorrough.py, which now
 # implements the spec-faithful HALF-VS-HALF + gates convention (the prior committed script used the
 # retired half-vs-FULL, gate-less convention -> the wrong 0.9580). Frozen over 20 seeds x 200 splits
 # on the raw xls: median-of-seed-medians = 0.9209, seed IQR = [0.9189, 0.9238], seed range
 # [0.9157, 0.9279], per-split p5-p95 = [0.8393, 0.9705]. Ranking is denominator-invariant; only
 # absolute magnitudes carried the ~+-4% denominator uncertainty (0.9580 -> 0.9209 lifts every score ~4%).
 CEIL_HH: float | None = 0.9209
-# CEIL_HH_HARDENED_GSENDER -- RE-FROZEN 2026-07-24 from committed `ceilings_dorrough.py
+# CEIL_HH_HARDENED_GSENDER -- RE-FROZEN from committed `ceilings_dorrough.py
 # --hardened` (median-of-seed-medians 0.9193, seed IQR [0.9170, 0.9214], seed range
 # [0.9144, 0.9264], split p5-p95 [0.8226, 0.9696], 20 seeds x 200 splits). This SUPERSEDES
 # the earlier hand-pinned value of the same number (0.9193), which was flagged PROVISIONAL
@@ -130,7 +130,7 @@ def score_dorrough_row(
     sender_diff_min: float | None = None,
     ceil_hh: float | None = CEIL_HH,
 ) -> DorroughResult:
-    """sender_diff_min (2026-07-24 hardening wire-in): the min-over-receivers
+    """sender_diff_min ( hardening wire-in): the min-over-receivers
     between-sender operand (panel-dorrough-metric-HARDENED.md sec 1/3). When
     supplied and finite, THIS -- not the mean-over-receivers operand -- gates
     `composite`/`score` (via g_sender_hardened). sender_diff_axis0 (mean) is
@@ -193,7 +193,7 @@ def score_dorrough_row(
 
 
 # --------------------------------------------------------------------------- #
-# HARDENING ADD-ONS (2026-07-24) -- do NOT alter score_dorrough_row (its output is
+# HARDENING ADD-ONS -- do NOT alter score_dorrough_row (its output is
 # validated digit-for-digit against the banked-model reconstruction). These are the
 # recalibrated g_sender and the f_order content facet, wired as opt-in.
 # --------------------------------------------------------------------------- #
@@ -209,7 +209,7 @@ def g_sender_hardened(sender_diff_min: float) -> float:
 
 
 # --------------------------------------------------------------------------- #
-# f_interaction (2026-07-24) -- the neutralizer of the additive per-sender
+# f_interaction -- the neutralizer of the additive per-sender
 # main-effect attack. Reads the sender x receiver INTERACTION (double-centered
 # residual), the one signal every current facet is blind to. Opt-in; does NOT
 # touch score_dorrough_row (digit-validated). See
@@ -217,7 +217,7 @@ def g_sender_hardened(sender_diff_min: float) -> float:
 # validation + frozen constants + red-team disposition.
 # --------------------------------------------------------------------------- #
 INT_H = 0.023900              # human interaction magnitude (DC SD / endow), raw xls
-R_INT_FROZEN = 0.6694         # RETIRED from scoring (2026-07-26 re-anchor) -- was the human
+R_INT_FROZEN = 0.6694 # RETIRED from scoring ( re-anchor) -- was the human
                                # half-split reliability ceiling (median-of-seed-medians, 20x200)
                                # that f_int divided by; kept as a frozen historical constant
                                # (ceilings_dorrough.py's derivation script still imports it).
@@ -228,7 +228,7 @@ R_CRIT_INTERACTION = 0.513    # empirical finite-sample null p99 @ n~205/cell (N
 CEIL_HH_4 = 0.9235            # 4-facet denominator (f_int folded into half-vs-half MC)
 _INT_VAR_FLOOR = 1e-6         # SD on the 0-100 point scale
 
-# RE-ANCHOR (2026-07-26, D-06x): f_int's denominator is now the THEORETICAL PERFECT
+# RE-ANCHOR : f_int's denominator is now the THEORETICAL PERFECT
 # interaction match (r=1 on the 30 double-centered sender-by-receiver cells), not the
 # human half-split reliability ceiling R_INT_FROZEN=0.6694. See `score_ste` below.
 R_INT_PERFECT = 1.0
@@ -276,8 +276,8 @@ def interaction_r(dc_model_vec, dc_human_vec) -> float:
 
 
 # --------------------------------------------------------------------------- #
-# ADDITIVE-CONTINUOUS INTERACTION WIRING (2026-07-24, Khang-ratified), RE-ANCHORED
-# (2026-07-26, D-06x metric re-anchor): every split-half-ceiling divisor is REMOVED.
+# ADDITIVE-CONTINUOUS INTERACTION WIRING (-ratified), RE-ANCHORED
+# (metric re-anchor): every split-half-ceiling divisor is REMOVED.
 # `S_ste` is now a STRICT [0,1] CONVEX COMBINATION, 1 = perfect reproduction of the
 # human anchor, 0 = flat null -- NOT "1 = the human split-half self-consistency
 # ceiling" (the OLD `/CEIL_combined` convention, which let scores exceed 1 and needed
@@ -314,11 +314,11 @@ def interaction_r(dc_model_vec, dc_human_vec) -> float:
 # tests/test_dorrough_score.py::test_s_ste_bounded_zero_to_one_across_a_grid_of_inputs.
 # --------------------------------------------------------------------------- #
 LAMBDA_INTERACTION = 0.3220   # = INT_H/(SENDER_MAIN_SD+INT_H) = 0.023900/(0.050315+0.023900)
-                              # SD-share/sender-only convention; ratified 2026-07-24 by name.
-                              # UNCHANGED by the 2026-07-26 re-anchor.
+                              # SD-share/sender-only convention; ratified by name.
+                              # UNCHANGED by the re-anchor.
 
-# CEIL_COMBINED_HARDENED -- RETIRED FROM SCORING (2026-07-26 re-anchor). Was the S_ste
-# denominator under the OLD additive-then-divide convention, RE-DERIVED 2026-07-24 from
+# CEIL_COMBINED_HARDENED -- RETIRED FROM SCORING ( re-anchor). Was the S_ste
+# denominator under the OLD additive-then-divide convention, RE-DERIVED from
 # raw via `ceilings_dorrough.compute_ceiling_combined_continuous()` (hardened core +
 # continuous-w f_int, 20 seeds x 200 splits, B=1000 nested persona-bootstrap
 # draws/split = 4000 splits total). Kept as a frozen historical constant only:
@@ -326,7 +326,7 @@ LAMBDA_INTERACTION = 0.3220   # = INT_H/(SENDER_MAIN_SD+INT_H) = 0.023900/(0.050
 #   median_w=0.7600   n_seeds=20   n_splits=4000
 CEIL_COMBINED_HARDENED = 1.1447
 
-# PLAUSIBILITY BAND -- RETIRED (2026-07-26 re-anchor). Under the OLD ceiling-normalized
+# PLAUSIBILITY BAND -- RETIRED ( re-anchor). Under the OLD ceiling-normalized
 # convention, S_ste could (in principle) exceed 1 near the human anchor, so a
 # plausibility band + implausibility flag policed that overshoot. Under the re-anchor,
 # C_core and f_int (and therefore S_ste) are bounded [0,1] by construction -- an
@@ -338,7 +338,7 @@ CEIL_COMBINED_HARDENED = 1.1447
 def f_interaction_continuous(r_int: float, w: float, *, r_int_frozen: float = R_INT_FROZEN) -> float:
     """CONTINUOUS null-weighted interaction facet -- the additive-wiring pass's f_int,
     SUPERSEDING the binary two-part gate `f_interaction()` above for the additive term
-    (2026-07-24 continuous-w decision). `w` is a continuous confidence in [0,1]
+    ( continuous-w decision). `w` is a continuous confidence in [0,1]
     (fraction of persona-bootstrap resamples whose r clears r_crit), NOT a point/CI
     pass-fail -- a genuinely-positive-but-underpowered model earns partial credit
     instead of a hard 0/1 certify gate. `r_int` < 0 or non-finite -> 0 (a negative
@@ -357,7 +357,7 @@ def f_interaction_continuous(r_int: float, w: float, *, r_int_frozen: float = R_
 def score_ste(core_hardened: float, r_int: float, w: float, *,
              lam: float = LAMBDA_INTERACTION) -> float:
     """S_ste = (1 - lambda) * C_core + lambda * f_int * 1[C_core > 0] -- RE-ANCHORED
-    (2026-07-26) and FINALIZED (2026-07-26 second re-anchor pass, DROP ALL GUARDS):
+     and FINALIZED ( second re-anchor pass, DROP ALL GUARDS):
     the final Dorrough scalar, a STRICT [0,1] convex combination, 1 = perfect
     reproduction of the human anchor, 0 = flat null. NO outer ceiling divisor, NO
     g_sender/g_within guards (see module docstring).

@@ -166,7 +166,7 @@ def test_parochialism_before_column_matches_old_formula_exactly():
 
 
 def test_parochialism_composite_is_ceiling_normalized_geom_mean():
-    # composite_core (3-facet core, 2026-07-15) must equal geom_mean of the
+    # composite_core (3-facet core) must equal geom_mean of the
     # THREE ceiling-normalized facets F1/F2/F3 -- F4 (invariance) is DROPPED
     # from the product (inert: var 6.7e-4, drop-one Spearman 0.992 vs the old
     # 4-facet composite, rho=1.0 dup of the retired f_categorical) and is

@@ -1,7 +1,7 @@
 """Hermetic tests for AzureAnthropicClient (llm/client.py) -- no live key, no network.
 
 Claude models served through the SAME Azure resource as AzureOpenAIClient, via
-Anthropic's native Messages API passthrough (Khang, 2026-07-15). Covers:
+Anthropic's native Messages API passthrough . Covers:
   * base_url/api_key construction hits the Azure "/anthropic" path with x-api-key
     (the Anthropic SDK's default header) -- never the OpenAI-style "api-key" header.
   * complete_batch defaults to the SYNC fallback (Batches API status unverified on

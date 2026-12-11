@@ -1,6 +1,6 @@
 """
 Hermetic tests for `runner.reparse` -- the post-hoc re-parse
-recovery tool (2026-07-17, corrected-3-game-sweep parse-failure scan).
+recovery tool (corrected-3-game-sweep parse-failure scan).
 
 Herrmann fixtures use synthetic-but-schema-accurate rows (the exact keys
 `games.records.herrmann_record` emits); the RAW TEXT payloads reuse the same
@@ -101,7 +101,7 @@ class TestHerrmannCleanlyRecoverable:
         # reflected the fallback, which the post-hoc value-recovery cannot
         # undo) -- so this group IS contaminated and DOES need a re-run,
         # despite the values themselves being fully post-hoc recoverable.
-        # (2026-07-17 correction: this was the exact undercount the prior
+        # ( correction: this was the exact undercount the prior
         # `needs_rerun = corrupted_groups > 0` logic missed.)
         path = tmp_path / "herrmann_checkpoint.jsonl"
         rows = [_herrmann_row(group="Boston-g0", period=p, contribution=None,
@@ -214,7 +214,7 @@ class TestCoopGamesAlwaysCleanlyRecoverable:
         assert rec.needs_rerun is False
 
     def test_model_name_extracted_from_nested_checkpoint_path(self, tmp_path):
-        # The REAL csb_sweep_out layout (2026-07-17 correction): every model's
+        # The REAL the run output directory layout ( correction): every model's
         # coop checkpoint is literally named "{game}_checkpoint.jsonl" -- the
         # model name is NOT in the filename at all, only in the grandparent
         # directory (<model>/seed_N/{game}_checkpoint.jsonl), mirroring
@@ -231,7 +231,7 @@ class TestCoopGamesAlwaysCleanlyRecoverable:
 
 class TestCoopDiscovery:
     def test_discover_coop_files_finds_nested_checkpoint_layout(self, tmp_path):
-        # 2026-07-17 correction: the prior glob (flat "{game}_*.jsonl" only)
+        # correction: the prior glob (flat "{game}_*.jsonl" only)
         # silently found ZERO files against the real per-model/seed_N sweep
         # layout -- a green-and-empty result. This is the regression guard.
         model_dir = tmp_path / "qwen2.5-3b-instruct" / "seed_0"
@@ -282,13 +282,13 @@ class TestRecoveryProperties:
 
 
 class TestCombinedRecordsFileDiscovery:
-    """2026-07-17 (post-D-070) correction: the CURRENT `runner.run`
+    """ (post-) correction: the CURRENT `runner.run`
     sweep entrypoint (the disk-full-incident fix's write-then-rename combined
     artifact) writes ONE `records.jsonl`/`records.jsonl.gz` per seed dir with
     ALL 3 games merged (a `"game"` key on every row), not the older separate
     `{game}_checkpoint.jsonl` per-game files this module's discovery/recovery
-    logic was built against. Against the REAL current `csb_sweep_out`, most
-    models (e.g. osim-4b-mid -- the flagship case that motivated D-069's
+    logic was built against. Against the REAL current `the run output directory`, most
+    models (e.g. osim-4b-mid -- the flagship case that motivated 's
     parser fix in the first place) have ONLY this combined layout -- the old
     discovery silently found ZERO rows for them (green-and-empty, exactly the
     failure mode the charter's "surface, never silently drop" guards
@@ -368,7 +368,7 @@ class TestBuildRecoveryTableCombinedFormat:
         assert rec.needs_rerun is False   # single-shot game, never needs a re-run
 
     def test_no_double_counting_when_legacy_checkpoint_and_combined_coexist(self, tmp_path):
-        # REAL landmine (found live against csb_sweep_out/qwen3.5-4b): a
+        # REAL landmine (found live against the run output directory/qwen3.5-4b): a
         # model's seed dir can carry BOTH the old `herrmann_checkpoint.jsonl`
         # (written incrementally during the run) AND the new combined
         # `records.jsonl` (the finalized write-then-rename artifact) -- same
@@ -388,7 +388,7 @@ class TestBuildRecoveryTableCombinedFormat:
 
 
 class TestRewriteCombinedFile:
-    """2026-07-18 offline write-back task -- rewrite `outcome`/decision
+    """ offline write-back task -- rewrite `outcome`/decision
     fields IN PLACE for previously-failed rows only, preserving row count,
     row order, and every other field."""
 

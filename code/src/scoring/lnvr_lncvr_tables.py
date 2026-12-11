@@ -4,11 +4,11 @@ meta-analytic combine (inverse-variance random-effects, DerSimonian-Laird) as th
 headline pool -- alongside the legacy unweighted over-country mean for the robustness
 comparison.
 
-WHAT CHANGED (operator decision, 2026-07-29):
+WHAT CHANGED (operator decision):
   * The HEADLINE combine over countries is inverse-variance RANDOM-EFFECTS pooling
     (DerSimonian-Laird tau^2), reported for BOTH Glass's Delta and lnVR. The old unweighted
     over-country mean is retained for the empirical unweighted-vs-pooled robustness check.
-  * (2026-07-30) The pooling is now performed by the validated library implementation
+  * The pooling is now performed by the validated library implementation
     `statsmodels.stats.meta_analysis.combine_effects(method_re="dl")` -- NOT the previous
     hand-rolled closed form. metafor is R-only and our stack is Python; statsmodels is the
     in-stack DL equivalent (operator-approved, no rpy2/R). We still compute the per-country

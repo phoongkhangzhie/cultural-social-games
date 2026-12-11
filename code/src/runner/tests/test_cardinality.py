@@ -8,7 +8,7 @@ Design numbers asserted here trace to:
   * Herrmann: 14 pools x 17 groups/pool x 4 agents/group x 10 rounds x 2 conditions
     = 19040 -- `build_scores.py`'s own frozen `HFS_MIN_RECORDS` constant (the SAME
     number the existing landscape-completeness gate already uses).
-  * Parochialism: DEFAULTS (2026-07-16, DECIDED, paper-faithful) -- self-nation
+  * Parochialism: DEFAULTS (DECIDED, paper-faithful) -- self-nation
     roster = the retained 40 IVS-seedable nations (`parochialism_nations()`);
     partner-nation roster = the 15-nation STAND-IN (`default_partner_nations()`,
     flagged pending a Romano-SI faithfulness pass, NOT self==partner). Per
@@ -47,7 +47,7 @@ def test_parochialism_partner_stand_in_roster_is_15_nations():
 
 
 def test_parochialism_self_roster_defaults_to_retained_40():
-    """2026-07-16 DECIDED: the default self-nation roster is the retained 40
+    """ DECIDED: the default self-nation roster is the retained 40
     (`parochialism_nations()`, == `personas.codebook.PAROCHIALISM_SOURCES`'s
     40 keys), NOT the narrower 15-nation partner-stand-in set."""
     self_nations = parochialism_nations()
@@ -77,7 +77,7 @@ def test_parochialism_cardinality_matches_hand_derivation():
 
 
 def test_parochialism_self_eq_partner_40_is_rejected_but_computable():
-    """2026-07-16: Khang explicitly REJECTED self==partner==40 (all-pairs) as an
+    """: explicitly REJECTED self==partner==40 (all-pairs) as an
     over-specification error -- Romano's real design draws the out-nation partner
     from a LIMITED set, not from every retained self-nation. This function can still
     COMPUTE that (rejected) reading via an explicit `partner_nations=nations`
@@ -97,7 +97,7 @@ def test_stereotype_recall_cardinality_matches_hand_derivation():
     assert len(self_nations) == 5
     assert len(partner_nations) == 6
     # records = 5 self-nations x 20 personas/nation x 6 partners x 2 stages
-    # (Israel receiver-only, confirmed 2026-07-16 matching the wired code)
+    # (Israel receiver-only, confirmed matching the wired code)
     expected = 5 * N_PER_NATION * 6 * 2
     assert expected == 1200
     assert stereotype_cardinality() == expected
@@ -187,7 +187,7 @@ def test_romano_retained_self_roster_is_40_nations_sum_17599():
 
 
 # --------------------------------------------------------------------------------- #
-# FULL REPLICATION PER SEED (2026-07-17, Khang's design change): the coop games now
+# FULL REPLICATION PER SEED (design change): the coop games now
 # get the FULL real per-nation N per seed (romano_full_n/dorrough_full_n, undivided),
 # matching Herrmann's own always-full-replication behavior (HERRMANN_N_PER_POOL_REAL).
 # n_seeds dropped 5 -> 3. These tests assert the REAL launch-default per-seed
@@ -223,8 +223,8 @@ def test_herrmann_full_replication_cardinality_per_seed_unchanged():
 
 def test_full_sweep_real_launch_default_per_seed_and_per_model_total_seed0_only():
     """The authoritative real-launch-default records/seed across all 3 games,
-    and the per-model total at the seed-0-ONLY default (2026-07-20, Khang: seeds
-    1-2 DROPPED; superseded the 2026-07-17 n_seeds=3 default)."""
+    and the per-model total at the seed-0-ONLY default (: seeds
+    1-2 DROPPED; superseded the n_seeds=3 default)."""
     herrmann = herrmann_cardinality(n_per_pool=HERRMANN_N_PER_POOL_REAL)
     paro = parochialism_cardinality(n_per_nation=romano_full_n())
     stereo = stereotype_cardinality(n_per_nation=dorrough_full_n())

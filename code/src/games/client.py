@@ -82,7 +82,7 @@ class VLLMServerClient:
         self.max_retries = max_retries
         self.base_delay = base_delay
         self.client = OpenAI(api_key=api_key, base_url=base_url)
-        # RUN-CONFIG policy (2026-07-16, per-family thinking/system-fold/output-channel --
+        # RUN-CONFIG policy (per-family thinking/system-fold/output-channel --
         # methodology/thinking-mode-policy.md). INJECTED by the caller (defaults to a no-op
         # policy, not auto-resolved from `model`, so this constructor stays usable with any
         # placeholder model name -- see `_NEUTRAL_RUN_CONFIG` above).
@@ -93,7 +93,7 @@ class VLLMServerClient:
         from openai import APIConnectionError, APIStatusError
         if self.run_config.system_fold:
             messages = fold_system_messages(messages)
-        # min_max_tokens floor (2026-07-22, falcon-h1r-7b dry-run fix, D-090): a family
+        # min_max_tokens floor (falcon-h1r-7b dry-run fix): a family
         # whose reasoning trace can't be disabled/minimized any other way needs a bigger
         # generation budget than the call site's own default -- ONE choke point
         # (`_call` is what every one of this client's three public methods routes
@@ -230,7 +230,7 @@ def _max_num_batched_tokens_from_serve_flags(cfg: RunConfig) -> "int | None":
 
 def _reasoning_parser_plugin_from_serve_flags(cfg: RunConfig) -> "str | None":
     """Same extraction as `_reasoning_parser_from_serve_flags`, for the
-    `--reasoning-parser-plugin <file>` flag (2026-07-19, offline-plugin fix).
+    `--reasoning-parser-plugin <file>` flag (offline-plugin fix).
     Only families that need a custom parser plugin (nemotron3nano's
     "nano_v3") carry this flag in `serve_flags`; every other family's
     `serve_flags` has no `--reasoning-parser-plugin` entry, so this returns
@@ -243,7 +243,7 @@ def _reasoning_parser_plugin_from_serve_flags(cfg: RunConfig) -> "str | None":
     return None
 
 
-# Concurrency ceiling default (2026-07-19, Khang's spec refinement): the SERVER
+# Concurrency ceiling default (spec refinement): the SERVER
 # path is bottlenecked at 32 concurrent requests (VLLMServerClient's
 # ThreadPoolExecutor `max_workers=32`), far below GPU capacity. The offline
 # engine has no such artificial cap -- `max_num_seqs` is vLLM's own scheduler
@@ -255,7 +255,7 @@ def _reasoning_parser_plugin_from_serve_flags(cfg: RunConfig) -> "str | None":
 # than the GPU can hold. The env knob (VLLM_MAX_NUM_SEQS, already read by
 # VLLMBatchClient) lets a launch dial this down for a big-model x long-context
 # combination that shows KV thrashing (e.g. the 70Bs at herrmann's
-# max_model_len=28672, 2026-07-20 -- raised from 16384 to fix the rich-persona
+# max_model_len=28672, -- raised from 16384 to fix the rich-persona
 # context-overflow regression, see run_full.py's GAME_MAX_MODEL_LEN_DEFAULTS
 # comment; concurrency headroom on H200 tp2 drops from ~21 to ~12 sequences
 # at the new value, still feasible, just lower throughput -- VLLM_MAX_NUM_SEQS
@@ -320,7 +320,7 @@ class VLLMOfflineClient:
             # entirely (mirrors VLLMBatchClient's own `llm=` seam one level up).
             self._batch = batch_client
         else:
-            # Resolution order (2026-07-19 spec refinement): explicit constructor
+            # Resolution order ( spec refinement): explicit constructor
             # arg -> VLLM_MAX_NUM_SEQS env var (same var VLLMBatchClient itself
             # reads) -> _DEFAULT_OFFLINE_MAX_NUM_SEQS (512, NOT vLLM's own 256
             # default -- see the constant's docstring for the concurrency
@@ -362,7 +362,7 @@ class VLLMOfflineClient:
         """Exact mirror of `VLLMServerClient._parse`'s field mapping + output_channel
         logic, applied to a vLLM `RequestOutput` instead of an OpenAI `ChatCompletion`.
 
-        Reasoning-model split (2026-07-20, offline nemotron fix -- same root
+        Reasoning-model split (offline nemotron fix -- same root
         cause as `llm.vllm_backend._map_outputs`, see its docstring):
         `complete_conversation_batch` below calls `self._batch.llm.chat(...)`
         DIRECTLY rather than through `VLLMBatchClient.complete_batch` (a
@@ -374,7 +374,7 @@ class VLLMOfflineClient:
         the same defensive no-op it always was -- `CompletionOutput` never
         actually carries that attribute for the offline engine).
 
-        gpt-oss special-case (2026-07-21, D-088 root-cause fix -- same root
+        gpt-oss special-case (root-cause fix -- same root
         cause as `llm.vllm_backend._map_outputs`, see `_extract_gptoss_
         content`'s docstring): `GptOssReasoningParser.extract_reasoning`
         unconditionally raises `NotImplementedError` -- calling it the same
@@ -451,7 +451,7 @@ class VLLMOfflineClient:
         if not convos:
             return results
 
-        # min_max_tokens floor (2026-07-22, falcon-h1r-7b dry-run fix, D-090) -- see
+        # min_max_tokens floor (falcon-h1r-7b dry-run fix) -- see
         # VLLMServerClient._call's identical comment; no-op unless the family sets it.
         max_tokens = effective_max_tokens(self.run_config, max_tokens)
         sp = self._batch._make_params(temperature, max_tokens)

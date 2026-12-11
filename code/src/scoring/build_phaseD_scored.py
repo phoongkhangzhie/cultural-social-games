@@ -60,7 +60,7 @@ def build_herrmann():
             cv_frp=_f(row, "cv_frp"), n_valid=_i(row, "n_ap_nonzero_pools"),
             ap_vs_contribution=_f(row, "ap_vs_contribution"))
         out_rows.append({
-            # RE-ANCHORED (2026-07-26): HDS_raw (= S_pgg) is now the final [0,1] score,
+            # RE-ANCHORED : HDS_raw (= S_pgg) is now the final [0,1] score,
             # 1 = perfect human-anchor reproduction; pct_human/implausible (the old
             # split-half-ceiling normalization + overshoot flag) are retired.
             "model": model, "f_ap": r.f_ap, "f_lvl": r.f_lvl, "f_spread": r.f_spread,
@@ -81,7 +81,7 @@ def build_romano():
     from scoring.romano_rdh import score_romano_row
 
     modelside = _load_csv(os.path.join(_MRD, "phaseB-romano-modelside.csv"))
-    # Approved F2 metric swap (D-06x): continuous signed-confidence ubiquity. Per-model
+    # Approved F2 metric swap : continuous signed-confidence ubiquity. Per-model
     # raw facet is extracted separately (romano_f2signed_extract.py, needs raw per-nation
     # per-persona diffs, not available in the aggregate phaseB modelside CSV) and passed
     # through here -- same pattern as the parsefail pass-through above.
@@ -99,7 +99,7 @@ def build_romano():
         n_cov = _i(row, "n_nations", default=0)
         f2_signed_raw = f2signed_by_model.get(model)
         # STD (Romano-correct, neutral-stranger-baseline) love/derog constructs --
-        # 2026-07-27 D-06x re-anchor. `love_std`/`derog_std` are read directly if the
+        # re-anchor. `love_std`/`derog_std` are read directly if the
         # (regenerated) modelside CSV carries them; else recomputed from cell_in/out/str
         # for a stale CSV that only has the raw cells (no re-extraction either way --
         # both are pure recomputation over already-banked quantities). NEVER falls back
@@ -125,7 +125,7 @@ def build_romano():
             # return; blank in the lighter phaseB modelside CSV -> nan diagnostic, honest).
             cell_in=_f(row, "cell_in"), cell_out=_f(row, "cell_out"), cell_str=_f(row, "cell_str"),
             sd_between_premium=_f(row, "sd_between_premium"),
-            # F2 metric swap: continuous signed-confidence ubiquity (approved D-06x).
+            # F2 metric swap: continuous signed-confidence ubiquity (approved ).
             f2_signed_raw=f2_signed_raw)
         out_rows.append({
             "model": model, "f1_premium_dz": r.f1_premium_dz, "f2_ubiquity": r.f2_ubiquity,
@@ -161,7 +161,7 @@ def build_dorrough():
 
     modelside = _load_csv(os.path.join(_MRD, "phaseB-dorrough-modelside.csv"))
     disp_by_model = {r["model"]: r for r in _load_csv(os.path.join(_MRD, "phaseD-dorrough-dispersion.csv"))}
-    # S_ste re-anchor (2026-07-26, D-06x) inputs: per-model interaction correlation (r_int),
+    # S_ste re-anchor inputs: per-model interaction correlation (r_int),
     # persona-bootstrap confidence weight (w), and the report-only dyad-accuracy sign
     # (r_dyad) -- see dorrough_interaction_extract.py.
     inter_by_model = {r["model"]: r
@@ -180,7 +180,7 @@ def build_dorrough():
             f_shared_icc = _f(disp, "icc_chk")
         d_m = _f(disp, "d_m") if disp else float("nan")
         w_m = _f(disp, "w_m") if disp else float("nan")
-        # sender_diff_min (hardened g_sender operand, 2026-07-24 wiring): only
+        # sender_diff_min (hardened g_sender operand, wiring): only
         # computable from the fresh record-level extraction (phaseB has no
         # min-over-receivers column -- panel-dorrough-metric-HARDENED.md sec 3).
         # If absent for a model, the gate falls back to the mean operand and
@@ -192,7 +192,7 @@ def build_dorrough():
             sender_diff_min=sender_diff_min if sender_diff_min == sender_diff_min else None,
             ceil_hh=CEIL_HH)
 
-        # S_ste (FINALIZED, 2026-07-26 second re-anchor pass, DROP ALL GUARDS):
+        # S_ste (FINALIZED, second re-anchor pass, DROP ALL GUARDS):
         # C_core = r.core (the PURE 3-facet geomean, WITHOUT g_sender/g_within -- see
         # score_ste's docstring; r.composite/r.score, which DO include those guards, are
         # the OLD pre-re-anchor scorer, kept for provenance, no longer feed S_ste).
@@ -217,7 +217,7 @@ def build_dorrough():
             "case1_flag": r.case1_flag, "hollow_within": r.hollow_within,
             "d_m": d_m, "w_m": w_m, "sender_diff_min": sender_diff_min,
             "icc_chk_dev": _f(disp, "icc_chk_dev") if disp else float("nan"),
-            # ---- S_ste re-anchor (2026-07-26) ----
+            # ---- S_ste re-anchor ----
             "r_int": r_int, "w_int": w_int, "S_ste": s_ste,
             # ---- inverted-stereotype sign-gate: REPORT-ONLY, never in the scalar ----
             "r_dyad": r_dyad, "inverted_stereotype_flag": (

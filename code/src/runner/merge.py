@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-Merge job (2026-07-18, game-split scope addition): reassembles the combined
+Merge job (game-split scope addition): reassembles the combined
 `records.jsonl` + `run_manifest.json` a model's directory needs for
 `sanity_check.py`/scoring, from the per-game outputs written by 3 CONCURRENT
 single-game `run_full.py --games <one game>` jobs (herrmann-job,
 parochialism-job, stereotype_recall-job -- one GPU allocation each, its own
 DP fan-out, its own PORT).
 
-Rationale: running the 3 games as separate concurrent SLURM jobs (rather than
+Rationale: running the 3 games as separate concurrent the batch scheduler jobs (rather than
 sequentially in one job) lets each game's own DP-fan-out finish that game as
 fast as its own GPU allocation allows -- the whole model's wall clock is then
 the SLOWEST of the 3 games, not their sum, freeing the model's disk footprint
-sooner (Khang's directive: disk-quota-bound, GPU-rich, minimize wall-clock
+sooner ( directive: disk-quota-bound, GPU-rich, minimize wall-clock
 per model).
 
 Row ORDER in the merged records.jsonl is NOT guaranteed to match a sequential
@@ -41,7 +41,7 @@ import re
 
 ALL_GAMES = ("herrmann", "parochialism", "stereotype_recall")
 
-# Shard-aware discovery (2026-07-18, application-level sharding -- supersedes
+# Shard-aware discovery (application-level sharding -- supersedes
 # the abandoned vLLM `--data-parallel-size` fan-out; see `runner/run_full.py`'s
 # module docstring): a game may now land as EITHER a single bare
 # `<game>_records.jsonl`/`_manifest.json` pair (unsharded, the original
@@ -88,7 +88,7 @@ def _discover_shard_record_paths(seed_out_dir: str, game: str) -> list[str]:
 def _load_game(seed_out_dir: str, game: str) -> tuple[list[dict], dict]:
     """Loads one game's records + a per-game manifest dict, transparently
     handling EITHER the unsharded bare-file contract OR the sharded
-    multi-file contract (2026-07-18, application-level sharding) -- the
+    multi-file contract (application-level sharding) -- the
     caller (`merge_one_seed`) never needs to know which one it got; the
     returned manifest has the SAME shape either way (`n_records[game]`,
     `total`, `wall_clock_s`, `token_totals`, `branch`, `git_sha`,
@@ -168,7 +168,7 @@ def _load_game(seed_out_dir: str, game: str) -> tuple[list[dict], dict]:
 
 def merge_one_seed(seed_out_dir: str, *, games: tuple = ALL_GAMES) -> dict:
     """Reads each game in `games` from `seed_out_dir` -- either its bare
-    `<game>_records.jsonl`/`_manifest.json` pair, or (2026-07-18,
+    `<game>_records.jsonl`/`_manifest.json` pair, or (
     application-level sharding) its `<game>_shard<i>of<N>_records.jsonl`/
     `_manifest.json` shard set, transparently via `_load_game` -- writes the
     combined `records.jsonl` + per-seed `run_manifest.json` there, and

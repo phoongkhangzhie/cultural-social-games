@@ -1,6 +1,6 @@
-"""Hermetic tests for `runner.provenance` -- no GPU/nvidia-smi/SLURM needed
+"""Hermetic tests for `runner.provenance` -- no GPU/nvidia-smi/the batch scheduler needed
 (monkeypatches the capture helpers), asserting the manifest always carries the
-fields Khang required for sweep reproducibility (tp, GPU node+type, max_model_len,
+fields required for sweep reproducibility (tp, GPU node+type, max_model_len,
 vLLM version, resolved run_config policy)."""
 import sys
 import os
@@ -31,7 +31,7 @@ def test_hardware_provenance_captures_all_required_fields(monkeypatch):
 
 
 def test_hardware_provenance_surfaces_unavailable_fields_not_silently(monkeypatch):
-    # Simulate a non-SLURM / non-GPU host where nvidia-smi/hostname both fail --
+    # Simulate a non-the batch scheduler / non-GPU host where nvidia-smi/hostname both fail --
     # the manifest must record None + surface it, never fabricate a value.
     monkeypatch.setattr("runner.provenance.capture_gpu_node", lambda: None)
     monkeypatch.setattr("runner.provenance.capture_gpu_type", lambda: None)

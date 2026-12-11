@@ -215,14 +215,14 @@ SOURCE_ITEMS: dict[str, set] = {
                 "just_fare", "just_taxes", "just_bribe"},          # no trust battery, no benefits
     "WVS4": {"generalized_trust", "just_benefits", "just_fare", "just_bribe"},  # no trust, no institutions, no taxes
     # WVS6 (2010-2014) / WVS7 (2017-2022): VERIFIED against Trends_VS_1981_2022 the same way
-    # as WVS5 (2026-07-13 audit, national-parochialism-dissociation + stereotype-recall
+    # as WVS5 ( audit, national-parochialism-dissociation + stereotype-recall
     # pre-registrations). The PRIMARY_SEED battery is present for these waves generally;
     # per-nation exceptions (e.g. Germany/WVS6 lacks just_taxes for that country-wave cell
     # specifically -- F116 is 100% missing for DEU/wave6 though present for every other
     # audited nation at wave6) are NOT a source-wide gap and are absorbed by the existing
     # available-case policy (respondent-level None, never imputed) -- no code change needed.
     #
-    # CORRECTION (persona-redesign availability-map.md Correction 1, 2026-07-20):
+    # CORRECTION (persona-redesign availability-map.md Correction 1):
     # the trust battery (D001_B, G007_18/34/35/36_B) + institutional confidence
     # (E069_06/17) are NOT WVS5-only, as this dict previously (wrongly) implied
     # by omission -- they are present in WVS6/WVS7 at 0.9-1.0 on nearly every
@@ -236,14 +236,14 @@ SOURCE_ITEMS: dict[str, set] = {
              "trust_family", "trust_neighborhood", "trust_strangers",
              "trust_other_religion", "trust_other_nationality", "conf_police", "conf_courts"},
     # EVS2017/EVS2018 (ZA7503_v3-0-0, filtered by S020 year, not S002VS -- that trend
-    # column is WVS-only): VERIFIED for Switzerland/Denmark/Belarus (2026-07-13 audit).
+    # column is WVS-only): VERIFIED for Switzerland/Denmark/Belarus ( audit).
     # Unlike EVS2008, the 2017/2018 EVS wave DOES carry just_benefits (F114A) -- checked
     # per-nation, not assumed.
     "EVS2017": {"generalized_trust", "just_benefits", "just_fare", "just_taxes", "just_bribe"},
     "EVS2018": {"generalized_trust", "just_benefits", "just_fare", "just_taxes", "just_bribe"},
     # EVS2020 (ZA7503, S020=2020): Portugal's EVS-5 fieldwork year. VERIFIED full 5/5
     # primary battery on the real .dta (Portugal n=1215, all primary items >0.97
-    # non-missing; 2026-07-14 audit for the 40-nation parochialism roster).
+    # non-missing; audit for the 40-nation parochialism roster).
     "EVS2020": {"generalized_trust", "just_benefits", "just_fare", "just_taxes", "just_bribe"},
 }
 
@@ -357,7 +357,7 @@ def simulated_pools() -> list[str]:
 # wave is DROPPED (status="dropped") -- the same rule that dropped Muscat/Riyadh
 # from the original 14 Herrmann pools for lacking WVS5 coverage.
 #
-# Coverage audited directly against the .dta files (2026-07-13; see DEVLOG.md /
+# Coverage audited directly against the .dta files (see DEVLOG.md /
 # the engineer's PR self-review for the full per-nation non-missing-rate table).
 # --------------------------------------------------------------------------- #
 
@@ -369,7 +369,7 @@ def simulated_pools() -> list[str]:
 # generalized_trust + just_bribe survive (2/5 PRIMARY_SEED items). No WVS5/6/7 or
 # EVS row exists for Israel (S003=376) in either .dta at all. DROPPED per the
 # frozen rule; flagged loudly -- this weakens F1/F3 (Israel anchors the "expected
-# least, transfers most" arm of the human falsifier) and needs Khang's read on
+# least, transfers most" arm of the human falsifier) and needs read on
 # whether an out-of-project microdata source for Israel is worth chasing.
 DORROUGH6_SOURCES: dict[str, PoolSource] = {
     "Germany":        PoolSource("Germany",        276, "WVS6", "included",
@@ -384,7 +384,7 @@ DORROUGH6_SOURCES: dict[str, PoolSource] = {
                                   "from). Still usable as a PARTNER-LABEL nation (the string "
                                   "'Israel' shown to a seeded agent) -- a partner needs no "
                                   "microdata. Do not drop Israel from the partner roster; "
-                                  "see dorrough6_partner_nations() (fixed 2026-07-14: dropping "
+                                  "see dorrough6_partner_nations (fixed : dropping "
                                   "Israel from both sides collapsed the human expectation<->"
                                   "behaviour falsifier from rho=-0.49 to rho=-0.10)."),
     "Japan":          PoolSource("Japan",            392, "WVS6", "included", "WVS6 n=2443, full 5/5 coverage"),
@@ -405,7 +405,7 @@ def dorrough6_partner_nations() -> list[str]:
     partner needs no IVS microdata, only a label string (`games.coop_game`/
     `games.coop_prompt` accept and render any nation string). Israel is
     INCLUDED here even though it's excluded from `dorrough6_nations()` (the
-    seedable self-nation set) -- fixed 2026-07-14 per Ada's fit-check on PR
+    seedable self-nation set) -- fixed per Ada's fit-check on PR
     #134: dropping Israel from both the self- and partner-roster gutted the
     human expectation<->behaviour falsifier (rho=-0.49 full 6 -> rho=-0.10
     without Israel). Preserves the original Dorrough & Glockner 6-nation order."""
@@ -426,8 +426,8 @@ def dorrough6_partner_nations() -> list[str]:
 
 # --- Parochialism (national-parochialism-dissociation), target wave WVS7 ---
 # The roster is Romano et al.'s FULL anchored set: every nation with BOTH a Romano
-# cooperation baseline (Dec 2018 fieldwork) AND a time-matched IVS seed (Khang's
-# call, 2026-07-14). That is 40 of Romano's 42 -- Panama (no IVS seed) and South
+# cooperation baseline (Dec 2018 fieldwork) AND a time-matched IVS seed (
+# call). That is 40 of Romano's 42 -- Panama (no IVS seed) and South
 # Africa (only a pre-2017 wave) are the two Romano nations dropped for lacking a
 # time-matched seed. Supersedes the inherited 13-nation set (the 13 Herrmann-
 # seedable pools), which mixed 9 Romano-anchored nations with 4 prediction-only
@@ -439,7 +439,7 @@ def dorrough6_partner_nations() -> list[str]:
 # 2017+ WVS wave; else the nation's EVS-5 (2017-2020) round for European nations
 # absent from WVS7 (Finland/Hungary/Italy/Poland/Portugal/Spain/Sweden).
 #
-# EVERY (nation, wave) cell audited directly against the real .dta (2026-07-14;
+# EVERY (nation, wave) cell audited directly against the real .dta (
 # see /private scratch audits reproduced in the coverage report / DEVLOG):
 # ISO code == S003 value label, n, and PRIMARY_SEED coverage checked per cell,
 # NOT assumed from the wave label. ALL 40 carry the FULL 5/5 primary battery
@@ -460,7 +460,7 @@ def dorrough6_partner_nations() -> list[str]:
 #
 # Old-13 nations REMOVED (no Romano baseline -> prediction-only, out of scope for
 # the anchored roster): Switzerland (756), Denmark (208), Belarus (112),
-# Ukraine (804). Documented here rather than silently dropped (charter §2).
+# Ukraine (804). Documented here rather than silently dropped.
 PAROCHIALISM_SOURCES: dict[str, PoolSource] = {
     # --- 33 nations resolving directly to WVS7 (Trends_VS S002VS==7) ---
     "Argentina":      PoolSource("Argentina",      32, "WVS7", "included", "WVS7 (2017) n=1003, full 5/5"),

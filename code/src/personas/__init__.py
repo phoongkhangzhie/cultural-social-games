@@ -22,7 +22,7 @@ Reading order for a newcomer:
 Design invariants, enforced by tests:
   * anti-circularity: no behavioural field exists, and no outcome term appears
     in any seed;
-  * the persona states its own nationality (2026-07-20 change): `include_label`
+  * the persona states its own nationality ( change): `include_label`
     selects WHICH nationality is shown, true or swapped, never whether it shows.
     The swapped-label arm is a mechanism control, not the headline condition.
     This concerns the persona's OWN nationality; suppressing the *partner's*

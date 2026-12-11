@@ -11,7 +11,7 @@ Herrmann, 40-self-nation/real-per-nation-N parochialism (partner drawn from Roma
 fixed 15/16-available Outgroup-1/2 roster), 5-self-nation/real-per-nation-N/6-partner
 stereotype-recall.
 
-Multi-seed (2026-07-16, Khang's correction): temperature stays 0 (greedy, required for
+Multi-seed (correction): temperature stays 0 (greedy, required for
 eval reproducibility) -- so the per-seed axis is NOT a generation-sampling seed, it is the
 GAME RNG seed already threaded through `HerrmannGame(seed=...)`/`build_paro_sample_full
 (seed=...)`/`build_stereo_sample_full(seed=...)`: persona subsampling, Herrmann group
@@ -20,7 +20,7 @@ design instantiation at temp=0. ONE server launch drives ALL requested seeds (no
 restart-per-seed cost); each seed's records/checkpoint/seed-manifest/provenance land in
 their own `<out-dir>/seed_<n>/` subdir.
 
-S1/S2 fix (2026-07-16, faithfulness-panel BLOCKING): the per-nation/per-city N is now
+S1/S2 fix (faithfulness-panel BLOCKING): the per-nation/per-city N is now
 the REAL, non-uniform table from each paper's own SI/SOM by default (`full_scale.
 HERRMANN_N_PER_POOL_REAL`, `romano_full_n`, `dorrough_full_n`) -- a bare
 invocation with no `--n-per-*` flags no longer silently uses a uniform placeholder.
@@ -28,7 +28,7 @@ Parochialism and stereotype_recall get SEPARATE per-nation tables/flags (`--n-pe
 nation-paro*` / `--n-per-nation-stereo*`) -- the two papers disagree on N for the 5
 overlapping nations.
 
-Full replication per seed, ALL THREE games (2026-07-17, Khang's design change,
+Full replication per seed, ALL THREE games (design change,
 supersedes the Framing-2 `round(real_N / n_seeds)` aggregate-match): every seed
 draws the FULL real per-nation/per-city N -- consistent with Herrmann, which was
 always full-replication-per-seed. `--seeds` remains CONFIGURABLE; the FROZEN
@@ -39,20 +39,20 @@ seeds. `romano_full_n`/`dorrough_full_n` no longer take an `n_seeds` parameter
 persona-subsample draw (WHICH respondents) varies by seed.
 
 One process = one (model, game-subset, shard) combination. Intended to be launched
-from a per-model SLURM job (`code/run_full_model.sbatch`) that already picked the
+from a per-model the batch scheduler job (`code/run_full_model.sbatch`) that already picked the
 conda env by family and the node/GPU by the sphinx-then-jag[32-39] policy; this
 script itself only drives the already-selected GPU, launches ONE plain tp-only
 vLLM server, runs the requested game(s) at full scale for every requested seed,
 writes a provenance manifest per seed, and tears the server down once.
 
-Application-level sharding (2026-07-18, `--shard-index`/`--shard-count`) --
+Application-level sharding (`--shard-index`/`--shard-count`) --
 REPLACES an abandoned vLLM `--data-parallel-size` DP fan-out design from
 earlier the same day: a DP>1 server never reached `wait_ready`'s ready state
 within a 1800s ceiling on this cluster's pinned vLLM 0.19.0 (confirmed live:
 qwen3.5-4b's DP=1 herrmann run completed in 22m36s; the SAME model's DP=4 run
 never came up within the remaining time budget) -- a single-node, finicky,
 unresolved readiness bug, not worth chasing further. Instead: N INDEPENDENT
-SLURM jobs per game, each a normal plain tp-only (DP=1) vLLM server -- proven
+the batch scheduler jobs per game, each a normal plain tp-only (DP=1) vLLM server -- proven
 to work -- each processing a DISJOINT SHARD of that ONE game's work, merged
 afterward (`runner.merge`). This scales past DP's old single-node
 ceiling trivially (just submit more shard jobs, spread across nodes by the
@@ -92,7 +92,6 @@ from typing import Optional
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))  # run as a script too
 
-from llm.vllm_server_launch import launch_server_for_model, wait_ready, shutdown_server
 from llm.run_config import get_run_config
 from personas.build import build_personas
 from llm.game import DEFAULT_GAME
@@ -113,7 +112,7 @@ from runner.design import (
 )
 from runner.provenance import capture_hardware_provenance
 
-# Shard = (shard_index, shard_count) -- application-level sharding (2026-07-18,
+# Shard = (shard_index, shard_count) -- application-level sharding (
 # supersedes the abandoned vLLM `--data-parallel-size` fan-out; see this
 # module's own docstring further down + `games/herrmann.py`'s dispatch_gids
 # docstring for the identity-preservation rationale). `None` (the default
@@ -121,13 +120,12 @@ from runner.provenance import capture_hardware_provenance
 # concept existed. `shard_count<=1` is normalized to `None` by `_normalize_shard`.
 Shard = Optional[tuple]
 
-# vLLM server readiness timeout (2026-07-18 port-collision incident
-# belt-and-suspenders fix, D-071 follow-on): the PRIMARY fix for shard
+# vLLM server readiness timeout ( port-collision incident
+# belt-and-suspenders fix, follow-on): the PRIMARY fix for shard
 # co-location failures is giving every shard job a unique port
 # (`submit_model_chain.sh`) -- this timeout bump is a secondary safety
 # margin for the cold-start / flashinfer-JIT case on a genuinely fresh node,
 # not a substitute for that fix. Was 1800s; widened to 2700s (45 min).
-WAIT_READY_TIMEOUT_S = 2700
 
 
 def _normalize_shard(shard_index: Optional[int], shard_count: Optional[int]) -> Shard:
@@ -159,7 +157,7 @@ def _shard_slice(items: list, shard: Shard) -> list:
     idx, cnt = shard
     return items[idx::cnt]
 
-# Canonical game order (2026-07-18, game-split scope addition) -- the ORDER a
+# Canonical game order (game-split scope addition) -- the ORDER a
 # full/sequential run has always executed them in (herrmann, parochialism,
 # stereotype_recall). `--games` (main()) defaults to this full set so the
 # existing serial single-job path is BYTE-IDENTICAL to before this change --
@@ -172,7 +170,7 @@ def _load_n_table(path):
     {"<pool_or_nation>": N, ...} -- an EXPLICIT override of the real per-city/
     per-nation table (e.g. a re-extraction, or a deliberately different design).
     None (not passed) falls through to the uniform-scalar override, then to the
-    REAL grounded table (S1 fix, 2026-07-16, faithfulness-panel: the real table
+    REAL grounded table (S1 fix, faithfulness-panel: the real table
     is now the effective LAUNCH DEFAULT, not an opt-in)."""
     if path is None:
         return None
@@ -194,7 +192,7 @@ def _default_personas_frozen() -> Optional[str]:
 
 
 def _should_force_exit_offline(backend: str, completed: bool) -> bool:
-    """Pure gate for the offline post-completion hang backstop (2026-07-19,
+    """Pure gate for the offline post-completion hang backstop (
     intermittent non-termination investigation -- see
     `_force_exit_offline_backstop`'s docstring for the full incident + root-
     cause discussion). Only ever True for `--backend offline` AND only once
@@ -206,13 +204,13 @@ def _should_force_exit_offline(backend: str, completed: bool) -> bool:
 
 
 def _force_exit_offline_backstop() -> None:
-    """Offline-backend post-completion hang backstop (2026-07-19 investigation).
+    """Offline-backend post-completion hang backstop ( investigation).
 
     Observed LIVE on the cluster: running gemma-2-27b offline (tp=2), 3 of 4
     herrmann shards finished generating -- their complete records were
     fsync'd to disk (JsonlCheckpointSink checkpoints every batch;
     `_write_jsonl_atomic` fsyncs+renames the final per-seed/per-game file) --
-    but the SLURM jobs never exited, sitting at 100% GPU for ~6 hours with
+    but the the batch scheduler jobs never exited, sitting at 100% GPU for ~6 hours with
     stdout looping "Rendering conversations 0%...5%..." / "Processed prompts
     0/N at 0.00 toks/s" forever. INTERMITTENT: the same run's gemma-4-31b
     shards completed and exited cleanly -- pointing to a race in vLLM's
@@ -235,7 +233,7 @@ def _force_exit_offline_backstop() -> None:
     multiprocessing children first (in case that alone lets a clean exit
     happen), then unconditionally `os._exit(0)` -- skips atexit handlers,
     child-process joins, and GC `__del__` calls entirely, so a wedged vLLM
-    worker/EngineCore process can no longer hold this job's SLURM allocation
+    worker/EngineCore process can no longer hold this job's the batch scheduler allocation
     open for hours after the real work is done."""
     for child in multiprocessing.active_children():
         try:
@@ -255,12 +253,12 @@ def _force_exit_offline_backstop() -> None:
 
 def resolve_n_tables(args) -> tuple:
     """(n_per_nation_paro, n_per_nation_stereo, n_per_pool) -- S1/S2 resolution
-    (2026-07-16, faithfulness-panel BLOCKING): explicit table file > explicit
+    (faithfulness-panel BLOCKING): explicit table file > explicit
     uniform scalar > the REAL grounded table (the new launch default, replacing
     the old uniform-68/20 placeholders). Parochialism and stereotype_recall
     resolve INDEPENDENTLY (S2) -- never a single shared value.
 
-    Full replication per seed (2026-07-17, Khang's design change): `romano_full_n`/
+    Full replication per seed (design change): `romano_full_n`/
     `dorrough_full_n` return each nation's FULL real N, undivided -- no longer a
     function of `len(args.seeds)` (a seed count no longer trades off per-seed N;
     see `runner.design.romano_full_n`'s docstring). `args.seeds` is still
@@ -282,7 +280,7 @@ def resolve_n_tables(args) -> tuple:
     return n_per_nation_paro, n_per_nation_stereo, n_per_pool
 
 
-# Per-game max_model_len defaults (2026-07-19, grounded in measured max
+# Per-game max_model_len defaults (grounded in measured max
 # prompt/output token counts over the full record set, tokenized with the
 # model tokenizer, chars/tok ~= 3.85):
 #   herrmann            -- max ~9,100-13,100 tokens (verbose-reasoning MoE
@@ -298,10 +296,10 @@ def resolve_n_tables(args) -> tuple:
 # default below 2048 without re-measuring (variance across the full model
 # roster + a real safety cushion, not just the single measured max).
 #
-# herrmann RAISED 16384 -> 28672 (2026-07-20, rich-persona context-overflow
+# herrmann RAISED 16384 -> 28672 (rich-persona context-overflow
 # regression fix -- see DEVLOG "HERRMANN CONTEXT-OVERFLOW REGRESSION" +
 # engineer memory "context-length regression" entry for the full writeup).
-# The 2026-07-19 measurement above was against the THIN persona; the rich
+# The measurement above was against the THIN persona; the rich
 # frozen-persona block2 (sociodemographic + Inglehart-Welzel value block +
 # anthropological frame + perspective closer, personas/render.py) is a
 # much longer FIXED system-prompt component, and herrmann's Conversation
@@ -351,7 +349,7 @@ def resolve_n_tables(args) -> tuple:
 # SMALL shard first and inspect transport_status_c before relaunching every
 # tier.
 #
-# parochialism/stereotype_recall RAISED 2048 -> 4096 (2026-07-20, 2nd rich-
+# parochialism/stereotype_recall RAISED 2048 -> 4096 (2nd rich-
 # persona context-overflow regression -- see DEVLOG "COOP-GAME context
 # overflow" + engineer memory "coop context-overflow" entry for the full
 # writeup). The herrmann fix above did NOT touch these two games; the same
@@ -410,7 +408,7 @@ def resolve_n_tables(args) -> tuple:
 # tok) -- BUT WAS STILL INSUFFICIENT IN THE FIELD (see ROUND 2 below).
 #
 # ============================================================================
-# ROUND 2 (2026-07-20, same day): the 4096 raise above was deployed and
+# ROUND 2 (same day): the 4096 raise above was deployed and
 # VALIDATED on the cluster for most of the roster (llama-3.2-3b-instruct:
 # 100% ok on both coop games at 4096), but gemma-3-1b-it STILL showed ~48%
 # schema_error with EMPTY raw_response at the deployed (confirmed via log:
@@ -449,7 +447,7 @@ def resolve_n_tables(args) -> tuple:
 # actually staged on the cluster, which this offline measurement cannot
 # rule out without cluster access to the live model directory).
 #
-# Given this unresolved gap, per Khang's explicit direction NOT to ship
+# Given this unresolved gap, per explicit direction NOT to ship
 # another tight, analytically-derived number that could fail a 3rd time:
 # 16384 -- the SAME value already validated in production for herrmann
 # (28672 is bigger still, so 16384's KV/throughput profile is already proven
@@ -476,7 +474,7 @@ def resolve_n_tables(args) -> tuple:
 # every game `run_full.py` can launch. `code/run_games_array.sbatch` /
 # `code/src/run_cooperation.py` is a SEPARATE, apparently-unused driver for
 # these same two games (its own `--max-model-len` CLI default is `None` --
-# "unbounded", per that file's own comment) -- flagged for Khang/hub, not
+# "unbounded", per that file's own comment) -- flagged for /hub, not
 # touched here (out of this task's named scope: `run_full.py`'s
 # GAME_MAX_MODEL_LEN_DEFAULTS is the confirmed live code path for the actual
 # rich re-run, per the exact `max_model_len_per_game=...` log line format
@@ -489,7 +487,7 @@ GAME_MAX_MODEL_LEN_DEFAULTS = {
 
 
 def resolve_max_model_len(games: tuple, args) -> tuple:
-    """(effective, per_game) -- per-game `max_model_len` resolution (2026-07-19).
+    """(effective, per_game) -- per-game `max_model_len` resolution .
 
     Priority per game (highest first):
       1. an explicit `--max-model-len-<game>` flag (`args.max_model_len_herrmann`/
@@ -560,7 +558,7 @@ def _clamp_to_native(value: int, native: int) -> int:
 def clamp_max_model_len_to_native(per_game: dict, model_path: str) -> tuple:
     """(effective, per_game) -- clamp every resolved per-game value (and the
     re-derived effective = max across them) down to the model's native context
-    (2026-07-19: the per-game defaults/overrides must ALSO clamp to native,
+    (: the per-game defaults/overrides must ALSO clamp to native,
     same as the pre-existing global-override clamp -- e.g. herrmann's 16384
     default clamps to 4096 on a 4096-native model; Romano/Dorrough's 2048
     default is a no-op on every model in the current roster, none of which has
@@ -571,7 +569,7 @@ def clamp_max_model_len_to_native(per_game: dict, model_path: str) -> tuple:
 
 
 def _herrmann_dispatch_gids(personas, seed: int, shard: Shard) -> Optional[set]:
-    """Deterministic group-gid partition for a Herrmann shard (2026-07-18,
+    """Deterministic group-gid partition for a Herrmann shard (
     application-level sharding). Runs `build_fixed_groups` a SECOND time here,
     over the identical (personas, cfg, fresh `random.Random(seed)`) inputs the
     real `HerrmannGame` construction below will ALSO run it over -- a pure,
@@ -593,8 +591,8 @@ def run_herrmann_full(client, model_name: str, *, wvs: str, evs: str, seed: int,
                       shard_index: Optional[int] = None,
                       shard_count: Optional[int] = None,
                       personas_frozen: Optional[str] = None) -> dict:
-    """`include_label` (2026-07-16, faithfulness-panel pass 3, universal-default
-    scope addition, Khang's ruling): defaults True -- the LAUNCH-PATH default
+    """`include_label` (faithfulness-panel pass 3, universal-default
+    scope addition, ruling): defaults True -- the LAUNCH-PATH default
     lives HERE, explicit in this driver function's own signature (not just
     inherited silently from `HerrmannGame`'s own class default), so a bare
     `run_full.py` invocation with no extra flags is verifiably True end-to-end
@@ -603,7 +601,7 @@ def run_herrmann_full(client, model_name: str, *, wvs: str, evs: str, seed: int,
     `HerrmannGame(..., include_label=...)` -- the actual call site that builds
     each agent's persona block (via `games.pgg_environment.build_fixed_groups`).
 
-    Mid-shard checkpoint/resume (2026-07-23, closes the 2026-07-19 gap --
+    Mid-shard checkpoint/resume (closes the gap --
     see `_run_herrmann_resumable`'s own docstring for the full design): the
     resumable UNIT here is the whole GROUP, not the persona/round -- Herrmann's
     `plan()` draws every round's display-order shuffle from ONE shared
@@ -615,7 +613,7 @@ def run_herrmann_full(client, model_name: str, *, wvs: str, evs: str, seed: int,
     is exactly what a group-level resume needs: dispatch only the NOT-yet-done
     groups from a fresh `HerrmannGame`/fresh `random.Random(seed)` pair.
 
-    `shard_index`/`shard_count` (2026-07-18, application-level sharding):
+    `shard_index`/`shard_count` (application-level sharding):
     this shard's job DISPATCHES (renders/records) only `shard_count`-th of
     the pool's groups (`_shard_slice`, interleaved `[shard_index::shard_count]`
     over the deterministic group-gid list) -- see `games/herrmann.py`'s
@@ -624,7 +622,7 @@ def run_herrmann_full(client, model_name: str, *, wvs: str, evs: str, seed: int,
     DISPATCH is filtered. `shard_count` unset/<=1 is the unsharded default,
     byte-identical to before this parameter existed.
 
-    `personas_frozen` (2026-07-20, rich-persona headline re-run task): path to
+    `personas_frozen` (rich-persona headline re-run task): path to
     `data/personas-frozen.jsonl` -- when set, personas are read back from that
     FIXED artifact (`runner.design.build_herrmann_personas_frozen`, no
     RNG, no `.dta` load) instead of drawn fresh via
@@ -663,7 +661,7 @@ def run_herrmann_full(client, model_name: str, *, wvs: str, evs: str, seed: int,
 
 
 # ---------------------------------------------------------------------- #
-# Herrmann mid-shard checkpoint/resume (2026-07-23, closes the 2026-07-19 gap
+# Herrmann mid-shard checkpoint/resume (closes the gap
 # tracked in `run_herrmann_full`'s docstring history) -- the resumable UNIT
 # here is the whole GROUP, never a partial round within a group, because
 # Herrmann's `plan()` draws every round's display-order shuffle from ONE
@@ -840,7 +838,7 @@ def _run_herrmann_resumable(client, personas, *, model_name: str, seed: int,
 
 
 # ---------------------------------------------------------------------- #
-# Mid-shard checkpoint/resume (2026-07-19, offline-backend stop/resume task) --
+# Mid-shard checkpoint/resume (offline-backend stop/resume task) --
 # 2-turn games only (parochialism/stereotype_recall).
 #
 # THE PROBLEM this fixes: `games.client.VLLMOfflineClient.complete_
@@ -1051,7 +1049,7 @@ def run_cooperation_full(client, game: str, model_name: str, *, wvs: str, evs: s
                          shard_count: Optional[int] = None,
                          personas_frozen: Optional[str] = None,
                          ) -> tuple[list[dict], dict, float]:
-    """`include_label` (2026-07-16, faithfulness-panel pass 3, universal-default
+    """`include_label` (faithfulness-panel pass 3, universal-default
     scope addition): defaults True, explicit in this driver function's own
     signature -- see `run_herrmann_full`'s matching docstring for the
     "launch default, not opt-in" rationale. Threaded into BOTH the persona
@@ -1059,7 +1057,7 @@ def run_cooperation_full(client, game: str, model_name: str, *, wvs: str, evs: s
     class constructor (which only needs it for honest record metadata --
     `TwoTurnGame` never re-renders block2 itself).
 
-    `shard_index`/`shard_count` (2026-07-18, application-level sharding): the
+    `shard_index`/`shard_count` (application-level sharding): the
     coop games have NO shared mutable RNG in `TwoTurnGame.plan()` (unlike
     Herrmann's per-round display shuffle) -- every (self_nation, pid) entry in
     `cells_by_persona` is decided completely independently, so a disjoint key
@@ -1068,7 +1066,7 @@ def run_cooperation_full(client, game: str, model_name: str, *, wvs: str, evs: s
     sharding) reproduces that subset's records byte-identically to an
     unsharded run -- no RNG-order hazard to manage here.
 
-    `personas_frozen` (2026-07-20, rich-persona headline re-run task): path to
+    `personas_frozen` (rich-persona headline re-run task): path to
     `data/personas-frozen.jsonl` -- when set, personas are read back from that
     FIXED artifact (`build_paro_sample_frozen`/`build_stereo_sample_frozen`, no
     `random.Random(seed)` persona draw) instead of `build_paro_sample_full`/
@@ -1147,12 +1145,12 @@ def _sum_usage(records: list[dict]) -> dict:
 
 
 def _write_jsonl_atomic(path: str, records: list[dict]) -> None:
-    """Write-then-rename (2026-07-17 disk-full incident fix): write to a `.tmp`
+    """Write-then-rename ( disk-full incident fix): write to a `.tmp`
     path first and `os.replace()` into place only after every record has been
     written successfully. A failed write leaves ONLY the `.tmp` file (obviously
     not the real output) and the exception still propagates (never swallowed).
     Shared by both the full (3-game) write path and the single/subset-game
-    per-game write path (2026-07-18 game-split addition) -- one writer, not two."""
+    per-game write path ( game-split addition) -- one writer, not two."""
     tmp_path = path + ".tmp"
     with open(tmp_path, "w") as fh:
         for r in records:
@@ -1168,7 +1166,7 @@ def run_one_seed(client, model_name: str, *, wvs: str, evs: str, seed: int,
                  shard_index: Optional[int] = None,
                  shard_count: Optional[int] = None,
                  personas_frozen: Optional[str] = None) -> dict:
-    """S2 fix (2026-07-16, faithfulness-panel): `n_per_nation_paro` and
+    """S2 fix (faithfulness-panel): `n_per_nation_paro` and
     `n_per_nation_stereo` are SEPARATE tables -- the 5 nations overlapping
     between Romano's 40-nation roster and Dorrough's 5-nation roster (Germany,
     India, Japan, Mexico, United States) have DIFFERENT full-replication N
@@ -1176,7 +1174,7 @@ def run_one_seed(client, model_name: str, *, wvs: str, evs: str, seed: int,
     `runner.design.romano_full_n`/`dorrough_full_n`) -- a single shared
     `n_per_nation` silently forced one game's numbers onto the other.
 
-    `games` (2026-07-18, game-split scope addition, default `ALL_GAMES` = all
+    `games` (game-split scope addition, default `ALL_GAMES` = all
     three in the ORIGINAL sequential order): when the FULL set is requested,
     this function's behavior, output paths (`records.jsonl`), and return-dict
     schema are BYTE-IDENTICAL to before this parameter existed -- this branch
@@ -1191,14 +1189,14 @@ def run_one_seed(client, model_name: str, *, wvs: str, evs: str, seed: int,
     reads to reassemble the combined file+manifest once all requested games
     for a seed have landed.
 
-    `shard_index`/`shard_count` (2026-07-18, application-level sharding, see
+    `shard_index`/`shard_count` (application-level sharding, see
     `run_herrmann_full`/`run_cooperation_full`'s matching docstrings): sharding
     is only meaningful within a SINGLE game's own job (the game-split already
     isolates one game per job) -- requires `len(games) == 1`, fails loud
     otherwise (a multi-game sharded call is an unsupported/nonsensical
     combination, never silently ignored).
 
-    `personas_frozen` (2026-07-20, rich-persona headline re-run task): path to
+    `personas_frozen` (rich-persona headline re-run task): path to
     `data/personas-frozen.jsonl`, threaded straight through to
     `run_herrmann_full`/`run_cooperation_full` for every requested game.
     Default `None` -- byte-identical to before this parameter existed."""
@@ -1310,7 +1308,7 @@ def main() -> None:
                     "game (back-compat for existing resume/recovery "
                     "invocations that already pass this flag). Omit (default: "
                     "unset) to use the PER-GAME defaults instead "
-                    "(GAME_MAX_MODEL_LEN_DEFAULTS, 2026-07-20 round 2: herrmann=28672, "
+                    "(GAME_MAX_MODEL_LEN_DEFAULTS, round 2: herrmann=28672, "
                     "parochialism=16384, stereotype_recall=16384 -- see "
                     "resolve_max_model_len's docstring). Still clamped to the "
                     "model's native context either way.")
@@ -1337,11 +1335,11 @@ def main() -> None:
                     "(temp=0 stays greedy). Each seed is an independent, fully-"
                     "reproducible FULL replication (persona subsampling at each "
                     "nation/pool's REAL N, Herrmann group formation, display-order "
-                    "shuffle). Scope decision (2026-07-20, Khang): seed-0-ONLY is the "
+                    "shuffle). Scope decision : seed-0-ONLY is the "
                     "final scope -- seeds 1-2 are DROPPED (too long), so [0] is the "
                     "default. Pass a longer --seeds (e.g. 0 1 2) explicitly to run "
-                    "additional seeds (superseded the 2026-07-17 frozen 3-seed default).")
-    # S1/S2 fixes (2026-07-16, faithfulness-panel BLOCKING): the REAL per-city/
+                    "additional seeds (superseded the frozen 3-seed default).")
+    # S1/S2 fixes (faithfulness-panel BLOCKING): the REAL per-city/
     # per-nation tables (`full_scale.HERRMANN_N_PER_POOL_REAL`, `romano_full_n`,
     # `dorrough_full_n`) are now the EFFECTIVE LAUNCH DEFAULT (used whenever
     # NEITHER an explicit uniform override NOR a table-file override is passed) --
@@ -1350,7 +1348,7 @@ def main() -> None:
     # stereotype_recall get SEPARATE tables/flags (S2) -- the 5 nations
     # overlapping between the two rosters have DIFFERENT full-replication targets
     # in their respective papers' own tables; a single shared flag would silently
-    # force one game's numbers onto the other. Full replication (2026-07-17):
+    # force one game's numbers onto the other. Full replication :
     # these tables are now each nation's FULL real N, undivided by n_seeds.
     ap.add_argument("--n-per-nation-paro", type=int, default=None,
                     help="UNIFORM override for parochialism's personas/nation "
@@ -1386,7 +1384,7 @@ def main() -> None:
     ap.add_argument("--personas-frozen", default=_default_personas_frozen(),
                     help="path to the FROZEN persona artifact "
                     "(data/personas-frozen.jsonl, runner.freeze) -- "
-                    "2026-07-20 rich-persona headline re-run task. When set "
+                    " rich-persona headline re-run task. When set "
                     "(or CSB_PERSONAS_FROZEN is set in the environment; this "
                     "flag takes priority if both are given), every game reads "
                     "its EXACT persona roster back from that fixed artifact "
@@ -1400,7 +1398,7 @@ def main() -> None:
                     "existing random-sample thin-aside path).")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--backend", choices=["server", "offline"], default="server",
-                    help="transport for the multi-turn games (2026-07-19 offline-"
+                    help="transport for the multi-turn games ( offline-"
                     "backend task, additive + flag-gated -- an ENGINEERING "
                     "optimization, not a science change). 'server' (default, "
                     "UNCHANGED behavior) launches `vllm serve` + `VLLMServerClient` "
@@ -1414,19 +1412,19 @@ def main() -> None:
                     help="assume a server is already running at --port "
                     "(--backend server only; ignored for --backend offline)")
     ap.add_argument("--games", nargs="+", choices=list(ALL_GAMES), default=None,
-                    help="which game(s) to run THIS invocation (2026-07-18 "
+                    help="which game(s) to run THIS invocation ( "
                     "game-split scope addition). Omit for the ORIGINAL "
                     "behavior: all three, sequentially, combined into "
                     "records.jsonl/run_manifest.json (byte-identical to "
                     "before this flag existed). Pass exactly ONE game to run "
-                    "it as its own concurrent SLURM job -- writes "
+                    "it as its own concurrent the batch scheduler job -- writes "
                     "<game>_records.jsonl + <game>_manifest.json per seed "
                     "instead; `runner.merge` reassembles the combined "
                     "records.jsonl/run_manifest.json once every game's job "
                     "for a seed has completed.")
     ap.add_argument("--shard-index", type=int, default=None,
                     help="this job's shard index in [0, --shard-count) "
-                    "(2026-07-18, application-level sharding -- REPLACES the "
+                    "(application-level sharding -- REPLACES the "
                     "abandoned vLLM `--data-parallel-size` fan-out, which hit "
                     "an unresolved single-node readiness bug; see "
                     "games/herrmann.py's dispatch_gids docstring + "
@@ -1451,7 +1449,7 @@ def main() -> None:
                          "one game (the game-split architecture) -- got the full/"
                          "default game set")
 
-    # Per-game max_model_len (2026-07-19): resolve, then clamp to the model's
+    # Per-game max_model_len : resolve, then clamp to the model's
     # native context -- `effective` is the single value this invocation's ONE
     # vLLM engine/server is built with; `max_model_len_per_game` is the
     # (post-clamp) per-game breakdown, surfaced in the log line + every
@@ -1476,10 +1474,9 @@ def main() -> None:
     if run_cfg.risky:
         _log(f"NOTE: {args.model_name!r} is in the RISKY (Group C) tier -- {run_cfg.notes}")
 
-    proc = None
     offline_client = None
     if args.backend == "offline":
-        # Offline backend (2026-07-19, additive/flag-gated): no `vllm serve`
+        # Offline backend (additive/flag-gated): no `vllm serve`
         # subprocess, no `wait_ready` readiness timeout, no port -- an
         # in-process vLLM `LLM` engine built once and reused for every seed/
         # game in this invocation. `--port`/`--skip-launch` are meaningless
@@ -1494,7 +1491,7 @@ def main() -> None:
         _log("offline engine ready.")
     else:
         if not args.skip_launch:
-            # Per-game(+shard) log filename (2026-07-18 fix): concurrent game-jobs
+            # Per-game(+shard) log filename ( fix): concurrent game-jobs
             # (and, now, concurrent shard-jobs of the SAME game) share ONE
             # `out_dir` -- a single hardcoded "vllm_server.log" clobbered whichever
             # job wrote last, hiding the OTHER jobs' own startup output entirely
@@ -1503,22 +1500,12 @@ def main() -> None:
             # is empty (unchanged filename) only for a bare, unsharded, all-3-
             # games invocation -- the one case where there's genuinely only ONE
             # server per out_dir.
-            log_suffix = "" if is_full else f"_{'-'.join(games)}"
-            log_suffix += _shard_suffix(shard)
-            log_path = os.path.join(args.out_dir, f"vllm_server{log_suffix}.log")
-            _log(f"launching vllm serve {args.model_path} on port {args.port} "
-                f"(tp={args.tp}, max_model_len={effective}) ...")
-            proc = launch_server_for_model(
-                args.model_path, args.model_name, port=args.port,
-                tensor_parallel_size=args.tp,
-                max_model_len=effective,
-                log_path=log_path, run_config=run_cfg)
-            ok = wait_ready(port=args.port, timeout_s=WAIT_READY_TIMEOUT_S)
-            if not ok:
-                _log("server did not become ready in time; see " + log_path)
-                shutdown_server(proc)
-                sys.exit(1)
-            _log("server ready.")
+            # The server is started outside this runner: bring up `vllm serve`
+            # (or any OpenAI-compatible endpoint) for the model yourself, then
+            # point --port at it. Keeping the launch out of the pipeline avoids
+            # baking one site's serving setup into the code.
+            _log(f"expecting an OpenAI-compatible server for {args.model_path} "
+                 f"on port {args.port} (tp={args.tp}, max_model_len={effective})")
 
         client = VLLMServerClient(args.model_name, base_url=f"http://localhost:{args.port}/v1",
                                   run_config=run_cfg)
@@ -1658,12 +1645,10 @@ def main() -> None:
         # disk (see `_should_force_exit_offline`/`_force_exit_offline_backstop`).
         completed = True
     finally:
-        if proc is not None:
-            shutdown_server(proc)
         if offline_client is not None:
             offline_client.close()
 
-    # Offline post-completion hang backstop (2026-07-19) -- runs AFTER the
+    # Offline post-completion hang backstop -- runs AFTER the
     # finally block above, i.e. only once offline_client.close() has already
     # been called AND every record is confirmed durably written
     # (`completed`). See `_force_exit_offline_backstop`'s docstring for the
@@ -1673,9 +1658,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    # Hardened exception surfacing (2026-07-17 disk-full incident fix): the
-    # 2026-07-17 seed-0 sweep incident's 26 failures each died with NO
-    # traceback anywhere -- the SLURM --output log itself was on the same
+    # Hardened exception surfacing ( disk-full incident fix): the
+    # seed-0 sweep incident's 26 failures each died with NO
+    # traceback anywhere -- the job log itself was on the same
     # already-full filesystem the crash was caused by, so even the attempt to
     # print/flush the traceback silently failed. Explicitly catch, force a
     # flush of both streams (a best-effort write that at least tries before

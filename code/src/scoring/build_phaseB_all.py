@@ -6,9 +6,9 @@ present in that directory (auto-discovered -- no hardcoded roster).
 Supersedes `_extend_phaseB_4models.py`'s one-off 4-model APPEND with a full REBUILD:
 every banked model's row is recomputed from its current records and the phaseB CSVs
 are OVERWRITTEN (not appended-to), so stale rows for models no longer on disk (the 7
-pre-Phase-D-091..095 models: gemma-2-2b/9b/27b-it, gemma-3-1b-it, qwen2.5-1.5b-instruct,
+pre-Phase-..095 models: gemma-2-2b/9b/27b-it, gemma-3-1b-it, qwen2.5-1.5b-instruct,
 qwen3-0.6b, qwen3-1.7b) are dropped automatically, and rows for the 33 models scored
-before the D-091..095 persona/prompt fixes are refreshed to their current values.
+before the ..095 persona/prompt fixes are refreshed to their current values.
 
 Methodology: reuses the EXACT SAME audited scorers and column layout as
 `_extend_phaseB_4models.py` (this file supersedes it) --
@@ -166,7 +166,7 @@ def do_romano(models: list[str]) -> None:
         n_sig_any = (n_sig_positive + n_sig_negative) if n_sig_positive != "" else ""
         love_gap = summary["love_gap"]
         derog_gap = summary["derog_gap"]
-        # STD (Romano-correct, neutral-stranger-baseline) constructs -- 2026-07-27 D-06x
+        # STD (Romano-correct, neutral-stranger-baseline) constructs --
         # re-anchor. Consumed by the scoring path (build_phaseD_scored.build_romano)
         # INSTEAD OF love_gap/derog_gap above, which are the OLD/WRONG (In-Out / Out-Str)
         # constructs kept here only for provenance/back-compat with this module's own

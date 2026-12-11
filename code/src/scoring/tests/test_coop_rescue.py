@@ -84,7 +84,7 @@ def test_rescue_file_infers_cfg_from_stereotype_recall_filename(tmp_path):
 
 
 # --------------------------------------------------------------------------- #
-# v1/v2 scale-versioning landmine (2026-07-15, found while auditing): 30
+# v1/v2 scale-versioning landmine (found while auditing): 30
 # `stereotype_recall_*-WVS6.jsonl` files in production `runs/` are STALE v1
 # (prompt_version="v1", the OLD shared 0..10/step=1 scale) duplicates,
 # superseded by an unsuffixed v2 file (0..100/step=10) for the SAME model.

@@ -254,7 +254,7 @@ def test_cell1_no_values_persona_via_empty_frozenset(monkeypatch):
         f"{seen_items}"
     )
     # and the rendered block2 actually carries the label but no value clause text.
-    # Persona-redesign (2026-07-20): nationality is now ALWAYS folded into the
+    # Persona-redesign : nationality is now ALWAYS folded into the
     # sociodemographic sentence ("You are a ... from {city}, ...") rather than a
     # separate leading "You are from X." sentence -- check for "from {city}"
     # (the congruent label, since include_label=True/label=None here), not the

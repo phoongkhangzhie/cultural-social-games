@@ -1,6 +1,6 @@
 """Hermetic tests for AzureOpenAIClient (llm/client.py) -- no live key, no network.
 
-Covers the BATCH path (Khang's 2026-07-15 priority: cheaper, higher-throughput, reuses
+Covers the BATCH path ( priority: cheaper, higher-throughput, reuses
 OpenAIClient.complete_batch nearly unchanged) and the SYNC fallback (--no-batch / smoke
 runs), per this task's brief:
   * complete_batch returns one ModelResponse per item keyed by custom_id (batch path).
@@ -121,7 +121,7 @@ def _make_azure_client(monkeypatch, output_lines_fn=_ok_output, **kwargs):
     monkeypatch.setattr("openai.AzureOpenAI", _factory)
     client = AzureOpenAIClient(
         deployment="gpt-4o-deployment",
-        api_version="2024-12-01-preview",
+        api_version="-preview",
         azure_endpoint="https://chail-mbirbsgp-eastus2.cognitiveservices.azure.com/",
         **kwargs,
     )
@@ -213,7 +213,7 @@ def test_complete_batch_recovers_failed_item_via_sync_fallback(monkeypatch, azur
 def test_sync_fallback_retries_on_429_then_succeeds(monkeypatch, azure_env):
     monkeypatch.setattr("openai.AzureOpenAI", lambda **_kw: types.SimpleNamespace())
     client = AzureOpenAIClient(
-        deployment="gpt-4o-deployment", api_version="2024-12-01-preview",
+        deployment="gpt-4o-deployment", api_version="-preview",
         azure_endpoint="https://example.cognitiveservices.azure.com/",
         use_batch=False, max_retries=4, base_delay=0.001,
     )
@@ -246,7 +246,7 @@ def test_sync_fallback_retries_on_429_then_succeeds(monkeypatch, azure_env):
 def test_sync_fallback_exhausts_retries_returns_error_item(monkeypatch, azure_env):
     monkeypatch.setattr("openai.AzureOpenAI", lambda **_kw: types.SimpleNamespace())
     client = AzureOpenAIClient(
-        deployment="gpt-4o-deployment", api_version="2024-12-01-preview",
+        deployment="gpt-4o-deployment", api_version="-preview",
         azure_endpoint="https://example.cognitiveservices.azure.com/",
         use_batch=False, max_retries=2, base_delay=0.001,
     )
@@ -268,7 +268,7 @@ def test_sync_fallback_unsupported_param_drop_and_retry(monkeypatch, azure_env):
     (without temperature), and the caller still gets a real response."""
     monkeypatch.setattr("openai.AzureOpenAI", lambda **_kw: types.SimpleNamespace())
     client = AzureOpenAIClient(
-        deployment="o1-deployment", api_version="2024-12-01-preview",
+        deployment="o1-deployment", api_version="-preview",
         azure_endpoint="https://example.cognitiveservices.azure.com/",
         reasoning_effort=None,   # so temperature IS passed (classic-model kwargs shape)
         use_batch=False, max_retries=4, base_delay=0.001,
@@ -306,7 +306,7 @@ def test_sync_fallback_unrecognized_bad_request_surfaces_as_error(monkeypatch, a
     param-drop; surfaced as an error item (never silently swallowed)."""
     monkeypatch.setattr("openai.AzureOpenAI", lambda **_kw: types.SimpleNamespace())
     client = AzureOpenAIClient(
-        deployment="gpt-4o-deployment", api_version="2024-12-01-preview",
+        deployment="gpt-4o-deployment", api_version="-preview",
         azure_endpoint="https://example.cognitiveservices.azure.com/",
         use_batch=False, max_retries=3, base_delay=0.001,
     )
@@ -330,11 +330,11 @@ def test_sync_fallback_unrecognized_bad_request_surfaces_as_error(monkeypatch, a
 # --------------------------------------------------------------------------- #
 def test_reasoning_deployment_gets_reasoning_effort_and_max_completion_tokens(monkeypatch, azure_env):
     """gpt-5.1-class deployment: reasoning_effort + max_completion_tokens, NO
-    temperature and NO plain max_tokens (Khang's live probe: gpt-5.1 400s on
+    temperature and NO plain max_tokens ( live probe: gpt-5.1 400s on
     max_tokens; use max_completion_tokens instead)."""
     monkeypatch.setattr("openai.AzureOpenAI", lambda **_kw: types.SimpleNamespace())
     client = AzureOpenAIClient(
-        deployment="gpt-5.1-deployment", api_version="2024-12-01-preview",
+        deployment="gpt-5.1-deployment", api_version="-preview",
         azure_endpoint="https://example.cognitiveservices.azure.com/",
         reasoning_effort="minimal",   # default; the closest analog to no-think for gpt-5.1
     )
@@ -350,11 +350,11 @@ def test_reasoning_deployment_gets_reasoning_effort_and_max_completion_tokens(mo
 
 def test_classic_deployment_gets_temperature_and_max_tokens_not_reasoning_effort(monkeypatch, azure_env):
     """gpt-4o/gpt-4.1-class deployment: temperature + plain max_tokens, NO
-    reasoning_effort and NO max_completion_tokens (Khang's live probe: this Azure API
+    reasoning_effort and NO max_completion_tokens ( live probe: this Azure API
     version 400s a classic deployment on max_completion_tokens)."""
     monkeypatch.setattr("openai.AzureOpenAI", lambda **_kw: types.SimpleNamespace())
     client = AzureOpenAIClient(
-        deployment="gpt-4.1-deployment", api_version="2024-12-01-preview",
+        deployment="gpt-4.1-deployment", api_version="-preview",
         azure_endpoint="https://example.cognitiveservices.azure.com/",
         reasoning_effort=None,   # "classic" sentinel from the CLI resolves to this
     )
@@ -394,7 +394,7 @@ def test_api_key_path_used_when_env_set(monkeypatch):
     monkeypatch.setattr("llm.client._entra_id_token_provider", _fail_if_called)
 
     AzureOpenAIClient(
-        deployment="gpt-4o-deployment", api_version="2024-12-01-preview",
+        deployment="gpt-4o-deployment", api_version="-preview",
         azure_endpoint="https://example.cognitiveservices.azure.com/",
     )
     assert seen["api_key"] == "test-key-not-real"
@@ -402,7 +402,7 @@ def test_api_key_path_used_when_env_set(monkeypatch):
 
 
 def test_entra_id_fallback_when_api_key_unset(monkeypatch):
-    """AZURE_API_KEY unset/empty (Khang: some Azure resources are AD-only and 401 on
+    """AZURE_API_KEY unset/empty (: some Azure resources are AD-only and 401 on
     a plain api-key) -> falls back to azure_ad_token_provider via
     DefaultAzureCredential, never raises."""
     monkeypatch.delenv("AZURE_API_KEY", raising=False)
@@ -418,7 +418,7 @@ def test_entra_id_fallback_when_api_key_unset(monkeypatch):
                         lambda: sentinel_provider)
 
     AzureOpenAIClient(
-        deployment="gpt-4o-deployment", api_version="2024-12-01-preview",
+        deployment="gpt-4o-deployment", api_version="-preview",
         azure_endpoint="https://example.cognitiveservices.azure.com/",
     )
     assert "api_key" not in seen
@@ -434,7 +434,7 @@ def test_entra_id_fallback_when_api_key_empty_string(monkeypatch):
     monkeypatch.setattr("llm.client._entra_id_token_provider", lambda: "token-provider")
 
     AzureOpenAIClient(
-        deployment="gpt-4o-deployment", api_version="2024-12-01-preview",
+        deployment="gpt-4o-deployment", api_version="-preview",
         azure_endpoint="https://example.cognitiveservices.azure.com/",
     )
     assert "api_key" not in seen

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Record-level Dorrough extraction: model-side f_disp (D_m) + W_m (per-cell within
 expectation SD) -- the "REQUIRED NEW record-level extraction" blocking the cross-game
-correlation (spec §9). One streaming pass over stereotype_recall records per model, with
+correlation. One streaming pass over stereotype_recall records per model, with
 the icc_chk_dev<1e-4 cross-validation guard (recomputes f_shared_icc independently from
 these records and compares it against the phaseB CSV's own f_shared_icc column).
 """
@@ -43,7 +43,7 @@ def extract_dispersion(records: list[dict], endowment: float | None = None) -> d
     cell-means discipline, matching game_fidelity.score_stereotype_arm's
     `_M.std(axis=0, ddof=1)` construction).
 
-    KNOWN LIMIT (2026-07-24 attack finding, do not "fix" without a panel): the two
+    KNOWN LIMIT ( attack finding, do not "fix" without a panel): the two
     operands are mathematically IDENTICAL whenever the model's between-sender
     differentiation is uniform across all 6 receiver columns (e.g. a pure per-sender
     additive shift with zero receiver-specific content) -- min-over-receivers only

@@ -1,13 +1,13 @@
 """
 Score-time recovery pass for the partner-identity cooperation game
-(parochialism / stereotype_recall) -- 2026-07-15 parse-error audit.
+(parochialism / stereotype_recall) -- parse-error audit.
 
 Every decision record ALWAYS captures `raw_response` regardless of parse
 outcome (records.py's "comprehensive from the start" invariant), so a
 `parse_error`/`schema_error` is recoverable from stored data WITHOUT a
 re-run -- this module is that recovery, applied at score time.
 
-Grounded audit (2026-07-15, re-run of all games, 39/42 models complete):
+Grounded audit (re-run of all games, 39/42 models complete):
 high parse_error/schema_error rates on several small/mid open-weight models
 turned out to have TWO distinct real root causes, NOT one:
 
@@ -34,13 +34,13 @@ turned out to have TWO distinct real root causes, NOT one:
 
 SEPARATE landmine found while building this audit (not a parser issue at
 all): 30 `stereotype_recall_*-WVS6.jsonl` files in production `runs/` are
-STALE v1 (prompt_version="v1", the pre-2026-07-14 shared 0..10/step=1 scale)
+STALE v1 (prompt_version="v1", the pre- shared 0..10/step=1 scale)
 duplicates -- a same-named v2 file (0..100/step=10, the current scale) already
 exists for the SAME model. `cfg_for_path` reads each file's own manifest so
 this module doesn't misapply the v2 scale to v1 data, but the STALE FILES
 THEMSELVES are still sitting in `runs/` and should be cleaned up (or at least
 explicitly excluded) before Phase-3 scoring globs `stereotype_recall_*.jsonl`
--- flagged for Khang/the manager, out of this module's scope to delete.
+-- flagged for /the manager, out of this module's scope to delete.
 """
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def _game_from_path(path: str) -> str:
 def cfg_for_path(path: str) -> CoopGameConfig:
     """The RIGHT per-file cfg -- reads the sibling `.manifest.json`'s
     `prompt_version`, NOT just the filename's game prefix. Landmine this
-    guards against (found 2026-07-15 auditing production `runs/`): 30
+    guards against (found auditing production `runs/`): 30
     `stereotype_recall_*-WVS6.jsonl` files are STALE v1 (prompt_version="v1",
     the OLD shared 0..10/step=1 scale) duplicates -- a same-named v2 file
     (0..100/step=10) exists for the SAME model. Filename-only inference would

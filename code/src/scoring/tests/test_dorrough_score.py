@@ -5,7 +5,7 @@ from scoring.dorrough_score import (
     F_SHARED_ICC_H, F_COUPLE_BETA_H, F_DISP_D_H,
 )
 
-_CEIL = 0.9209   # frozen 2026-07-24 (half-vs-half + gates); assertions here are zero-floors or ceil-invariant ratios
+_CEIL = 0.9209 # frozen (half-vs-half + gates); assertions here are zero-floors or ceil-invariant ratios
 
 
 def test_empirical_condition_flat_qwen25_3b_analog_two_independent_floors():
@@ -101,7 +101,7 @@ def test_score_clamped_zero_to_one():
 
 
 # --------------------------------------------------------------------------- #
-# g_sender_hardened WIRING (2026-07-24) -- the graded path now gates on the
+# g_sender_hardened WIRING -- the graded path now gates on the
 # min-over-receivers operand (floor 0.030), not the mean-over-receivers
 # operand (floor 0.02). See dorrough_score.g_sender_hardened.
 # --------------------------------------------------------------------------- #
@@ -182,8 +182,8 @@ def test_hardened_gate_narrows_but_does_not_close_the_window_at_intermediate_shi
 
 
 # --------------------------------------------------------------------------- #
-# ADDITIVE-CONTINUOUS WIRING (2026-07-24, additive-wiring pass), RE-ANCHORED
-# (2026-07-26, D-06x) -- score_ste, f_interaction_continuous, and CEIL_combined_hardened
+# ADDITIVE-CONTINUOUS WIRING (additive-wiring pass), RE-ANCHORED
+# -- score_ste, f_interaction_continuous, and CEIL_combined_hardened
 # reproduction from raw (historical derivation only -- the constant is retired from
 # scoring but the reproducibility test stays valid).
 # --------------------------------------------------------------------------- #
@@ -223,7 +223,7 @@ def test_f_interaction_continuous_negative_r_beats_gate_to_zero_even_at_w_one():
 
 
 def test_f_interaction_re_anchored_at_r_int_perfect_default_used_by_score_ste():
-    # RE-ANCHORED (2026-07-26): score_ste passes r_int_frozen=R_INT_PERFECT (1.0), not
+    # RE-ANCHORED : score_ste passes r_int_frozen=R_INT_PERFECT (1.0), not
     # the historical R_INT_FROZEN (0.6694) -- an r BELOW 1.0 no longer saturates f_int
     # at 1.0 the way it did against the old (smaller) ceiling divisor.
     assert R_INT_PERFECT == 1.0
@@ -259,7 +259,7 @@ def test_score_ste_borderline_stable_across_small_w_perturbation():
 
 
 def test_score_ste_perfect_core_and_interaction_scores_exactly_one():
-    # RE-ANCHORED (2026-07-26): perfect C_core (1.0) AND perfect interaction (r_int=1.0,
+    # RE-ANCHORED : perfect C_core (1.0) AND perfect interaction (r_int=1.0,
     # w=1.0) -> S_ste EXACTLY 1.0 -- no ceiling divisor to push it above or leave it
     # short of 1 (contrast with the OLD /CEIL_combined form, which could exceed 1).
     s = score_ste(core_hardened=1.0, r_int=1.0, w=1.0)
@@ -313,7 +313,7 @@ def test_ceil_combined_hardened_reproduces_from_raw():
     """RE-DERIVE (not hand-copy) CEIL_combined_hardened from the raw xls, same discipline
     as CEIL_HH_HARDENED_GSENDER's own freeze. Full 20-seed x 200-split x B=1000 protocol
     (~40s) -- explicit scoring/tests run, NOT part of the fast pre-push hook.
-    NOTE: CEIL_COMBINED_HARDENED is RETIRED from scoring (2026-07-26 re-anchor) -- this
+    NOTE: CEIL_COMBINED_HARDENED is RETIRED from scoring ( re-anchor) -- this
     test is a historical derivation-pipeline reproducibility check only."""
     from scoring.ceilings_dorrough import compute_ceiling_combined_continuous
     r = compute_ceiling_combined_continuous(niter=200, seeds=range(20), B=1000)

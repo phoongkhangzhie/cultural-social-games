@@ -1,6 +1,6 @@
 """
 Freeze the fixed persona list for the rich-persona headline re-run
-(persona-redesign task, 2026-07-20 -- see
+(persona-redesign task, -- see
 methodology/persona-redesign/persona-formula-final.md and
 persona-implementation-spec.md).
 
@@ -60,7 +60,7 @@ _REPO_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."
 
 
 def _resolve_repo_relative(path: str) -> str:
-    """CWD-relative-footgun fix (2026-07-20, Mason's flag): `--sweep-dir`'s
+    """CWD-relative-footgun fix (Mason's flag): `--sweep-dir`'s
     default (`"results/sweep-seed0-CLEAN"`) and any relative value a caller
     passes is resolved against the REPO ROOT, never the process's current
     working directory -- running this script from a subdirectory (or from a
@@ -81,12 +81,12 @@ _OLD_VALUE_KEYS = (
 )
 _OLD_DEMO_KEYS = ("age", "sex", "education", "town_size")
 
-# Eligibility threshold for the rich formula. Operator-locked (2026-07-20):
+# Eligibility threshold for the rich formula. Operator-locked :
 # COMPLETE-CASE -- a respondent must carry ALL 12 of the IW_UNIVERSAL_CORE
 # indicators (the 11 IW_ITEMS + generalized_trust/A165). Symmetric with the
 # renderer: render.py emits 12 value clauses, so eligibility now requires all
 # 12 to be present -- no persona is drawn that would render a value block
-# missing one of its own rendered items (tightened 2026-07-20 from 11, which
+# missing one of its own rendered items (tightened from 11, which
 # had excluded generalized_trust from the completeness check). Age+education
 # (needed by the Herrmann student_like stratum) are always required in addition.
 #
@@ -317,7 +317,7 @@ def build_and_write_all(*, wvs_path: str, evs_path: str, seed: int = 0,
     not already absolute -- the single choke point every caller (CLI or
     direct import) passes through, so running this from any CWD can no
     longer silently glob an empty directory and report 0% thin-sweep overlap
-    with no error (2026-07-20 CWD-relative-footgun fix)."""
+    with no error ( CWD-relative-footgun fix)."""
     sweep_dir = _resolve_repo_relative(sweep_dir)
     all_frozen: list[FrozenPersona] = []
     summaries: dict = {}

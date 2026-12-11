@@ -1,5 +1,5 @@
 """
-Application-level sharding (2026-07-18, supersedes the abandoned vLLM
+Application-level sharding (supersedes the abandoned vLLM
 `--data-parallel-size` fan-out -- see `runner/run_full.py`'s module
 docstring): proves `run_cooperation_full`'s + `run_herrmann_full`'s OWN
 shard-slicing logic is identity-preserving -- a disjoint, complete partition

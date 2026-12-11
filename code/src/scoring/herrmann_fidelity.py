@@ -1,6 +1,6 @@
 """Human-Fidelity Score (HFS) — a single [0,1] number for "how close to human".
 
-PAPER-FAITHFUL REDESIGN (2026-07-14, research panel: Herrmann, Thöni & Gächter 2008, Science;
+PAPER-FAITHFUL REDESIGN (research panel: Herrmann, Thöni & Gächter 2008, Science;
 all anchors reproduced from HerrmannThoeniGaechterDATA.dta). One scalar aggregating the
 pre-registered BEHAVIORAL targets that are actually anchored in the paper's own reported results,
 composed as a geometric mean — the continuous AND of the conjunctive claim, so no single inflated
@@ -27,7 +27,7 @@ HFS CORE = geom-mean over FOUR facets, normalized by the human split-half ceilin
   f_asym = exp(-|ln(R_sim / HUMAN_ASYM_RATIO)|)      R = CV(AP)/CV(FRP) across pools
            VARIANCE-ASYMMETRY — the paper's CENTRAL differential claim: antisocial punishment
            varies enormously across societies while prosocial (free-rider) punishment does NOT.
-           PROVENANCE (relabeled 2026-07-16, anchor-congruence Pass 1, fix C): the CV(AP)/CV(FRP)
+           PROVENANCE (relabeled , anchor-congruence Pass 1, fix C): the CV(AP)/CV(FRP)
            and Kruskal-Wallis figures below are TEAM-COMPUTED deposit analogs, faithful to the
            paper's QUALITATIVE claim var(AP)>>var(FRP) — they are NOT reproductions of a printed
            magnitude. Herrmann et al. print NO CV and NO KW statistic on punishment; the paper's
@@ -36,7 +36,7 @@ HFS CORE = geom-mean over FOUR facets, normalized by the human split-half ceilin
            all-16-society CV(AP)=0.93 / CV(FRP)=0.16 and Kruskal-Wallis AP H=96 vs FRP H=17.7 n.s.)
            encode the SAME qualitative inequality but were computed by us from the .dta, not lifted
            from the article. A one-sided HINGE on the CV RATIO (ddof-invariant), anchored to the
-           human ratio (Pass-2 item 8, Khang decision Q1): FULL credit (1.0) once the sim is AT
+           human ratio (Pass-2 item 8, decision Q1): FULL credit (1.0) once the sim is AT
            LEAST as asymmetric as human (ratio>=5.9516, INCLUDING cv_frp->0 -> +inf, the STRONGEST
            correct form of var(AP)>>var(FRP)); linear ratio/anchor decay BELOW the anchor; ->0 for a
            sim with no AP variance (floored) or with FRP out-varying AP (wrong direction). Only
@@ -45,7 +45,7 @@ HFS CORE = geom-mean over FOUR facets, normalized by the human split-half ceilin
 
   HFS = (f_ap · f_coop · f_lvl · f_asym) ** (1/4)   ;   pct_human = HFS / HUMAN_CEILING
 
-REPORTED DIAGNOSTIC — NOT in the product (Khang's call, 2026-07-14): the societal-correlate
+REPORTED DIAGNOSTIC — NOT in the product ( call): the societal-correlate
 recovery, "does the sim recover WHY societies differ". The sim's cross-society Spearman of AP vs
 the FIXED rule-of-law index AND the civic-norms index (validate.GateResult.rol_ap_rho /
 civic_ap_rho), each reported against the reproduced human cross-society Spearmans
@@ -96,7 +96,7 @@ HUMAN_PRO_LEVEL = 1.164   # human mean PROSOCIAL-punishment magnitude (14-pool m
 HUMAN_ASYM_RATIO = 5.9516  # human CV(AP)/CV(FRP), frozen 14 pools (f_asym anchor). TEAM-COMPUTED
                            # analog of the paper's qualitative var(AP)>>var(FRP) claim (paper's own
                            # stat: regression χ²(14)=64.9 vs 23.1) — NOT a printed magnitude. See docstring.
-# f_asym anchor SPLIT-HALF BAND (Pass-2 item 9, Khang decision Q1): the human asym ratio is noisy —
+# f_asym anchor SPLIT-HALF BAND (Pass-2 item 9, decision Q1): the human asym ratio is noisy —
 # splitting the human subjects in half (subjectid×city, 600 MC draws, seed 0) gives a median ratio of
 # 4.38 with a [p05,p95] = [2.66, 6.98] band. The full-sample anchor 5.9516 sits near the TOP (~p95) of
 # its own sampling band, so under the hinge even a human half-sample at the median (4.38) scores
@@ -134,7 +134,7 @@ def _sym_logratio(x: float, anchor: float) -> float:
 
 
 def _asym_hinge(ratio: float, anchor: float) -> float:
-    """One-sided HINGE fidelity for the variance-asymmetry facet (Pass-2 item 8, Khang decision Q1).
+    """One-sided HINGE fidelity for the variance-asymmetry facet (Pass-2 item 8, decision Q1).
 
     The paper's CENTRAL claim is DIRECTIONAL: antisocial punishment varies enormously across
     societies while free-rider punishment does NOT (var(AP) >> var(FRP)). ratio = CV(AP)/CV(FRP).

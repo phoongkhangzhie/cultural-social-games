@@ -5,7 +5,7 @@ ported onto `TwoTurnGame` (methodology/games-engine-architecture.md Section
 defaults `cfg=DEFAULT_COOP_GAME` (the 0..10 continuous transfer scale) --
 all behavior lives in `TwoTurnGame`, shared with `StereotypeGame`.
 
-`include_label` defaults to True (2026-07-16, romano-construct, R-D1, Khang's
+`include_label` defaults to True (romano-construct, R-D1,
 explicit RULING) -- the persona must be told its own nationality (the
 congruent self-nation cue, `personas.render.render_seed(include_label=True,
 label=None)`) for Romano's ingroup ("a partner from the same nation as you",

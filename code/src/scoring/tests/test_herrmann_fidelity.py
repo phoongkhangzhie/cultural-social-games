@@ -1,4 +1,4 @@
-"""Paper-faithful HFS (panel redesign 2026-07-14): deterministic, bounded, a conjunction over
+"""Paper-faithful HFS (panel redesign ): deterministic, bounded, a conjunction over
 the four anchored facets {f_ap, f_coop, f_lvl, f_asym}.
 
   f_ap    cross-society AP ordering vs human (CEILING-normalized)     — unchanged
@@ -34,7 +34,7 @@ def test_perfect_human_inputs_score_high():
 
 
 def test_asym_ratio_hinge_rewards_correct_direction():
-    # Pass-2 item 8 (Khang decision Q1): the f_asym HINGE rewards the correct-direction inequality
+    # Pass-2 item 8 ( decision Q1): the f_asym HINGE rewards the correct-direction inequality
     # var(AP)>>var(FRP). At the anchor -> 1.0; MORE asymmetric (over) -> STILL 1.0 (it is the paper's
     # own claim, over-reproduced); LESS asymmetric (under) -> decays. NOT symmetric anymore.
     at = fidelity_score(0.6, RHO_APC_H, HUMAN_AP_LEVEL, cv_ap=HUMAN_ASYM_RATIO, cv_frp=1.0)

@@ -49,7 +49,7 @@ def test_custom_endowment_config():
 
 
 # --------------------------------------------------------------------------- #
-# `step` (2026-07-14, Dorrough & Glockner 0-100-by-10 scale transfer): the
+# `step` (Dorrough & Glockner 0-100-by-10 scale transfer): the
 # stereotype-recall game needs an 11-point 0..100 scale in steps of 10, while
 # parochialism keeps its 0..10 continuous default -- `step` is a config-level
 # knob, not a game-level constant, so ONE CoopGameConfig instance serves each.

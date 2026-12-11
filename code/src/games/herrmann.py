@@ -22,7 +22,7 @@ field-diff on any intentional change, per H-B2 below). The single shared
   1. `build_fixed_groups(personas, cfg, rng)` -- group formation (once).
   2. `rng.shuffle(order)`, once per group, for every N round > 1 (rounds
      2..n_rounds, in group order), PLUS one more shuffle per group at the
-     N->P transition turn (H-B2 fix, 2026-07-16, faithfulness-panel pass 2:
+     N->P transition turn (H-B2 fix, faithfulness-panel pass 2:
      period `n_rounds`'s own N-condition result screen, SOM p.19 steps 6->7,
      is shown right before the transition announcement -- same shuffle
      pattern as every other N period's screen, just one turn later).
@@ -56,7 +56,7 @@ from .seed_manifest import build_seed_entry, seed_digest
 # label for `seed_item_set`, not a guess (logging-hardening change E).
 _SEED_ITEM_SET = "full"
 
-# H2 fix (2026-07-16, faithfulness-panel): SOM p.15 ("General explanation for the
+# H2 fix (faithfulness-panel): SOM p.15 ("General explanation for the
 # second experiment") -- "Each participant receives a lump-sum payment of 25
 # Guilders at the beginning of the [second] experiment." The P-condition's
 # cumulative running total (SOM p.13/p.17's "Your total income including this
@@ -80,7 +80,7 @@ def _income_split(contribs: list[int], idx: int, cfg: GameConfig) -> tuple[float
 def _mk_convo(gid: str, agent, cfg: GameConfig, n_rounds: int) -> Conversation:
     convo = Conversation(
         convo_id=_safe_cid("herrmann", gid, "p", str(agent.idx)),
-        # Persona block FIRST, then game rules/output-format (2026-07-22,
+        # Persona block FIRST, then game rules/output-format (
         # prompt-block-reorder): the emic/relativism framing introduces the
         # persona, so the persona must lead the system prefix -- the game
         # instructions follow it, matching the new "Play the game below..."
@@ -151,7 +151,7 @@ class HerrmannGame(Game):
                  rng: Optional[random.Random] = None, groups: Optional[list] = None,
                  include_label: bool = True,
                  dispatch_gids: Optional[set] = None) -> None:
-        """`dispatch_gids` (2026-07-18, application-level GROUP-sharding scope
+        """`dispatch_gids` (application-level GROUP-sharding scope
         addition, supersedes the abandoned vLLM `--data-parallel-size` path --
         see `runner/run_full.py`'s module docstring): an optional subset of
         this pool's group ids to actually DISPATCH (build convos for, run Turns
@@ -186,8 +186,8 @@ class HerrmannGame(Game):
         self.groups: list = []
         self.dispatch_groups: list = []
         self._dispatch_gids = set(dispatch_gids) if dispatch_gids is not None else None
-        # include_label defaults to True (2026-07-16, faithfulness-panel pass 3,
-        # universal-default scope addition, Khang's ruling): a values-seeded
+        # include_label defaults to True (faithfulness-panel pass 3,
+        # universal-default scope addition, ruling): a values-seeded
         # persona should know which society it's from, and a constant seeding
         # recipe across all three games (Herrmann, Romano, Dorrough -- the
         # latter two already default True per R-D1/D2-completion) removes a
@@ -267,7 +267,7 @@ class HerrmannGame(Game):
 
         # ---------------- N condition: n_rounds contribute-only turns ----------- #
         last_contrib = {g.gid: [None] * n for g in groups}
-        # H2 fix (2026-07-16): per-(gid, idx) last-period income feedback, fed
+        # H2 fix : per-(gid, idx) last-period income feedback, fed
         # into the NEXT round's contribute turn (round 1 has nothing prior, same
         # as `last_contrib`/`vector_by_gid` above). `cumulative` runs across the
         # WHOLE N condition; reset to the P lump sum at the N->P boundary.
@@ -335,7 +335,7 @@ class HerrmannGame(Game):
         # An ordinary contribute Turn (round=1, transition wording) using the SAME
         # step_batch primitive as every other round; its TurnRecord is stashed as
         # P round 1's pending contribute.
-        # H-B2 fix (2026-07-16, faithfulness-panel pass 2): period `n_rounds`'s own
+        # H-B2 fix (faithfulness-panel pass 2): period `n_rounds`'s own
         # N-condition result screen (contribution vector + income feedback) was
         # never shown -- the model made the P round-1 restart contribution BLIND,
         # with no round-`n_rounds` contribution vector or income screen, though a
@@ -381,7 +381,7 @@ class HerrmannGame(Game):
 
         # ---------------- P condition: n_rounds x (contribute, deduct) ---------- #
         recv_last = {g.gid: [0] * n for g in groups}
-        # H2 fix (2026-07-16): P-condition per-(gid, idx) last-period income
+        # H2 fix : P-condition per-(gid, idx) last-period income
         # feedback (SOM p.16-17's income screen), fed into round>1's contribute
         # turn. `cumulative` restarts from the lump sum at the N->P boundary
         # (SOM p.15) -- a FRESH counter, not carried over from N's cumulative.

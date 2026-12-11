@@ -408,7 +408,7 @@ def _unsupported_param(message: str, kwargs: dict) -> Optional[str]:
 def _entra_id_token_provider():
     """Entra ID (Azure AD) auth fallback -- used when `AZURE_API_KEY` is unset/empty
     (some Azure Cognitive Services resources are AD-only and 401 on a plain api-key;
-    Khang, 2026-07-15). Deferred import: `azure-identity` is a real dependency (see
+    ). Deferred import: `azure-identity` is a real dependency (see
     pyproject.toml) but this path is only exercised when api-key auth isn't in play,
     so importing it lazily keeps the api-key path free of any extra import cost."""
     from azure.identity import DefaultAzureCredential, get_bearer_token_provider
@@ -418,11 +418,11 @@ def _entra_id_token_provider():
 
 
 class AzureOpenAIClient(OpenAIClient):
-    """Azure OpenAI (Cognitive Services) backend -- BATCH-FIRST (Khang, 2026-07-15):
+    """Azure OpenAI (Cognitive Services) backend -- BATCH-FIRST :
     Azure's Batch API needs a "Global-Batch" deployment type but is otherwise the SAME
     shape as `OpenAIClient`'s batch flow (files.create(purpose="batch") -> batches.create
     -> poll -> retrieve -> map custom_id), so this subclass reuses that flow almost
-    unchanged (charter §6) -- overriding only:
+    unchanged -- overriding only:
       * client construction (`AzureOpenAI(api_version, azure_endpoint, api_key)` instead
         of `OpenAI(api_key)`),
       * `model=<deployment name>` (Azure's `model` field on each request is actually the
@@ -441,11 +441,11 @@ class AzureOpenAIClient(OpenAIClient):
     specific in exactly the same way.
 
     Reasoning-off + response_format=json_object + the no-think/greedy control, WITH ONE
-    AZURE-SPECIFIC OVERRIDE of `_build_kwargs` (2026-07-15, Khang's live probe against
+    AZURE-SPECIFIC OVERRIDE of `_build_kwargs` (live probe against
     the 3 deployed models -- gpt-4o, gpt-4.1, gpt-5.1):
       * classic deployments (`reasoning_effort=None`, e.g. gpt-4o/gpt-4.1): `temperature`
         + **`max_tokens`** (NOT `max_completion_tokens` -- this Azure API version
-        (2024-12-01-preview) 400s a classic chat deployment on `max_completion_tokens`).
+        (-preview) 400s a classic chat deployment on `max_completion_tokens`).
       * reasoning deployments (`reasoning_effort` set, e.g. gpt-5.1): `reasoning_effort`
         + **`max_completion_tokens`** (gpt-5.1 400s on plain `max_tokens`), no
         `temperature` (reasoning models don't take it).
@@ -459,7 +459,7 @@ class AzureOpenAIClient(OpenAIClient):
         does not auto-detect it from the deployment string (that mapping lives with the
         caller, since Azure deployment names are arbitrary aliases the caller chose).
 
-    Auth (2026-07-15, Khang): api-key is the DEFAULT path, read from the
+    Auth : api-key is the DEFAULT path, read from the
     `AZURE_API_KEY` env var (same load-from-`code/.env` convention as
     `ANTHROPIC_API_KEY`/`OPENAI_API_KEY` -- see `load_env()` above; `probe.api_provider
     .make_api_client` calls it before constructing this client). If `AZURE_API_KEY` is
@@ -507,7 +507,7 @@ class AzureOpenAIClient(OpenAIClient):
         classic deployments (gpt-4o/gpt-4.1, `reasoning_effort=None`) take `max_tokens`
         + `temperature`; reasoning deployments (gpt-5.1, `reasoning_effort` set) take
         `max_completion_tokens` + `reasoning_effort`, no `temperature` -- confirmed live
-        against this Azure resource's 3 deployments (2024-12-01-preview)."""
+        against this Azure resource's 3 deployments (-preview)."""
         kwargs: dict[str, Any] = dict(
             model=self.model,
             messages=to_openai_messages(bundle),
@@ -620,7 +620,7 @@ class AzureOpenAIClient(OpenAIClient):
 class AzureAnthropicClient(AnthropicClient):
     """Claude models served through the SAME Azure Cognitive Services resource as
     `AzureOpenAIClient` above, via Anthropic's native Messages API passthrough
-    (Khang's live probe, 2026-07-15 -- confirmed HTTP 200 on a single `/v1/messages`
+    ( live probe, -- confirmed HTTP 200 on a single `/v1/messages`
     call): `{endpoint}/anthropic/v1/messages`, auth is `x-api-key: $AZURE_API_KEY`
     (NOT `api-key` -- that 401s on this surface) or `Authorization: Bearer`. The
     Anthropic SDK sends `x-api-key` by default and appends `/v1/messages` to
@@ -633,7 +633,7 @@ class AzureAnthropicClient(AnthropicClient):
     roster (no extended-thinking param anywhere in `AnthropicClient`), unlike the
     OpenAI-compat surface's `reasoning_effort`.
 
-    Batch API status UNVERIFIED (2026-07-15): whether this Azure passthrough exposes
+    Batch API status UNVERIFIED : whether this Azure passthrough exposes
     `/v1/messages/batches` has NOT been confirmed live -- only the single-call
     `/v1/messages` path was verified (HTTP 200). Defaults to `use_batch=False`
     (bounded-concurrency sync calls, retry+backoff on 429/5xx, mirroring

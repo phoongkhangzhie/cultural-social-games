@@ -1,6 +1,6 @@
 """
 End-to-end wiring tests for `--personas-frozen`/`CSB_PERSONAS_FROZEN`
-(2026-07-20, rich-persona headline re-run task): the run harness must
+(rich-persona headline re-run task): the run harness must
 actually build its personas from the frozen artifact when set, and must be
 completely byte-identical to the pre-existing RNG-sample default when unset.
 

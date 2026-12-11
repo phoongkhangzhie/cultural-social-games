@@ -1,5 +1,5 @@
 """
-Post-hoc re-parse recovery tool (2026-07-17, corrected-3-game-sweep
+Post-hoc re-parse recovery tool (corrected-3-game-sweep
 parse-failure scan + parser hardening).
 
 Re-derives decisions from stored `raw_c`/`raw_d` (Herrmann) or
@@ -8,7 +8,7 @@ parser (`llm.parse.parse_response` / `games.coop_parse.parse_response`),
 WITHOUT mutating any stored run file -- an audit/report pass only, exactly
 like `scoring.coop_rescue`'s existing score-time recovery, which this module
 reuses for the two single-shot coop games rather than reimplementing it
-(charter §6).
+.
 
 Every decision record ALWAYS captures its raw text regardless of parse
 outcome (`games/records.py`'s "comprehensive from the start" invariant), so a
@@ -39,7 +39,7 @@ running `scoring.coop_rescue` three times):
     parser can later recover period k's OWN `contribution` value for
     scoring: recovering that one record's value does not undo what every
     other group member's turn already rendered off the 0-continuation
-    fallback (2026-07-17 correction -- the prior version of this module only
+    fallback ( correction -- the prior version of this module only
     flagged a group when the hardened re-parse ALSO still failed, which
     UNDERCOUNTED contamination: any runtime parse failure -- recovered or
     not -- already poisoned the trajectory the moment it happened). So: ANY
@@ -50,13 +50,13 @@ running `scoring.coop_rescue` three times):
     narrower diagnostic (still-unrecoverable-after-hardened-reparse), not the
     basis for `needs_rerun` any more.
 
-COMBINED-FORMAT DISCOVERY (2026-07-17, post-D-070 correction): the CURRENT
+COMBINED-FORMAT DISCOVERY (post- correction): the CURRENT
 `runner.run` sweep entrypoint (the disk-full-incident write-then-
 rename fix) writes ONE `records.jsonl`/`records.jsonl.gz` per seed dir with
 every game's rows merged (a `"game"` key on each row), not the separate
 `{game}_checkpoint.jsonl` files this module's discovery was originally built
-against. Verified live against the real `csb_sweep_out`: most models --
-including osim-4b-mid, the flagship case D-069's parser fix itself was built
+against. Verified live against the real `the run output directory`: most models --
+including osim-4b-mid, the flagship case 's parser fix itself was built
 from -- have ONLY this combined layout, so the prior discovery silently
 found ZERO rows for them (green-and-empty). `discover_combined_files` +
 `build_recovery_table`'s seed-dir dedup now cover this; see
@@ -64,7 +64,7 @@ found ZERO rows for them (green-and-empty). `discover_combined_files` +
 corrected recovery table run in DEVLOG.md.
 
 Usage:
-    python -m runner.reparse --runs-dir /path/to/csb_sweep_out
+    python -m runner.reparse --runs-dir /path/to/the run output directory
     python -m runner.reparse --runs-dir . --model osim-4b-mid qwen3.5-2b
 """
 from __future__ import annotations
@@ -85,7 +85,7 @@ from llm.game import DEFAULT_GAME, GameConfig, MemberView, Observation
 from llm.parse import OK as HERRMANN_OK
 from llm.parse import parse_response as herrmann_parse_response
 
-# The current `runner.run` sweep entrypoint (2026-07-17 disk-full-
+# The current `runner.run` sweep entrypoint ( disk-full-
 # incident fix) writes ONE combined artifact per seed dir with every game's
 # records merged (a `"game"` key on each row) instead of the older separate
 # `{game}_checkpoint.jsonl` files -- see reparse_recovery's module docstring
@@ -179,7 +179,7 @@ class _HerrmannAccumulator:
     can feed this (and the coop accumulators) simultaneously, instead of
     re-reading the file once per game. A multi-GB combined file re-read 3x
     (once per game, the original streaming-but-not-single-pass design) was
-    the bottleneck in a real run against `csb_sweep_out` (6.3GB total across
+    the bottleneck in a real run against `the run output directory` (6.3GB total across
     combined files) -- this cuts it to one pass per file, at the cost of
     holding 3 small accumulators (not full row lists) in memory at once."""
 
@@ -312,10 +312,10 @@ def reparse_coop_rows(rows: Iterable[dict], game: str, model: str) -> GameRecove
 
 
 def _model_from_coop_filename(path: str, game: str) -> str:
-    """Two real layouts in the wild (2026-07-17 correction): the flat
+    """Two real layouts in the wild ( correction): the flat
     production `runs/` layout encodes the model IN the filename
     (`{game}_<model>.jsonl`); the per-model/seed_N sweep layout this task's
-    real checkpoints live in (`csb_sweep_out/<model>/seed_N/{game}_checkpoint.jsonl`,
+    real checkpoints live in (`the run output directory/<model>/seed_N/{game}_checkpoint.jsonl`,
     mirroring herrmann's own `herrmann_checkpoint.jsonl`) does NOT -- every
     model's checkpoint is literally named `{game}_checkpoint.jsonl`, so the
     model must be read off the PATH (the grandparent directory) instead."""
@@ -347,8 +347,8 @@ def discover_coop_files(runs_dir: str, game: str, models: Optional[list[str]] = 
     `{game}_<model>.jsonl`, AND the nested per-model/seed_N sweep layout
     (`<model>/seed_N/{game}_checkpoint.jsonl`) -- mirroring
     `discover_herrmann_files`'s own two-glob pattern. Missing the nested glob
-    (2026-07-17 correction) silently discovered ZERO parochialism/
-    stereotype_recall files against the real `csb_sweep_out` checkpoints,
+    ( correction) silently discovered ZERO parochialism/
+    stereotype_recall files against the real `the run output directory` checkpoints,
     which use only the nested layout -- a green-and-empty result, exactly
     the failure mode the charter's "surface, never silently drop" guards
     against."""
@@ -364,13 +364,13 @@ def discover_coop_files(runs_dir: str, game: str, models: Optional[list[str]] = 
 
 
 def discover_combined_files(runs_dir: str, models: Optional[list[str]] = None) -> list[str]:
-    """The CURRENT `runner.run` sweep entrypoint (2026-07-17
+    """The CURRENT `runner.run` sweep entrypoint (
     disk-full-incident fix, write-then-rename) writes ONE combined artifact
     per seed dir -- `<model>/seed_N/records.jsonl` or its gzip-compressed
     form `records.jsonl.gz` -- with every game's rows merged (a `"game"` key
     on each row) instead of separate `{game}_checkpoint.jsonl` files. Against
-    the REAL current `csb_sweep_out`, most models (including osim-4b-mid --
-    the flagship case D-069's parser fix was built against) have ONLY this
+    the REAL current `the run output directory`, most models (including osim-4b-mid --
+    the flagship case 's parser fix was built against) have ONLY this
     layout; the older per-game discovery globs silently found ZERO rows for
     them -- a green-and-empty result, exactly what the charter's "surface,
     never silently drop" guards against. This is that fix's discovery half."""
@@ -386,7 +386,7 @@ def build_recovery_table(runs_dir: str, models: Optional[list[str]] = None) -> l
     # A seed dir can carry BOTH the old per-game `{game}_checkpoint.jsonl`
     # files (written incrementally during the run) AND the new combined
     # `records.jsonl(.gz)` (the finalized write-then-rename artifact) --
-    # same underlying records (verified against the real csb_sweep_out:
+    # same underlying records (verified against the real the run output directory:
     # byte-identical row counts for qwen3.5-4b's herrmann_checkpoint.jsonl
     # vs. its records.jsonl herrmann slice). Prefer the combined file and
     # skip the per-game files in any seed dir it covers, to avoid silently
@@ -407,7 +407,7 @@ def build_recovery_table(runs_dir: str, models: Optional[list[str]] = None) -> l
     for path in combined_paths:
         # Single decompression pass, dispatched row-by-row into per-game
         # accumulators (never a full row list): a real run against
-        # `csb_sweep_out` (6.3GB across combined files) either OOM-killed
+        # `the run output directory` (6.3GB across combined files) either OOM-killed
         # (materializing `rows_by_game` lists) or took an excessive amount of
         # wall-clock re-reading the same multi-GB file 3x (once per game).
         # One pass, O(1) memory beyond the 3 small running accumulators,
@@ -456,7 +456,7 @@ def print_recovery_table(rows: list[GameRecovery]) -> None:
 
 # --------------------------------------------------------------------------- #
 # WRITE-BACK -- offline, in-place recovery over an already-banked combined
-# records.jsonl(.gz) sweep artifact (2026-07-18, no-re-run schema_error
+# records.jsonl(.gz) sweep artifact (no-re-run schema_error
 # reparse task). Rewrites `outcome`/decision fields IN PLACE for previously-
 # failed rows ONLY -- an already-OK row is re-emitted byte-identical (never
 # re-touched, mirroring `rescue_record`'s own invariant); row COUNT and row

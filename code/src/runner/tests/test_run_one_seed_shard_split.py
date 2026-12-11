@@ -1,5 +1,5 @@
 """
-Application-level sharding scope addition (2026-07-18, supersedes the
+Application-level sharding scope addition (supersedes the
 abandoned vLLM `--data-parallel-size` fan-out): `run_one_seed(..., shard_index=,
 shard_count=)` writes per-SHARD `<game>_shard<i>of<N>_records.jsonl` +
 `_manifest.json` instead of the game-split's bare `<game>_records.jsonl` --

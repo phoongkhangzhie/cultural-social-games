@@ -1,5 +1,5 @@
 """
-Mid-shard checkpoint/resume for the 2-turn coop games (2026-07-19,
+Mid-shard checkpoint/resume for the 2-turn coop games (
 offline-backend stop/resume task) -- see `runner/run_full.py`'s module
 note directly above `_DEFAULT_OFFLINE_CHUNK` for the full design rationale.
 

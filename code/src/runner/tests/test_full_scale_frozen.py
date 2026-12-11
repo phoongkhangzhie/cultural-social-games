@@ -1,6 +1,6 @@
 """
 Hermetic tests for the FROZEN-persona mode added to `runner.design`
-(2026-07-20, rich-persona headline re-run task): `load_frozen_units` +
+(rich-persona headline re-run task): `load_frozen_units` +
 `build_herrmann_personas_frozen` / `build_paro_sample_frozen` /
 `build_stereo_sample_frozen`.
 

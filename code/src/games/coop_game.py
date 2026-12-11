@@ -31,7 +31,7 @@ from typing import Literal, Optional
 
 PartnerIdentity = Literal["in_nation", "out_nation", "unidentified"]
 Stage = Literal["behavior", "expectation"]
-# Public/private observability factor (2026-07-16, corrected-game-protocols-spec.md 1.3):
+# Public/private observability factor (corrected-game-protocols-spec.md 1.3):
 # Romano et al. 2021 crossed EVERY identity cell (in/out/unidentified) with two blocks of
 # six decisions -- a PUBLIC block (both partners' choices published under their own
 # nickname in a widely distributed blog, SI p.30) and a PRIVATE block (not reported to
@@ -46,9 +46,9 @@ class CoopGameConfig:
 
     `endowment`: the 0..endowment transfer scale shown to the agent.
 
-    `step` (2026-07-14): the granularity of the transfer scale -- `1` means any
+    `step` : the granularity of the transfer scale -- `1` means any
     integer 0..endowment (parochialism's default, unit-calibration still
-    flagged for Khang, see below); `10` means an 11-point 0/10/.../endowment
+    flagged for , see below); `10` means an 11-point 0/10/.../endowment
     scale, matching Dorrough & Glockner (2016)'s **0-100 in steps of 10**
     native instrument (their `transfer` column, see `dorrough_audit.py`) --
     used by `STEREOTYPE_COOP_GAME` below. The two games now use DIFFERENT
@@ -73,7 +73,7 @@ DEFAULT_COOP_GAME = CoopGameConfig()   # parochialism: 0..10, continuous (step=1
 
 # Dorrough & Glockner (2016)'s native 0-100-in-steps-of-10 transfer scale (an
 # 11-point scale) -- the stereotype-recall-expectation-behavior game's config,
-# used for BOTH its expectation and behavior stages (2026-07-14 fix: the old
+# used for BOTH its expectation and behavior stages ( fix: the old
 # 0..10 scale quantized the paper's ~12/100 = 1.2/10 between-nation spread
 # below integer resolution -- see methodology/stereotype-recall-fidelity-
 # metric-design.md's `f_exp_level` cross-scale-rescale flag).
@@ -90,17 +90,17 @@ class Observation:
     unidentified is treated as a level of the SAME partner-identity factor, not a
     missing value).
 
-    `observability` (2026-07-16, spec 1.3) -- "public" | "private" | None.
+    `observability` (spec 1.3) -- "public" | "private" | None.
     Parochialism cells always set this (crossed with identity, see design.py's
     `parochialism_cells`); stereotype_recall leaves it None (not applicable --
     Dorrough & Glockner has no observability manipulation).
 
-    `partner_pool_size` (2026-07-16, deep-reaudit item 9, D1) -- for an
+    `partner_pool_size` (deep-reaudit item 9, D1) -- for an
     `out_nation` cell ONLY: the count of eligible OTHER-nation partners in the
     roster. SUPERSEDED as the rendering driver by `partner_group_nations`
     below (R1, faithfulness-panel fix) -- kept for back-compat.
 
-    `partner_group_nations` (2026-07-16, R1 faithfulness-panel BLOCKING fix)
+    `partner_group_nations` (R1 faithfulness-panel BLOCKING fix)
     -- for a PAROCHIALISM `out_nation` cell ONLY: the FULL named Outgroup-1 or
     Outgroup-2 8-nation set (self excluded if a member) that the actual
     partner is drawn from -- Romano's SI/main-text screen enumerates these

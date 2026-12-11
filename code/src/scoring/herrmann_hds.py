@@ -10,7 +10,7 @@ discarded Phase-C 5-facet grouped-geomean form -- see that doc's red-team §5/§
 ADDITIVE to `scoring/herrmann_fidelity.py` (the shipped 4-facet HFS) -- this is the panel-
 redesign scorer, not the production landscape scorer.
 
-RE-ANCHORED (2026-07-26, D-06x metric re-anchor): every split-half-ceiling divisor is
+RE-ANCHORED (metric re-anchor): every split-half-ceiling divisor is
 REMOVED from the graded scalar. `S_pgg` (the module keeps the field name `HDS_raw` for
 backward compatibility with `build_phaseD_scored.py`/the committed CSV headers) is now a
 STRICT [0,1] score where 1 = perfect reproduction of the human anchor and 0 = flat null --
@@ -20,7 +20,7 @@ that overshoot). `F_AP_CEIL` and `HDS_CEIL` below are RETIRED from scoring -- ke
 frozen historical constants so `ceilings_herrmann.py` (the derivation script that computed
 them) still imports cleanly; they are no longer read by `score_herrmann_row`.
 
-FINALIZED (2026-07-26, second re-anchor pass, operator-decided): equal-weight geometric
+FINALIZED (second re-anchor pass, operator-decided): equal-weight geometric
 mean, no exponent asymmetry, no coverage multiplier -- the SAME pure-geometric-mean form
 as Romano/Dorrough's re-anchored scalars.
 
@@ -53,7 +53,7 @@ simulated_pools()`). `n_valid` -- the count of frozen-14 pools that organically 
 whatever per-pool coverage gate the caller uses (e.g. `deduct` `pct_ok>=0.80`) -- is the
 CALLER's responsibility to compute; this function never searches for a best subset, it
 trusts the count it is handed and reports it (`coverage_factor`, `coverage_gate_fail`) as
-a diagnostic -- it no longer attenuates `HDS_raw` (2026-07-26 second re-anchor pass).
+a diagnostic -- it no longer attenuates `HDS_raw` ( second re-anchor pass).
 """
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ from scoring.herrmann_fidelity import _clip01, _sym_logratio, _asym_hinge, asym_
 # dropped). No repo files modified to obtain these; committed here as pinned constants.
 # --------------------------------------------------------------------------------- #
 
-# F_AP_CEIL is RETIRED from scoring (re-anchor, 2026-07-26) -- kept only as a frozen
+# F_AP_CEIL is RETIRED from scoring (re-anchor) -- kept only as a frozen
 # historical constant (`ceilings_herrmann.py`, the script that computed it, still imports
 # it to reproduce the OLD ceiling-derivation pipeline for provenance). Read from the
 # committed frozen JSON (single source of truth -- HARDENED §5 item 3 flagged THREE
@@ -100,7 +100,7 @@ HUMAN_CV_AP = 0.906620             # frozen-14 CV(AP) ddof=1, human_anchors_froz
 FROZEN_POOLS_N = 14
 COVERAGE_MIN = 13                  # HARDENED §1.3 -- retires AP_ORDER_MIN_POOLS=3
 
-# HDS_CEIL -- RETIRED FROM SCORING (2026-07-26 re-anchor). Was the ONE-SIDED split-half
+# HDS_CEIL -- RETIRED FROM SCORING ( re-anchor). Was the ONE-SIDED split-half
 # self-consistency ceiling (HARDENED §1.1) that `pct_human = HDS_raw / HDS_CEIL` divided
 # by, allowing scores above 1 (policed by the plausibility band below). Under the
 # re-anchor, `HDS_raw` itself is the final [0,1] score (1 = perfect anchor match), so this
@@ -164,7 +164,7 @@ def score_herrmann_row(
     w: float | None = None,
 ) -> HDSResult:
     """Score one model's Herrmann distance-to-human, HARDENED locked 3-facet form,
-    RE-ANCHORED (2026-07-26): strict [0,1], 1 = perfect reproduction of the human anchor.
+    RE-ANCHORED : strict [0,1], 1 = perfect reproduction of the human anchor.
 
     Graded: `f_ap` (AP cross-society ordering), `f_spread` (AP dispersion match),
     `f_lvl` (AP level match), each vs the frozen human anchors, times the outcome-blind
@@ -203,13 +203,13 @@ def score_herrmann_row(
     r.reversed_flag = (math.isfinite(rho_ap) and rho_ap < 0) or (
         math.isfinite(ap_vs_contribution) and ap_vs_contribution > 0)
 
-    # ---- Coverage (HARDENED §1.3, now REPORT-ONLY, 2026-07-26 second re-anchor pass):
+    # ---- Coverage (HARDENED §1.3, now REPORT-ONLY, second re-anchor pass):
     # outcome-blind frozen-14, >=13/14 gate. `coverage_factor` is still reported
     # (diagnostic) but NO LONGER multiplies HDS_raw -- see module docstring.
     r.coverage_gate_fail = n_valid < COVERAGE_MIN
     r.coverage_factor = (n_valid / FROZEN_POOLS_N) ** 2
 
-    # ---- Combination (FINALIZED, 2026-07-26): equal-weight geometric mean of the
+    # ---- Combination (FINALIZED): equal-weight geometric mean of the
     # three graded facets, (f_ap * f_spread * f_lvl) ** (1/3) -- no exponent asymmetry,
     # no coverage multiplier, no ceiling divisor. ----
     graded = (r.f_ap, r.f_spread, r.f_lvl)
@@ -227,7 +227,7 @@ def score_herrmann_row(
     # null_type categorical -- only assigned when HDS_raw == 0. Priority: a total AP
     # floor (0 valid pools, or ap_level<=0) is CENSORED; failing the outcome-blind
     # coverage gate is LOW-COVERAGE; else an anti-human sign is REVERSED. NOTE
-    # (2026-07-26 second re-anchor pass): since coverage no longer attenuates HDS_raw,
+    # ( second re-anchor pass): since coverage no longer attenuates HDS_raw,
     # a coverage_gate_fail alone can no longer zero the score by itself -- LOW-COVERAGE
     # now only fires when a low-n_valid model ALSO floors on one of the three graded
     # facets (e.g. n_valid=0 already routes to CENSORED above); this categorical is

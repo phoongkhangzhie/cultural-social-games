@@ -10,7 +10,7 @@ from scoring.herrmann_hds import (
 
 
 # ---------------------------------------------------------------------------------
-# (a) RE-ANCHOR (2026-07-26): a perfect full-N human resample self-scores HDS_raw == 1.0
+# (a) RE-ANCHOR : a perfect full-N human resample self-scores HDS_raw == 1.0
 # exactly, no ceiling divisor / no pct_human. 1 = perfect anchor reproduction.
 # ---------------------------------------------------------------------------------
 def test_full_human_self_pass_scores_hds_raw_exactly_one():
@@ -113,7 +113,7 @@ def test_f_coop_and_f_asym_are_reported_but_never_enter_the_graded_scalar():
 
 
 # ---------------------------------------------------------------------------------
-# (d) COVERAGE -- REPORT-ONLY as of the 2026-07-26 second re-anchor pass (guards/
+# (d) COVERAGE -- REPORT-ONLY as of the second re-anchor pass (guards/
 # coverage-attenuation dropped from ALL three games' scalars for consistency).
 # `coverage_gate_fail`/`coverage_factor` are still computed + reported, but no longer
 # multiply HDS_raw -- a low-n_valid model is NOT suppressed by the scalar itself
@@ -133,7 +133,7 @@ def n_valid_is_below_min(n_valid):
 
 
 def test_coverage_no_longer_attenuates_hds_raw():
-    # RE-ANCHORED (2026-07-26): identical facet inputs at DIFFERENT n_valid now score
+    # RE-ANCHORED : identical facet inputs at DIFFERENT n_valid now score
     # IDENTICALLY -- coverage is reported (coverage_factor/coverage_gate_fail) but no
     # longer multiplies HDS_raw. Contrast with the OLD attenuated behavior (retired).
     r4 = score_herrmann_row(rho_ap=0.5, ap_level=0.3, cv_ap=0.9, cv_frp=0.15, n_valid=4)
@@ -171,7 +171,7 @@ def test_hds_raw_equals_one_only_at_the_full_perfect_anchor():
     assert math.isclose(perfect.HDS_raw, 1.0, abs_tol=1e-9)
 
     # perturbing ANY single GRADED facet (f_ap/f_lvl/f_spread) away from its anchor
-    # strictly reduces HDS_raw. n_valid/coverage is NOT graded (report-only, 2026-07-26
+    # strictly reduces HDS_raw. n_valid/coverage is NOT graded (report-only,
     # second re-anchor pass) -- see test_coverage_no_longer_attenuates_hds_raw.
     off_ap = score_herrmann_row(rho_ap=0.9, ap_level=HUMAN_AP_LEVEL, cv_ap=HUMAN_CV_AP,
                                  cv_frp=0.15, n_valid=14)

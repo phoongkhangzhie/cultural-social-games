@@ -1,10 +1,10 @@
 """
-S1/S2 fix (2026-07-16, faithfulness-panel BLOCKING): `runner.run.
+S1/S2 fix (faithfulness-panel BLOCKING): `runner.run.
 resolve_n_tables` must make the REAL, non-uniform per-city/per-nation tables
 the EFFECTIVE LAUNCH DEFAULT (not the old uniform-68/20 placeholders), and
 resolve parochialism/stereotype_recall's tables INDEPENDENTLY.
 
-Full replication per seed (2026-07-17, Khang's design change): `romano_full_n`/
+Full replication per seed (design change): `romano_full_n`/
 `dorrough_full_n` return each nation's FULL real N, undivided -- the resolved
 table no longer depends on `len(args.seeds)` (superseding the old Framing-2
 `round(real_N / n_seeds)` behavior this file used to assert).
@@ -46,7 +46,7 @@ def test_bare_invocation_defaults_to_the_real_tables_not_uniform_placeholders():
 
 
 def test_real_tables_are_invariant_to_seed_count():
-    """Full replication per seed (2026-07-17): `romano_full_n`/`dorrough_full_n`
+    """Full replication per seed : `romano_full_n`/`dorrough_full_n`
     no longer divide by n_seeds -- the resolved per-nation N is IDENTICAL
     regardless of how many seeds this invocation runs (a seed only varies WHICH
     respondents are drawn, never how many)."""

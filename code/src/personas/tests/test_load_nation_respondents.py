@@ -60,7 +60,7 @@ class TestRealData:
             assert len(rs) > 500, f"{nation}: suspiciously few respondents ({len(rs)})"
 
     def test_dorrough6_respondents_carry_their_wave_label(self):
-        # Regression (persona-redesign, 2026-07-20): normalize_from_row was
+        # Regression (persona-redesign): normalize_from_row was
         # called without `wave=`, so every real respondent's `.wave` was
         # silently None -- surfaced while building the frozen persona list
         # (which records wave for provenance). Fixed by threading
@@ -103,7 +103,7 @@ class TestRealData:
                 assert frac > 0.85, f"{nation}/{item}: only {frac:.2f} coverage"
 
     def test_parochialism_sea_four_resolve_and_are_seedable(self):
-        # The four SEA nations Khang cares about, called out explicitly.
+        # The four SEA nations cares about, called out explicitly.
         sea = {n: PAROCHIALISM_SOURCES[n]
                for n in ("Indonesia", "Malaysia", "Philippines", "Singapore")}
         out = load_nation_respondents(WVS_PATH, EVS_PATH, sea)
@@ -129,11 +129,11 @@ class TestRealData:
 
 
     def test_wvs7_education_gap_fixed_via_x025r_fallback(self):
-        # Regression (2026-07-14, found auditing the parochialism smoke test):
+        # Regression (found auditing the parochialism smoke test):
         # X025 (8-cat education) is -4 ("not asked") for EVERY WVS7 respondent
         # in Trends_VS_1981_2022, zeroing the student_like() draw for all 10
         # direct-WVS7 parochialism nations. Originally fixed via an X025R
-        # fallback; persona-redesign (2026-07-20) made X025R the ONLY source
+        # fallback; persona-redesign made X025R the ONLY source
         # (IVS_VARS["education"] == "X025R"), so this is now the primary path,
         # not a fallback -- test name/assertions kept as the regression guard.
         from personas.codebook import PAROCHIALISM_SOURCES
@@ -155,7 +155,7 @@ class TestRealData:
         assert len(set(bands)) >= 2
 
     def test_town_size_is_banded_not_a_raw_numeric_code(self):
-        # Regression (FOUNDATION cosmetic fix, 2026-07-16): before
+        # Regression (FOUNDATION cosmetic fix): before
         # `_apply_town_size_band`, `render_seed` printed "from a 1 area" --
         # the raw X049 code, never banded. Confirm real respondents carry a
         # banded string and that it renders into a real word, not a digit.
@@ -188,7 +188,7 @@ class TestTownSizeBandHermetic:
         assert r.town_size is None
 
     def test_town_size_never_leaks_a_raw_digit(self):
-        # persona-redesign (2026-07-20): town_size is dropped from the headline
+        # persona-redesign : town_size is dropped from the headline
         # render entirely (persona-implementation-spec.md sec 3 -- X025R/X049
         # are both patchy and not in the locked 7; town_size stays a field on
         # Respondent but is never rendered). The regression this test originally
@@ -206,7 +206,7 @@ class TestEducationBandHermetic:
     """_apply_education_band -- hermetic (constructs rows/Respondents directly,
     no .dta access).
 
-    Post persona-redesign (2026-07-20): `IVS_VARS["education"]` sources X025R
+    Post persona-redesign : `IVS_VARS["education"]` sources X025R
     directly (Correction 2 -- raw X025 is 0% in WVS7), so `r.education` always
     carries the raw X025R code (1/2/3) by the time this function runs. The old
     X025-then-X025R-fallback dual path is retired along with it."""

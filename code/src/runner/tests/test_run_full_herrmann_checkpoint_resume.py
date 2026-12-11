@@ -1,6 +1,6 @@
 """
-Mid-shard checkpoint/resume for HERRMANN (2026-07-23, closes the gap tracked
-in `run_herrmann_full`'s own docstring since 2026-07-19 -- see
+Mid-shard checkpoint/resume for HERRMANN (closes the gap tracked
+in `run_herrmann_full`'s own docstring since -- see
 `runner/run_full.py`'s module note above `_DEFAULT_OFFLINE_CHUNK` for the
 2-turn design this mirrors).
 

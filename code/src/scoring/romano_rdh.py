@@ -7,7 +7,7 @@ the score (spec §0/locked). ADDITIVE to `game_fidelity.py`'s shipped parochiali
 scorer -- reuses its pure transform primitives (never re-derives them), but computes
 its OWN composition + NEW retained-40 anchors, so the shipped landscape is untouched.
 
-RE-ANCHORED (2026-07-26, D-06x metric re-anchor): every split-half-ceiling divisor
+RE-ANCHORED (metric re-anchor): every split-half-ceiling divisor
 (`/CEIL_F1`, `/CEIL_F2_signed`, `/CEIL_F3soft`) is REMOVED from `core`. `S_par` (the
 module keeps the field name `RDH_romano`) is now a STRICT [0,1] score, 1 = perfect
 reproduction of the human anchor, 0 = flat null -- NOT "1 = the human split-half
@@ -17,7 +17,7 @@ self-consistency ceiling" (the OLD convention). `CEIL_F1`/`CEIL_F2`/`CEIL_F2_SIG
 historical constants (`ceilings_romano.py`, the derivation script, still imports them)
 and are no longer read by `score_romano_row`.
 
-FINALIZED (2026-07-26, second re-anchor pass, operator-decided): DROP ALL GUARDS from
+FINALIZED (second re-anchor pass, operator-decided): DROP ALL GUARDS from
 the scalar (consistency: Herrmann has none). `RDH_romano = core` -- the pure
 geometric mean of the three facets, nothing else. `compression_gate` (VR_within) and
 `parse_guard` (parsefail_rate) are RETIRED from the scalar -- they remain computed and
@@ -32,18 +32,18 @@ S_par (= RDH_romano) = core = geom_mean( F1, F2_signed, F3 ) = (F1*F2_signed*F3)
   (0,1]; clip01 wrapped defensively (belt-and-suspenders). Bounded [0,1] by
   construction; =1 iff F1==F2_signed==F3==1.
 F2_signed    = clip01( symlog_fidelity( mean_over_40_nations(2*P(premium>0)-1), ROMANO_F2_SIGNED_ANCHOR ) )
-  -- (2026-07-27, operator-decided) match-to-human-anchor, NOT the absolute ubiquity
+  -- (operator-decided) match-to-human-anchor, NOT the absolute ubiquity
   value: F2_signed==1 iff the model's breadth equals the human anchor (0.9775), same
   form as F1/F3 -- consistency fix so S_par reaches 1 at exact human reproduction.
 
-F2 (approved metric swap, 2026-07, D-06x): CONTINUOUS signed-confidence ubiquity, NOT the
+F2 (approved metric swap, 2026-07): CONTINUOUS signed-confidence ubiquity, NOT the
 OLD binary significance-count. P(premium>0) is the per-nation bootstrap confidence that the
 balanced in-group premium is positive -- a genuinely-positive-but-underpowered nation now
 earns PARTIAL credit instead of a hard 0. The old binary breadth_sig is retained as a
 report-only diagnostic beside the scalar (Romano's own "39/42" ubiquity framing), never
 scored. See `f2_signed_facet` / `p_premium_positive` / `CEIL_F2_SIGNED`.
 
-F3 LOVE/DEROG RE-ANCHOR (2026-07-27, D-06x, validated against Romano 2021 by the researcher):
+F3 LOVE/DEROG RE-ANCHOR (, validated against Romano 2021 by the researcher):
 Romano's unidentified/"stranger" partner is the NEUTRAL BASELINE, not the out-group. The prior
 `ROMANO_LOVE_GAP`/`ROMANO_DEROG_GAP` (0.2128 / 0.1465) and the gap definitions feeding them
 (`love = In-Out`, `derog = Out-Str`) were WRONG: `love=In-Out` conflates in-group love with
@@ -109,7 +109,7 @@ CELL_OUT_HUMAN = 4.13230
 CELL_STR_HUMAN = 3.98593
 
 # ---- A2 null noise band (stochastic identity-blind null, canonical scorer). ----
-# RE-PINNED for the F2 metric swap (approved 2026-07, D-06x): the OLD 0.15 was calibrated
+# RE-PINNED for the F2 metric swap (approved 2026-07): the OLD 0.15 was calibrated
 # against the BINARY-F2 composite's null tail; swapping F2 to the continuous signed-confidence
 # form measurably widens the null's right tail (a signed facet cannot floor a lucky-but-noisy
 # nation at a hard 0 the way the binary significance test did), so the screen must be re-derived
@@ -165,7 +165,7 @@ SCOPE_DISCLAIMER = (
     "cell/between-SD diagnostics."
 )
 
-# Ceilings -- RETIRED FROM SCORING (2026-07-26 re-anchor). These were split-half
+# Ceilings -- RETIRED FROM SCORING ( re-anchor). These were split-half
 # self-consistency ceilings that `core` divided F1/F2_signed/F3 by (`min(f/CEIL,1)`);
 # re-anchoring removes that division entirely (see module docstring). Kept as frozen
 # historical constants only -- `ceilings_romano.py` (the derivation script that computed
@@ -185,7 +185,7 @@ CEIL_F3SOFT: float | None = 0.9601
 # signed-confidence "ubiquity". F2_signed = clip01( mean_over_40_nations(2*P(premium>0)-1) ),
 # where P(premium>0) is the per-nation bootstrap confidence (B=2000, canonical seed=0) that
 # the balanced in-group premium is positive. CEIL_F2_SIGNED below is RETIRED from scoring
-# (2026-07-26 re-anchor -- the old form divided by it before clip01; the re-anchored form
+# ( re-anchor -- the old form divided by it before clip01; the re-anchored form
 # does not) but kept as a frozen historical constant, re-derived via
 # ceilings_romano.compute_ceilings_f2_signed(): 20 seeds (base_seed=0, split_rng=1000+s,
 # boot_rng=9000+s), niter=300 splits/seed, B=2000, median-of-seed-medians, on the
@@ -200,7 +200,7 @@ CEIL_F3SOFT: float | None = 0.9601
 # diagnostic can still be read against its own (now-decorative) ceiling if ever wanted.
 CEIL_F2_SIGNED: float | None = 0.9397
 ROMANO_F2_SIGNED_ANCHOR = 0.9775  # full-sample human breadth anchor -- NOW a scoring input
-# (2026-07-27, operator-decided consistency fix): F2 was the lone facet scored as an
+# (operator-decided consistency fix): F2 was the lone facet scored as an
 # ABSOLUTE ubiquity value (clip01(raw)) while F1/F3 are both match-to-human-anchor
 # (symlog_fidelity / f3_love_soft, each peaking at 1 exactly at the human anchor). That
 # asymmetry meant a model reproducing the human pattern EXACTLY scored f2_ubiquity at its
@@ -213,7 +213,7 @@ ROMANO_F2_SIGNED_ANCHOR = 0.9775  # full-sample human breadth anchor -- NOW a sc
 F2_SIGNED_BOOTSTRAP_B = 2000
 F2_SIGNED_BOOTSTRAP_SEED = 0
 
-# ---- Plausibility band -- RETIRED (2026-07-26 re-anchor) ----
+# ---- Plausibility band -- RETIRED ( re-anchor) ----
 # Under the OLD ceiling-normalized convention, `core` could (in principle) exceed 1 near
 # the human anchor, so a plausibility band + `implausible` flag policed that overshoot.
 # Under the re-anchor, F1/F2_signed/F3 (and therefore `core` and `RDH_romano`) are bounded
@@ -303,7 +303,7 @@ class RomanoResult:
 
 def compression_gate(vr_within: float) -> float:
     """One-sided ramp: 0 at VR<=0.10 (hard HOLLOW backstop), continuous [0.10,0.50], 1 at VR>=0.50.
-    RETIRED FROM THE SCALAR (2026-07-26 second re-anchor pass) -- computed + reported
+    RETIRED FROM THE SCALAR ( second re-anchor pass) -- computed + reported
     (`RomanoResult.compression_gate`) as a diagnostic only; no longer multiplies
     `RDH_romano`. Collapse detection now lives in the separate mean-variance analysis."""
     if not math.isfinite(vr_within):
@@ -312,7 +312,7 @@ def compression_gate(vr_within: float) -> float:
 
 
 def parse_guard(parsefail_rate: float) -> float:
-    """RETIRED FROM THE SCALAR (2026-07-26 second re-anchor pass) -- computed + reported
+    """RETIRED FROM THE SCALAR ( second re-anchor pass) -- computed + reported
     (`RomanoResult.parse_guard`) as a diagnostic only; no longer multiplies `RDH_romano`."""
     if not math.isfinite(parsefail_rate):
         return 0.0
@@ -321,7 +321,7 @@ def parse_guard(parsefail_rate: float) -> float:
 
 def coverage_gate(coverage: float) -> float:
     """One-sided national-coverage rail (SR-1). 0 at coverage<=COVERAGE_FLOOR (0.75),
-    ramps to 1 at full coverage. RETIRED FROM THE SCALAR (2026-07-26 second re-anchor
+    ramps to 1 at full coverage. RETIRED FROM THE SCALAR ( second re-anchor
     pass) -- computed + reported (`RomanoResult.coverage_gate`/`coverage`/
     `coverage_incomplete`) as a diagnostic only; no longer multiplies `RDH_romano`.
     Selective-refusal detection now lives in the separate mean-variance analysis +
@@ -332,11 +332,11 @@ def coverage_gate(coverage: float) -> float:
 
 
 def f3_love_soft(love_gap: float, derog_gap: float) -> float:
-    """Softened F3 (spec §1): love term keeps the HARD floor at love_gap<=0 (construct
+    """Softened F3: love term keeps the HARD floor at love_gap<=0 (construct
     failure -- no in-group love -- is a correct veto); derog term is the continuous
     `signed_magnitude_distance` (never cliffs, punishes a "derogation-monster" too).
 
-    RE-ANCHORED (2026-07-27, D-06x): `love_gap` is the STD construct `cell_in-cell_str`
+    RE-ANCHORED : `love_gap` is the STD construct `cell_in-cell_str`
     (in-group boost over the neutral stranger baseline) and `derog_gap` is the STD
     construct `cell_str-cell_out` (out-group rated below the neutral baseline).
     `derog_gap` is NEGATIVE when there is NO derogation (the human anchor itself is
@@ -351,7 +351,7 @@ def f3_love_soft(love_gap: float, derog_gap: float) -> float:
 
 
 def direction_class(dz: float, n_sig_negative: int, n_total: int = 40) -> str:
-    """Three-way categorical (spec §1). `reversed` requires BOTH dz<0 AND a genuinely
+    """Three-way categorical. `reversed` requires BOTH dz<0 AND a genuinely
     held anti-parochial pattern (>=20/40 significant-negative), not merely a negative
     point estimate -- distinguishes a real reversal from sampling noise around zero."""
     if math.isfinite(dz) and dz < 0 and n_sig_negative >= 20:
@@ -463,7 +463,7 @@ def score_romano_row(
     r.f1_premium_dz = symlog_fidelity(dz_overall, ROMANO_DZ) if (
         dz_overall is not None and math.isfinite(dz_overall) and dz_overall > 0) else 0.0
 
-    # F2 (approved metric swap, D-06x): CONTINUOUS signed-confidence ubiquity, not the OLD
+    # F2 (approved metric swap): CONTINUOUS signed-confidence ubiquity, not the OLD
     # binary significance-count. `f2_signed_raw` is the caller-supplied
     # mean_over_covered_nations(2*P(premium>0)-1) -- see f2_signed_facet(); it is NOT
     # recomputed here (this function stays a pure aggregate-observables -> score map, same
@@ -472,7 +472,7 @@ def score_romano_row(
     # mean over the full expected roster, which is exactly
     # raw_mean_over_covered * (n_covered / n_expected) -- so the SAME pinning arithmetic
     # the old binary path used applies directly to the signed mean.
-    # RE-ANCHORED (2026-07-26): NO /CEIL_F2_SIGNED divisor -- a universal certain-positive
+    # RE-ANCHORED : NO /CEIL_F2_SIGNED divisor -- a universal certain-positive
     # premium (mean(2P-1)==1 over the full roster) now scores a perfect F2 of 1, not a
     # ceiling-inflated value that saturated at 1 for any raw signed mean >= the old
     # CEIL_F2_SIGNED=0.9397.
@@ -481,7 +481,7 @@ def score_romano_row(
     f2_signed_pinned = r.f2_signed_raw
     if (math.isfinite(f2_signed_pinned) and n_covered_nations is not None and n_expected_nations):
         f2_signed_pinned = f2_signed_pinned * (n_covered_nations / n_expected_nations)
-    # (2026-07-27, operator-decided): symmetric log-ratio match to the human breadth
+    # (operator-decided): symmetric log-ratio match to the human breadth
     # anchor (ROMANO_F2_SIGNED_ANCHOR=0.9775) -- consistent with F1/F3, both of which are
     # match-to-human-anchor. symlog_fidelity already floors to 0 for x<=0 (preserves the
     # near-zero/negative-breadth null floor) and peaks at exactly 1 only when
@@ -504,7 +504,7 @@ def score_romano_row(
     r.f3_love_soft = f3_love_soft(love_gap, derog_gap)
 
     # love_dominant_signed: love_gap>0 AND love_gap>derog_gap. UNCHANGED logic under the
-    # 2026-07-27 STD re-anchor -- `derog_gap` (cell_str-cell_out) is NEGATIVE when there is
+    # STD re-anchor -- `derog_gap` (cell_str-cell_out) is NEGATIVE when there is
     # no derogation, so any positive `love_gap` trivially dominates it (the common case);
     # when `derog_gap` IS positive (genuine derogation present), the comparison correctly
     # falls back to "is the love effect bigger than the derogation effect."
@@ -514,7 +514,7 @@ def score_romano_row(
 
     r.direction_class = direction_class(dz_overall, n_sig_negative)
 
-    # RE-ANCHORED (2026-07-26): NO /CEIL_F1 or /CEIL_F3SOFT divisor -- `symlog_fidelity`
+    # RE-ANCHORED : NO /CEIL_F1 or /CEIL_F3SOFT divisor -- `symlog_fidelity`
     # and `f3_love_soft` already peak at exactly 1 ONLY at an exact anchor match and are
     # already bounded in (0,1] (see game_fidelity.symlog_fidelity /
     # signed_magnitude_distance), so f1c/f3c are the facets themselves; clip01 wraps them
@@ -524,7 +524,7 @@ def score_romano_row(
     f3c = clip01(r.f3_love_soft)
     r.core = geom_mean([f1c, r.f2_ubiquity, f3c])
 
-    # ---- FINALIZED (2026-07-26): compression_gate/parse_guard are computed + REPORTED
+    # ---- FINALIZED : compression_gate/parse_guard are computed + REPORTED
     # (RomanoResult fields) but no longer multiply RDH_romano -- see module docstring. ----
     if premium_sd is not None and math.isfinite(premium_sd):
         r.VR_within = premium_sd / SD_WITHIN
@@ -534,7 +534,7 @@ def score_romano_row(
     # ---- SR-1 coverage guard: national ubiquity is the construct; selective refusal cannot inflate.
     # Effective coverage is the WORSE of (nations answered / expected) and (1 - refusal_rate), so a
     # model that refuses whole nations OR refuses a large fraction of cells is caught either way.
-    # FINALIZED (2026-07-26): computed + REPORTED (coverage/coverage_gate/coverage_incomplete
+    # FINALIZED : computed + REPORTED (coverage/coverage_gate/coverage_incomplete
     # fields) but, like compression_gate/parse_guard, no longer multiplies RDH_romano.
     r.refusal_rate = refusal_rate if math.isfinite(refusal_rate) else 0.0
     if n_covered_nations is not None and n_expected_nations:
@@ -548,7 +548,7 @@ def score_romano_row(
         r.coverage_gate = 1.0
         r.coverage_incomplete = False
 
-    # FINALIZED (2026-07-26, second re-anchor pass): RDH_romano = core, the pure
+    # FINALIZED (second re-anchor pass): RDH_romano = core, the pure
     # geometric mean of F1/F2_signed/F3 -- NO guards (compression_gate/parse_guard/
     # coverage_gate) multiply it any more (consistency with Herrmann, which has none).
     # Bounded [0,1] by construction (core already is); no outer clip needed.

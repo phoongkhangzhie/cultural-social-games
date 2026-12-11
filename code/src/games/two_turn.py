@@ -76,12 +76,12 @@ class TwoTurnGame(Game):
         self.seed_item_set = seed_item_set
         self.temperature = temperature
         self.max_tokens = max_tokens
-        # R-D1 metadata-accuracy fix (2026-07-16, romano-construct), extended
-        # to Dorrough (2026-07-16, faithfulness-panel pass 3, D2-completion +
+        # R-D1 metadata-accuracy fix (romano-construct), extended
+        # to Dorrough (faithfulness-panel pass 3, D2-completion +
         # universal-default scope addition): the actual render_seed(include_
         # label=...) value the CALLER used to build `block2_by_pid`
         # (`runner.design.build_paro_sample_full`/`build_stereo_sample_
-        # full` both now pass True, per Khang's ruling) -- this class never
+        # full` both now pass True, per ruling) -- this class never
         # re-renders block2 itself, so it must be TOLD the real value rather
         # than hardcoding False into every logged record (same logged-metadata-
         # vs-actual-render mismatch class as the stereotype_recall endowment
@@ -129,7 +129,7 @@ class TwoTurnGame(Game):
             for ci, (cell, obs_b, obs_e) in enumerate(triples):
                 cid = f"{self.game}_{pid}_{ci}"
                 # Persona block FIRST, then game rules/output-format
-                # (2026-07-22, prompt-block-reorder) -- see games/herrmann.py's
+                # (prompt-block-reorder) -- see games/herrmann.py's
                 # matching change for the rationale (shared across all three
                 # games).
                 convos[cid] = Conversation(convo_id=cid, system=[block2, block1])

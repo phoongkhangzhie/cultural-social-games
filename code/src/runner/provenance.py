@@ -1,6 +1,6 @@
 """
-Hardware + serve-config provenance capture for the production sweep (Khang's
-reproducibility requirement, 2026-07-16): every per-model run must record tp,
+Hardware + serve-config provenance capture for the production sweep (
+reproducibility requirement): every per-model run must record tp,
 the GPU node + card type it actually landed on, max_model_len, vLLM version,
 and the resolved run_config policy (thinking_off/system_fold/output_channel/
 reasoning_effort), alongside the existing RunManifest fields (git sha, seed,
@@ -20,8 +20,8 @@ from llm.run_config import RunConfig, get_run_config
 
 
 def capture_gpu_node() -> Optional[str]:
-    """`$SLURMD_NODENAME` if set (the node SLURM actually scheduled the job on),
-    else `$HOSTNAME`/`hostname` as a fallback for a non-SLURM/interactive run.
+    """`$SLURMD_NODENAME` if set (the node the batch scheduler actually scheduled the job on),
+    else `$HOSTNAME`/`hostname` as a fallback for a non-the batch scheduler/interactive run.
     Returns None (never fabricated) if nothing is available."""
     node = os.environ.get("SLURMD_NODENAME") or os.environ.get("HOSTNAME")
     if node:
@@ -79,7 +79,7 @@ class RunConfigPolicy:
 
 @dataclass
 class HardwareProvenance:
-    """The fields Khang asked to be added to the per-model run manifest, on top of
+    """The fields asked to be added to the per-model run manifest, on top of
     RunManifest's existing model_id/seed/temperature/max_tokens/max_model_len/
     vllm_version/git_sha/dataset_hashes. A None field means it could not be
     captured at run time -- surfaced, never silently omitted or fabricated."""
@@ -94,7 +94,7 @@ class HardwareProvenance:
         return asdict(self)
 
     def unavailable_fields(self) -> list[str]:
-        """Surface (charter §2) which provenance fields could not be captured this
+        """Surface which provenance fields could not be captured this
         run, so a caller can flag it rather than silently ship a partial manifest."""
         return [k for k, v in self.to_dict().items() if v is None]
 

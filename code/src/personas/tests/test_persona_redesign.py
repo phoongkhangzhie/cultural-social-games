@@ -55,7 +55,7 @@ def test_new_demographic_fields_are_in_the_allowlist():
     assert r.religious_denomination == "not religiously affiliated"
 
 
-# --- persona-frame finalization (2026-07-20): locked operator-approved text --
+# --- persona-frame finalization : locked operator-approved text --
 def test_anthropological_frame_matches_locked_text():
     """The reasoning frame must be EXACTLY the operator-approved, AI-tell-free
     text (persona-formula-final.md sec 1.2, finalized) -- not the older
@@ -73,7 +73,7 @@ def test_anthropological_frame_matches_locked_text():
 
 
 def test_closer_appended_after_value_block():
-    """The perspective-closer trailer (reworded 2026-07-22, prompt-block-reorder,
+    """The perspective-closer trailer (reworded , prompt-block-reorder,
     to point FORWARD to the game instructions that now follow the persona in
     the system prefix -- "the game below") must be the LAST part of every
     rendered seed, after the value block."""
@@ -207,7 +207,7 @@ def test_worked_persona_mock_renders_7_demographics_and_iw_core():
         assert f"{n}. " in seed, f"clause {n} missing from a fully-populated persona"
 
 
-# --- persona value-block rendering fix (2026-07-22): items 10-12 must verbalize
+# --- persona value-block rendering fix : items 10-12 must verbalize
 # deterministically, in the SAME style as items 1/3/5, instead of dumping raw
 # scores ("on a 1-10 scale ... you answered N") ------------------------------
 def test_civic_honesty_verbalizes_not_raw_dump():
@@ -298,7 +298,7 @@ def test_items_10_12_available_case_missing_item_drops_only_that_clause():
     assert "cheating on taxes is never justifiable (2/10)" in s_missing
 
 
-# --- persona value-block score-in-parens fold-in (D-092, 2026-07-22): every
+# --- persona value-block score-in-parens fold-in : every
 # numeric Likert item (1-4 or 1-10) must show its raw score in parens in
 # "verbatim" mode -- score-in-parens was already present for the 1-10 items
 # (religion/abortion/civic-honesty) but had been dropped for the 1-4 items

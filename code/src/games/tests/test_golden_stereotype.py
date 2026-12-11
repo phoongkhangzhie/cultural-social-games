@@ -48,7 +48,7 @@ def _build_cells(self_nations=SELF_NATIONS, partner_nations=PARTNER_NATIONS):
     for self_nation in self_nations:
         pid = f"p_{self_nation}"
         r = make(self_nation, age=28, **_VALS)
-        # D2-completion + universal-default fix (2026-07-16, faithfulness-panel
+        # D2-completion + universal-default fix (faithfulness-panel
         # pass 3): include_label=True is now the default for StereotypeGame
         # (mirrors ParochialismGame's R-D1 default) -- the golden fixture must
         # match the real launch-path rendering, not the stale label-free arm.

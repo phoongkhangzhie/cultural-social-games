@@ -5,7 +5,7 @@ stereotype-recall-expectation-behavior pre-registration).
 
 Mirrors `herrmann_audit.py` / `romano_audit.py`'s pattern (load -> reconstruct ->
 assert published guards). Data lives in the CENTRAL datasets store, not this repo
-(Khang's rule -- see DEVLOG.md 2026-07-13):
+( rule -- see DEVLOG.md ):
 
     ~/research_vault/datasets/dorrough-glockner-2016-cooperation/
         experiment1_for_analysis.xls   (Study 1 raw, per-participant x 6 partners)
@@ -27,11 +27,11 @@ So the two country-level series that reproduce the paper's headline claim are:
   B_human(X) = mean(transfer    | givefrom == X)    -- what X's own respondents ACTUALLY give
 (NOT mean(transfer | giveto==X), which is what X's partners receive from everyone
 else -- that conflates "received" with "given" and washes out the effect; verified
-2026-07-13 by checking both constructions against the paper's own qualitative
+ by checking both constructions against the paper's own qualitative
 claim, "Japan is expected to cooperate most but transfers least; Israel the
 reverse" -- only the givefrom-aggregated B_human reproduces that ordering.)
 
-Guards verified 2026-07-13:
+Guards verified :
   - pooled OLS slope of transfer ~ expectation: 0.777 (paper beta ~= 0.78) --
     tight reproduction.
   - E_human ordering: Japan highest, Israel lowest -- EXACT match to the paper's
@@ -41,7 +41,7 @@ Guards verified 2026-07-13:
     similar magnitude to the paper's r ~= -0.41, but our n=6 significance test
     is underpowered (p ~= 0.35) relative to the paper's p = 0.014.
 
-SIGN-FLIP RESOLVED (2026-07-14): the paper's r=-0.41, p=0.014 IS the 36-cell
+SIGN-FLIP RESOLVED : the paper's r=-0.41, p=0.014 IS the 36-cell
 dyad correlation (`pwcorr reality stereotype`, .do line 964), and -0.38 is its
 sender-partialled form (`pcorr reality stereotype a2-a6`, .do line 961). The
 earlier +0.80 was an ALIGNMENT bug, now understood: the authors build the two

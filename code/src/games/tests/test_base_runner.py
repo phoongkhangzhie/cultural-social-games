@@ -65,7 +65,7 @@ def test_runner_records_property_matches_game_records():
 
 
 def test_runner_terminates_on_zero_live_conversations():
-    """2026-07-19 olmo-3.1-32b offline-hang investigation: a game whose
+    """ olmo-3.1-32b offline-hang investigation: a game whose
     `build_conversations()` yields NO conversations at all (e.g. an empty
     persona/group set for this invocation) must terminate in the SAME bounded
     number of turns as a non-empty run -- `step_batch`'s

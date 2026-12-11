@@ -4,8 +4,8 @@ human-side national-parochialism baseline (the rebuild-the-instrument-first step
 for the national-parochialism-dissociation pre-registration).
 
 Mirrors `herrmann_audit.py`'s pattern (load -> reconstruct -> assert published
-guards) rather than inventing a new one (charter §6). Data lives in the CENTRAL
-datasets store, not this repo (Khang's rule -- see DEVLOG.md 2026-07-13):
+guards) rather than inventing a new one. Data lives in the CENTRAL
+datasets store, not this repo ( rule -- see DEVLOG.md ):
 
     ~/research_vault/datasets/romano-2021-parochialism/
         nat_par_data_full.Rda                        (per-respondent, R format)
@@ -15,7 +15,7 @@ datasets store, not this repo (Khang's rule -- see DEVLOG.md 2026-07-13):
 Provenance: /datasets/romano-2021-parochialism/romano-2021-parochialism.md
 Paper: Romano et al., Nat. Commun. 12:4456 (2021), 10.1038/s41467-021-24787-1.
 
-Reconstruction verified 2026-07-13 (this audit): the raw-data per-country paired
+Reconstruction verified (this audit): the raw-data per-country paired
 Ingroup-vs-Others t-test EXACTLY reproduces both the published per-country
 Ingroup-Outgroup differences (SupplementaryFigure_1_source_data.xlsx, to 4dp) and
 the "significant in 39/42 nations" claim -- see `run_guards()`. The country-code
@@ -56,12 +56,12 @@ CULTURAL_DISTANCE_PATH = DATA_DIR / "cultural_distance2.xlsx"
 SUPP_FIG1_PATH = DATA_DIR / "SupplementaryFigure_1_source_data.xlsx"
 
 # The project's parochialism nation set (personas.codebook.PAROCHIALISM_SOURCES,
-# now Romano's full anchored 40-nation roster, 2026-07-14) mapped to Romano's
+# now Romano's full anchored 40-nation roster) mapped to Romano's
 # country-name spelling. The roster IS the intersection of Romano's 42 fielded
 # nations with the time-matched-IVS-seedable ones, so by construction EVERY roster
 # nation has a Romano anchor (nothing is anchor_free anymore). Only three canonical
 # names differ from Romano's spelling; the other 37 are identical (verified against
-# SupplementaryFigure_1_source_data.xlsx "Countries", 2026-07-14). Panama and
+# SupplementaryFigure_1_source_data.xlsx "Countries"). Panama and
 # "South Afrika" (Romano's in-source spelling) are the 2 of 42 NOT in the roster
 # (no time-matched IVS seed) -- they never appear as project nations.
 _PROJECT_TO_ROMANO_NAME = {n: n for n in (
@@ -137,7 +137,7 @@ def ingroup_premium_by_country(nat_par: pd.DataFrame, code_map: dict[int, str]) 
     """Per-country Ingroup-minus-Others cooperation premium, paired t-test per id.
 
     Reproduces SupplementaryFigure_1_source_data.xlsx's published per-country
-    values exactly (verified 2026-07-13, see module docstring) and the paper's
+    values exactly (verified , see module docstring) and the paper's
     "significant in 39/42 nations" claim.
     """
     g = (nat_par.groupby(["Country", "id", "Contrast_1"])["Cooperation"]

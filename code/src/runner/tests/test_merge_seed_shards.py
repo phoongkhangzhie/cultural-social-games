@@ -1,5 +1,5 @@
 """
-Shard-aware merge (2026-07-18, application-level sharding -- supersedes the
+Shard-aware merge (application-level sharding -- supersedes the
 abandoned vLLM `--data-parallel-size` fan-out): `runner.merge` must
 transparently concatenate N `<game>_shard<i>of<N>_records.jsonl` files (one
 per shard job) for a sharded game, exactly as it already concatenates the 3

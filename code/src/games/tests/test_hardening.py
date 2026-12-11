@@ -1,5 +1,5 @@
 """
-Logging/robustness hardening tests (2026-07-16, on top of migration Step 6):
+Logging/robustness hardening tests (on top of migration Step 6):
 
   (A) incremental persistence -- a mid-run crash leaves already-completed
       records durably on disk (`games.engine.Runner`'s `checkpoint_sink` +

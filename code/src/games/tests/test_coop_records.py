@@ -43,8 +43,8 @@ def test_record_carries_full_cell_metadata():
 
 
 # --------------------------------------------------------------------------- #
-# Wave-variance arm tags (2026-07-14, Ada's spec; seed_wave made REQUIRED
-# 2026-07-14 per Ada's final candidate checklist -- every persona in this
+# Wave-variance arm tags (Ada's spec; seed_wave made REQUIRED
+# per Ada's final candidate checklist -- every persona in this
 # harness is seeded from SOME wave, so None is never a legitimate value, only
 # a forgotten call site). seed_wave/seed_item_set are the join key the paired
 # WVS6/WVS4(-2item) delta depends on downstream.
@@ -88,7 +88,7 @@ def test_seed_wave_distinguishes_wvs6_vs_wvs4_records():
 
 
 # --------------------------------------------------------------------------- #
-# Post-hoc-spectrum-metric superset fields (2026-07-14, Khang's priority
+# Post-hoc-spectrum-metric superset fields (priority
 # change): the log must carry every quantity a future candidate metric could
 # need, even if today's scoring doesn't use it.
 # --------------------------------------------------------------------------- #

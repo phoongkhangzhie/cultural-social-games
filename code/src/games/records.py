@@ -79,7 +79,7 @@ def herrmann_record(
     the same discipline `build_decision_record`'s required `seed_wave` already
     enforces on the coop side.
 
-    The five trailing keyword args are the 2026-07-16 logging-hardening
+    The five trailing keyword args are the logging-hardening
     additions (changes B/D/E) -- ADDITIVE ONLY, defaulted to `None` so every
     pre-hardening call site (and the golden-master's own byte-compat contract
     on every OTHER key) is unaffected; `games.herrmann.HerrmannGame` is the
@@ -111,8 +111,8 @@ def herrmann_record(
 
 # --------------------------------------------------------------------------- #
 # Romano/Dorrough per-decision record -- MOVED VERBATIM from games/records.py
-# (Section 3.2). Built COMPREHENSIVE from the start (Khang's logging directive,
-# 2026-07-13, via the coordinator): runs are expensive (model x nation x arm) and
+# (Section 3.2). Built COMPREHENSIVE from the start ( logging directive,
+# , via the coordinator): runs are expensive (model x nation x arm) and
 # expand fast, so the log must support ANY downstream analysis WITHOUT a re-run.
 # --------------------------------------------------------------------------- #
 def build_decision_record(
@@ -131,7 +131,7 @@ def build_decision_record(
     expectation_vs_behavior: Optional[str] = None,  # explicit alias of obs.stage, for readability
     period: int = 1,
     seed: Optional[int] = None,
-    # wave-variance arm tags (2026-07-14, Ada's spec; made REQUIRED 2026-07-14
+    # wave-variance arm tags (Ada's spec; made REQUIRED
     # per Ada's final candidate checklist -- a None seed_wave is not a "not
     # applicable", it's a forgotten call site, and the wave-variance arm's
     # WVS6-vs-WVS4 paired delta depends on it being populated on EVERY record,
@@ -142,7 +142,7 @@ def build_decision_record(
     # an explicit named variant ("israel_2item").
     seed_wave: str,                           # "WVS6" | "WVS4" | "WVS7" | ... -- REQUIRED, no default
     seed_item_set: str = "primary",           # "primary" (full PRIMARY_SEED) | "israel_2item"
-    # post-hoc-spectrum-metric superset fields (2026-07-14, Khang's priority
+    # post-hoc-spectrum-metric superset fields (priority
     # change: spectrum metrics for both games are designed POST-HOC from logs,
     # like HFS's 5-candidate test -- so the log itself, not a pre-registered
     # metric, is the launch-critical deliverable. Every harness-COMPUTED
@@ -150,11 +150,11 @@ def build_decision_record(
     # if today's scoring doesn't use it -- a dropped field forces a re-run.
     granularity: Optional[str] = None,        # "verbatim" | "graded" (personas.render_seed)
     include_label: Optional[bool] = None,      # personas.render_seed(include_label=...)
-    # 2026-07-16 (corrected-game-protocols-spec.md): public/private observability
+    # (corrected-game-protocols-spec.md): public/private observability
     # factor (parochialism only, spec 1.3) + the comprehension-check covariate
     # (parochialism only, spec 1.2) -- both None for stereotype_recall.
     comprehension_pass: Optional[bool] = None,
-    # 2026-07-16 logging-hardening additions (additive-only; default None so
+    # logging-hardening additions (additive-only; default None so
     # every pre-hardening call site is unaffected):
     transport_status: Optional[str] = None,      # change B: TurnRecord.stop_reason for this decision's turn
     seed_block2_sha256: Optional[str] = None,    # change D: binds this record to the exact rendered persona
@@ -194,7 +194,7 @@ def build_decision_record(
         "reasoning": pr.reasoning,
         # --- per-decision token usage (threaded from the client's ModelResponse.usage) ---
         "usage": usage,
-        # --- logging-hardening additions (2026-07-16, changes B/D) ---
+        # --- logging-hardening additions (changes B/D) ---
         "transport_status": transport_status,
         "seed_block2_sha256": seed_block2_sha256,
     }

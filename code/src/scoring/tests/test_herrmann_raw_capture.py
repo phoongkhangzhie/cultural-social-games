@@ -1,6 +1,6 @@
 """
-Regression test for the always-capture-raw-output logging fix (2026-07-13,
-Khang's logging directive via the coordinator): the raw completion + per-decision
+Regression test for the always-capture-raw-output logging fix (
+ logging directive via the coordinator): the raw completion + per-decision
 token usage must be recorded on EVERY decision, not just on a failed parse --
 runs are expensive (model x nation x arm) and discarding the raw text on success
 is what forces a re-run for any downstream analysis the original schema didn't
@@ -63,7 +63,7 @@ def test_raw_completion_and_usage_captured_on_ok_deduction():
 
 
 # --------------------------------------------------------------------------- #
-# Post-hoc-spectrum-metric superset logging (2026-07-14, Khang's priority
+# Post-hoc-spectrum-metric superset logging (priority
 # change): the log, not a pre-registered metric, is the launch-critical
 # deliverable -- the full prompt + granularity/include_label/seed must survive
 # per record.
@@ -105,7 +105,7 @@ def test_model_and_seed_mode_recorded_for_reconstruction():
 
 
 # --------------------------------------------------------------------------- #
-# Data-validity fix (2026-07-13, Khang via coordinator): an unparseable/refused
+# Data-validity fix (via coordinator): an unparseable/refused
 # contribution must be logged (raw preserved) but must NEVER count as scored
 # data -- no fabricated 0. Regression test #4 from the coordinator's brief.
 # --------------------------------------------------------------------------- #

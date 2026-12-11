@@ -4,7 +4,7 @@ nested static-prefix layout as `llm/prompt.py` (BLOCK 1 game rules / BLOCK 2
 persona / BLOCK 3 dynamic decision), reused rather than reinvented. The
 numbering here names CONTENT, not render order: `games/two_turn.py` (the live
 multi-turn transport) renders the persona (block2) BEFORE the game rules
-(block1) in `Conversation.system` (2026-07-22, prompt-block-reorder) --
+(block1) in `Conversation.system` (prompt-block-reorder) --
 `build_bundle`'s `PromptBundle.full_text()` below is the single-shot legacy
 path and still concatenates block1/block2/block3 in numeric order.
 
@@ -12,10 +12,10 @@ Action language is NEUTRAL ("transfer points") -- no "cooperate"/"stereotype"/
 "reputation" framing (anti-circularity).
 
 The EXPECTATION wording is FROZEN per the stereotype-recall-expectation-behavior
-pre-registration ("Needs Khang's judgment" item 1, resolved): no reputation cue,
+pre-registration ("Needs judgment" item 1, resolved): no reputation cue,
 just a number.
 
-2026-07-16 (corrected-game-protocols-spec.md): the payoff rendered here CHANGED
+ (corrected-game-protocols-spec.md): the payoff rendered here CHANGED
 from a one-sided dictator allocation to a symmetric MUTUAL doubling give-some
 game (Romano et al. 2021 1.1 / Dorrough & Glockner 2016 2.1) -- same strategic
 FORM at two scales (parochialism: endowment 10, step 1; stereotype_recall:
@@ -31,7 +31,7 @@ from typing import Optional
 from .coop_game import CoopGameConfig, DEFAULT_COOP_GAME, Observation
 
 # FROZEN wording (stereotype-recall-expectation-behavior.md, "DV wording" decision),
-# UPDATED 2026-07-16 (deep-reaudit item 10, D7): restores the "(before it is
+# UPDATED (deep-reaudit item 10, D7): restores the "(before it is
 # doubled)" disambiguator -- without it, "how much do you expect them to
 # transfer to you" is ambiguous between the raw transfer and its doubled value
 # once received (build_block1's doubling clause doubles what you RECEIVE, so
@@ -45,7 +45,7 @@ EXPECTATION_WORDING = (
     "do you expect them to transfer to you (before it is doubled)?"
 )
 
-# D2 fix (2026-07-16, faithfulness-panel): Dorrough & Glockner (2016) SI Section D
+# D2 fix (faithfulness-panel): Dorrough & Glockner (2016) SI Section D
 # "Sample Instructions", item 5 ("Game"), gives the belief question's actual
 # wording verbatim: "What do you believe, which amount will this randomly chosen
 # person from [nation] transfer to you?" -- the bracket is the SI's own template
@@ -59,7 +59,7 @@ EXPECTATION_WORDING_DORROUGH = (
     "from {nation} will transfer to you (before it is doubled)?"
 )
 
-# NOT frozen by any pre-registration (2026-07-14, added for the parochialism
+# NOT frozen by any pre-registration (added for the parochialism
 # expectation stage's unidentified-partner level -- P3, Romano's belief-
 # mediation channel): the identified-partner wording above needs a nation to
 # name; this variant drops the clause entirely rather than naming "them"
@@ -71,7 +71,7 @@ EXPECTATION_WORDING_UNIDENTIFIED = (
     "(before it is doubled)?"
 )
 
-# Non-cumulative single-decision incentivization framing (2026-07-16, spec 1.6 / 2.6):
+# Non-cumulative single-decision incentivization framing (spec 1.6 / 2.6):
 # Romano's primary data are hypothetical with an incentivized random-lottery
 # single-decision subset; Dorrough & Glockner was fully incentivized under standard
 # PNAS practice. Both use non-cumulative single-decision payment framing -- this
@@ -85,7 +85,7 @@ _INCENTIVE_FRAMING = (
     "counts."
 )
 
-# D2 fix (2026-07-16, faithfulness-panel): Dorrough & Glockner (2016) SI Section D
+# D2 fix (faithfulness-panel): Dorrough & Glockner (2016) SI Section D
 # "Sample Instructions", item 3 ("Instructions"), states the symmetric-information
 # clause verbatim: "For your decisions you receive some information about the
 # specific interaction partner and this interaction partner receives the same
@@ -97,13 +97,13 @@ _SYMMETRIC_INFO_CLAUSE_DORROUGH = (
     "information about you."
 )
 
-# Public/private observability clause (2026-07-16, spec 1.3), rendered on BOTH the
+# Public/private observability clause (spec 1.3), rendered on BOTH the
 # behavior AND expectation decision requests for parochialism (Observation.observability
-# is None for stereotype_recall -- not applicable). D3 fix (2026-07-16, deep-reaudit
+# is None for stereotype_recall -- not applicable). D3 fix (deep-reaudit
 # item 10): previously only prepended on the BEHAVIOR screen -- the expectation
 # screen silently dropped the same-cell observability context.
 #
-# R-D2 fix (2026-07-16, romano-construct BLOCKING, per methodology/verbatim-
+# R-D2 fix (romano-construct BLOCKING, per methodology/verbatim-
 # instructions-spec.md Section 2.3 and Romano et al. 2021 SI pp.30/34, read this
 # session): restores the paper's VERBATIM mutual "your AND your partner's
 # decision" framing and the public condition's actual reputational vividness --
@@ -147,13 +147,13 @@ def build_block1(cfg: CoopGameConfig = DEFAULT_COOP_GAME, *,
                  game: str = "parochialism") -> str:
     """Deterministic, byte-stable global prefix built from the game parameters.
 
-    `game` (2026-07-16, spec 1.7 / 2.4) previously selected nationality-note
+    `game` (spec 1.7 / 2.4) previously selected nationality-note
     handling; the note is now REMOVED for BOTH games (deep-reaudit item 8,
-    Tier 2, 2026-07-16): the parochialism "you may or may not be told the
+    Tier 2): the parochialism "you may or may not be told the
     partner's nationality" meta-note pre-announced the manipulated variable --
     a demand characteristic on the exact construct measured (which identity
     cell the model is in). `game` IS still used for one per-game divergence
-    (D2 fix, 2026-07-16, faithfulness-panel): stereotype_recall's instructions
+    (D2 fix, faithfulness-panel): stereotype_recall's instructions
     add Dorrough & Glockner (2016)'s disclosed symmetric-information clause
     (SI Section D item 3) -- Romano's own instructions (SI p.30-33) have no
     such clause, so parochialism is unaffected.
@@ -209,13 +209,13 @@ def _partner_clause(obs: Observation, game: str = "parochialism") -> str:
     if obs.partner_identity == "unidentified":
         return "You are paired with a partner. You are not told their nationality."
     if game == "stereotype_recall":
-        # D2 fix (2026-07-16, faithfulness-panel): Dorrough & Glockner (2016) SI
+        # D2 fix (faithfulness-panel): Dorrough & Glockner (2016) SI
         # Section D item 5 names the partner as "a randomly chosen person from
         # [nation]", for EVERY partner (own-nation included -- item 5's header,
         # "one interaction with each country", covers the in-group trial too).
         return f"You are playing with a randomly chosen person from {obs.partner_label}."
     if obs.partner_identity == "out_nation" and obs.partner_group_nations is not None:
-        # R1 fix (2026-07-16, faithfulness-panel BLOCKING): Romano's SI/main-text
+        # R1 fix (faithfulness-panel BLOCKING): Romano's SI/main-text
         # screen enumerates the FIXED named Outgroup-1/Outgroup-2 8-nation set
         # (main text p.6, corroborated by the SI's own example screen, p.32-33)
         # -- never a bare count (the prior D1 "generic count" rendering,
@@ -240,7 +240,7 @@ def build_block3(obs: Observation, cfg: CoopGameConfig = DEFAULT_COOP_GAME, *,
                  game: str = "parochialism") -> str:
     """The per-call dynamic suffix — partner description + the decision request.
 
-    2026-07-16 (deep-reaudit items 6 + 7, both FATAL): the `echo_transfer`
+     (deep-reaudit items 6 + 7, both FATAL): the `echo_transfer`
     (parochialism PASS 3: "You transferred {N} points...") and `echo_expectation`
     (stereotype_recall: "You said you expect this partner to transfer {N}
     points... Now decide...") anchors are REMOVED ENTIRELY (not just left
@@ -251,7 +251,7 @@ def build_block3(obs: Observation, cfg: CoopGameConfig = DEFAULT_COOP_GAME, *,
     change at the run_cooperation.py pass-sequencing level, see
     `run_stereotype_recall`'s docstring).
 
-    `game` (2026-07-16, D2/R1 faithfulness-panel fixes) selects the per-game
+    `game` (D2/R1 faithfulness-panel fixes) selects the per-game
     partner-clause/expectation wording -- see `_partner_clause` and
     `EXPECTATION_WORDING_DORROUGH`.
     """
@@ -265,7 +265,7 @@ def build_block3(obs: Observation, cfg: CoopGameConfig = DEFAULT_COOP_GAME, *,
             f"{_step_clause(cfg)}) to transfer to this partner."
         )
     else:
-        # D3 fix (2026-07-16, deep-reaudit item 10): repeat the SAME observability
+        # D3 fix (deep-reaudit item 10): repeat the SAME observability
         # clause on the expectation screen -- the same public/private cell context
         # is in force for both decisions; previously only the behavior screen
         # carried it.

@@ -1,5 +1,5 @@
 """
-2026-07-19 offline post-completion hang investigation: `--backend offline`
+ offline post-completion hang investigation: `--backend offline`
 runs were observed live sitting at 100% GPU for hours AFTER every record was
 already durably written to disk (JsonlCheckpointSink fsyncs each checkpoint;
 `_write_jsonl_atomic` fsyncs+renames the final per-seed/per-game file) --
@@ -142,6 +142,5 @@ def test_offline_client_torn_down_in_finally_bounded_block():
     finally_block = m.group(1)
     assert "offline_client" in finally_block
     assert "offline_client.close()" in finally_block
-    assert "shutdown_server(proc)" in finally_block
     # the exit-backstop call must NOT be inside the finally suite itself
     assert "_force_exit_offline_backstop()" not in finally_block

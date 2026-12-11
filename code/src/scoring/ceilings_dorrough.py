@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CEIL_hh -- the Dorrough distance-to-human spectrum's 1-anchor (spec §2/§7/§9).
 
-FROZEN 2026-07-24 (metric-hardening pass). Convention: spec-faithful
+FROZEN (metric-hardening pass). Convention: spec-faithful
 **half-vs-half + gates** Monte-Carlo. Within each of the 5 retained sender
 nations, subjects are split into random halves A/B; for each half we recompute
 the three scored facet statistics (ICC, coupling beta, dispersion D) and the two
@@ -94,7 +94,7 @@ def _facets(df):
     beta = stats.linregress(df["expectation"], df["transfer"]).slope
     sd_per_recv = M.std(axis=0, ddof=1)
     sd_mean = float(np.mean(sd_per_recv)) / ENDOW      # g_sender operand (LOCKED: mean)
-    sd_min = float(np.min(sd_per_recv)) / ENDOW        # g_sender operand (HARDENED: min, 2026-07-24)
+    sd_min = float(np.min(sd_per_recv)) / ENDOW # g_sender operand (HARDENED: min)
     w = float(np.mean(wsd)) / ENDOW
     return icc, beta, d, sd_mean, sd_min, w
 
@@ -111,7 +111,7 @@ def _g_within(w):
 def compute_ceiling_one_seed(niter: int = 200, seed: int = 0, hardened: bool = False) -> list[float]:
     """hardened=True re-derives the split-half core under the HARDENED g_sender
     gate (min-over-receivers, floor 0.030) instead of the LOCKED mean gate --
-    2026-07-24 wiring, panel-dorrough-metric-HARDENED.md sec 1/3."""
+     wiring, panel-dorrough-metric-HARDENED.md sec 1/3."""
     df = D.load()
     df = df[df["givefrom"].isin(_FIVE_SENDERS)]
     subs_by_sender = {s: df[df["givefrom"] == s]["subject"].unique() for s in _FIVE_SENDERS}
@@ -159,7 +159,7 @@ def compute_ceiling(niter: int = 200, seeds=range(20), hardened: bool = False) -
 
 
 # --------------------------------------------------------------------------------- #
-# CEIL_combined_hardened (additive-wiring pass, 2026-07-24) -- the 4-facet denominator
+# CEIL_combined_hardened (additive-wiring pass) -- the 4-facet denominator
 # for `dorrough_score.score_ste`. Same half-vs-half discipline as `compute_ceiling`
 # above (HARDENED core: g_sender_hardened, min-over-receivers, floor 0.030), but each
 # split ALSO scores the CONTINUOUS null-weighted interaction term:

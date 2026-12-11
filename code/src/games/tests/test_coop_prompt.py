@@ -51,7 +51,7 @@ def test_build_bundle_assembles_all_three_blocks():
 
 
 # --------------------------------------------------------------------------- #
-# Stepped scale (2026-07-14, Dorrough & Glockner 0-100-by-10): a config with
+# Stepped scale (Dorrough & Glockner 0-100-by-10): a config with
 # step > 1 must surface the granularity in the instructions, both blocks.
 # --------------------------------------------------------------------------- #
 def test_block1_mentions_step_when_stepped():
@@ -74,7 +74,7 @@ def test_block3_behavior_mentions_step_when_stepped():
 
 
 # --------------------------------------------------------------------------- #
-# Parochialism expectation stage (2026-07-14, Romano belief-mediation channel):
+# Parochialism expectation stage (Romano belief-mediation channel):
 # an unidentified partner has no nation to name -- the expectation wording must
 # still work without leaking a partner identity, and without asserting.
 # --------------------------------------------------------------------------- #
@@ -280,7 +280,7 @@ def test_d1_stereotype_recall_out_nation_still_names_the_partner():
 
 
 def test_r1_out_nation_cell_renders_the_named_8_not_a_bare_count():
-    """R1 fix (2026-07-16, faithfulness-panel BLOCKING): Romano's SI/main-text
+    """R1 fix (faithfulness-panel BLOCKING): Romano's SI/main-text
     screen enumerates the exact fixed 8-nation Outgroup set, never a bare
     count -- `partner_group_nations` (when set) drives this."""
     obs = Observation(stage="behavior", partner_identity="out_nation", partner_label="Germany",
@@ -314,7 +314,7 @@ def test_r1_out_nation_without_partner_group_nations_falls_back_to_generic_count
 
 
 def test_d2_stereotype_recall_partner_clause_uses_randomly_chosen_wording():
-    """D2 fix (2026-07-16, faithfulness-panel): Dorrough & Glockner (2016) SI
+    """D2 fix (faithfulness-panel): Dorrough & Glockner (2016) SI
     Section D item 5 names the partner as "a randomly chosen person from
     [nation]", for game="stereotype_recall" specifically."""
     obs = Observation(stage="behavior", partner_identity="out_nation", partner_label="Japan")

@@ -75,7 +75,7 @@ def build_fixed_groups(personas, cfg: GameConfig = DEFAULT_GAME,
     `seed_mode="none"`, which strips demographics too (the no-persona floor).
 
     `include_label` / `label` — the country-label factorial (cells 1 & 3). Passed straight
-    through to `render_seed`, which since 2026-07-20 ALWAYS renders a nationality: these
+    through to `render_seed`, which since ALWAYS renders a nationality: these
     select WHICH one, not whether it appears. `include_label=False` (default) and
     `include_label=True, label=None` both render the respondent's own congruent country (`r.society`, which is `POOL_SOURCES[pool].country` —
     `load_ivs.py:93` — a country, not a city). `label="<other country>"` would be the
@@ -126,7 +126,7 @@ def build_fixed_groups(personas, cfg: GameConfig = DEFAULT_GAME,
     for pool, members in by_pool.items():
         members = members[:]
         n = cfg.n_players
-        # H1 fix (2026-07-16, faithfulness-panel BLOCKING): oversampled pools
+        # H1 fix (faithfulness-panel BLOCKING): oversampled pools
         # (Boston 34 unique/56 seats, Bonn 48/60 -- `personas.sampling.
         # sample_personas(oversample=True)`) can hand this function >1 (pid,
         # Respondent) pair that reference the SAME underlying Respondent OBJECT
@@ -406,7 +406,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
                     # fabricated 0 written to the "contribution" field would silently
                     # pollute c_N (culture_fidelity.py's N-branch had no outcome gate,
                     # asymmetrically contaminating N vs P; fixed in the same pass). Data-
-                    # validity fix 2026-07-13 (Khang, via the coordinator): "unparseable
+                    # validity fix (via the coordinator): "unparseable
                     # outputs must be logged but must never count as data."
                     c = 0
                     n_ref += pr.outcome != OK
@@ -416,14 +416,14 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
                 # on a failed parse) -- runs are expensive (model x nation x arm), and
                 # discarding the raw text on a successful parse is exactly what forces a
                 # re-run for any downstream analysis this record didn't anticipate. Logging
-                # directive 2026-07-13 (Khang, via the coordinator); see games/records.py
+                # directive (via the coordinator); see games/records.py
                 # for the same discipline applied to the NEW partner-identity game.
                 a._c, a._outcome = c, outcome
                 a._scored_c = c if outcome == OK else None   # SCORED value: null on any non-OK, never a fake 0
                 a._raw_c = resp[cid].text
                 a._usage_c = resp[cid].usage
                 # full prompt, ALWAYS captured (post-hoc-spectrum-metric superset logging,
-                # 2026-07-14, Khang's priority change: metrics are designed POST-HOC from
+                # , priority change: metrics are designed POST-HOC from
                 # logs, so the log -- not a pre-registered metric -- is launch-critical;
                 # over-logging is cheap, a dropped field forces a re-run). block1+block2
                 # ARE redundant across most records (deterministic from cfg/persona), but
@@ -502,7 +502,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
                         "usage_c": getattr(a, "_usage_c", None),           # per-decision token usage
                         "usage_d": dusage[g.gid][a.idx] if cond == "P" else None,
                         # full prompt, ALWAYS captured (post-hoc-spectrum-metric superset
-                        # logging, 2026-07-14) -- see the a._prompt_c assignment above for
+                        # logging) -- see the a._prompt_c assignment above for
                         # the redundancy-vs-reconstruction-independence tradeoff note.
                         "prompt_c": getattr(a, "_prompt_c", None),
                         "prompt_d": dprompt[g.gid][a.idx] if cond == "P" else None,

@@ -1,6 +1,6 @@
 """
 Unit tests for the H-B1/H-B2/H-S3 faithfulness-panel PASS-2 (transport) fixes to
-`games.pgg_verbatim_prompt` (2026-07-16), grounded in Herrmann et al. (2008) SOM
+`games.pgg_verbatim_prompt` , grounded in Herrmann et al. (2008) SOM
 pp.13, 16, 19.
 
 These are RED-BEFORE-GREEN for H-B1 in the sense the docstring below explains:

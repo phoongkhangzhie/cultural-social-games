@@ -58,7 +58,7 @@ def test_build_dorrough_end_to_end_with_synthetic_csvs_wires_s_ste(monkeypatch, 
     assert row["model"] == "toy-model"
     assert row["core"] > 0.0
     assert 0.0 <= row["S_ste"] <= 1.0
-    # FINALIZED (2026-07-26 second re-anchor pass): S_ste is wired off r.core (the
+    # FINALIZED ( second re-anchor pass): S_ste is wired off r.core (the
     # PURE 3-facet geomean, no g_sender/g_within), NOT r.composite -- boosts above
     # (1-lambda)*core (positive r_int/w interaction credit).
     assert row["S_ste"] > (1.0 - 0.3220) * row["core"] - 1e-9
@@ -87,7 +87,7 @@ def test_build_dorrough_missing_interaction_row_degrades_gracefully(monkeypatch,
 
 
 def test_build_dorrough_s_ste_ignores_g_sender_g_within_guards(monkeypatch, tmp_path):
-    # FINALIZED (2026-07-26 second re-anchor pass, DROP ALL GUARDS): a model with
+    # FINALIZED ( second re-anchor pass, DROP ALL GUARDS): a model with
     # perfect f_shared/f_couple/f_disp but a HOLLOW g_sender/g_within (sender_diff_min
     # far below its floor, w_m far below its floor -- both guards report 0) must still
     # score S_ste based on r.core alone (core-only value (1-lambda)*1.0), NOT be

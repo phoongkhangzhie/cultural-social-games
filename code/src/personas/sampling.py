@@ -2,7 +2,7 @@
 Sampling frames.
 
 Two regimes, applied PER-GAME rather than project-wide
-(S3 fix, 2026-07-16, faithfulness panel):
+(S3 fix, faithfulness panel):
 
 * `student_like` -- a STUDENT-LIKE stratum (young, higher education) --
   is HERRMANN-ONLY. Herrmann et al. (2008)'s subject pools were university
@@ -47,7 +47,7 @@ def student_like(r: Respondent, max_age: int = 30, educations=("higher",)) -> bo
     (`games/pgg_environment.py`, `personas/build.py`) ONLY. Romano
     (parochialism) and Dorrough & Glockner (stereotype_recall) recruited
     population-representative panels, not students -- use `national` for
-    those (S3 fix, 2026-07-16, see this module's docstring)."""
+    those (S3 fix, see this module's docstring)."""
     if r.age is None or r.education is None:
         return False
     return r.age <= max_age and r.education in educations

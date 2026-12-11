@@ -139,7 +139,7 @@ def test_herrmann_bytes_match_golden():
 
 
 def test_herrmann_golden_is_not_empty():
-    # Surface, never silently pass a green-and-empty golden (charter §2).
+    # Surface, never silently pass a green-and-empty golden.
     result = _run()
     assert result["records"], "golden fixture produced zero records"
     assert len(result["conversations"]) == 4

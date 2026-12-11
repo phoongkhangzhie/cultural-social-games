@@ -1,5 +1,5 @@
 """
-2026-07-17 disk-full incident fix: `run_one_seed`'s final combine-write of
+ disk-full incident fix: `run_one_seed`'s final combine-write of
 `records.jsonl` must be write-then-rename (a temp file, fsync'd, then
 `os.replace()`'d into place) -- never write DIRECTLY to the final path.
 
@@ -8,7 +8,7 @@ mid-way through the OLD unbuffered `with open(raw_path, "w") as fh: for r in
 all_records: fh.write(...)` loop when the AFS home volume backing the output
 dir filled to 100% -- leaving a TRUNCATED `records.jsonl` at the real path,
 indistinguishable from a genuinely-complete-but-short run, with no error
-surfaced anywhere (the SLURM log was on the same full volume, so even the
+surfaced anywhere (the the batch scheduler log was on the same full volume, so even the
 traceback write silently failed). Write-then-rename means a failed write
 leaves NO file at the final path (only an obviously-not-the-real-thing
 `.tmp`), and the exception still propagates so it can be surfaced.
@@ -82,4 +82,4 @@ def test_no_truncated_records_jsonl_survives_a_write_failure(tmp_path, monkeypat
     raw_path = os.path.join(out_dir, "records.jsonl")
     assert not os.path.exists(raw_path), (
         "a failed write must never leave a truncated records.jsonl at the real path "
-        "-- this is exactly the 2026-07-17 incident's silent-partial-file failure mode")
+        "-- this is exactly the incident's silent-partial-file failure mode")

@@ -1,7 +1,7 @@
 """
-Application-level GROUP-sharding identity proof (2026-07-18, supersedes the
+Application-level GROUP-sharding identity proof (supersedes the
 abandoned vLLM `--data-parallel-size` fan-out path -- see `runner/run_full.py`'s
-module docstring and Khang's design-pivot rationale: N independent SLURM jobs,
+module docstring and design-pivot rationale: N independent the batch scheduler jobs,
 each a plain tp-only vLLM server processing a disjoint shard of a game's work,
 merged afterward. Herrmann's shard unit is the GROUP -- a group's multi-round
 trajectory can never be split, but different groups are otherwise independent
@@ -85,7 +85,7 @@ def _run_full() -> tuple[list[dict], list]:
 
 def _run_shard(dispatch_gids: set) -> list[dict]:
     """A FRESH game instance + FRESH `random.Random(seed)` per shard -- exactly
-    how a real per-shard SLURM job would construct it (each job is its own
+    how a real per-shard the batch scheduler job would construct it (each job is its own
     process; nothing is shared across shard jobs except the deterministic
     seed + the FULL persona set)."""
     game = HerrmannGame(_two_pool_personas(), n_rounds=N_ROUNDS, model=MODEL, seed=SEED,
@@ -144,7 +144,7 @@ def test_unknown_dispatch_gid_fails_loud():
 
 
 def test_empty_dispatch_gids_terminates_with_zero_records():
-    """2026-07-19 olmo-3.1-32b offline-hang investigation: a shard whose
+    """ olmo-3.1-32b offline-hang investigation: a shard whose
     `dispatch_gids` slice is EMPTY (e.g. `shard_count` > the pool's actual
     group count, or an edge-case shard slice with nothing assigned to it)
     must build zero conversations and `Runner.run` must terminate immediately

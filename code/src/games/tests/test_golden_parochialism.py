@@ -27,7 +27,7 @@ _RECORDS_PATH = os.path.join(_GOLDEN_DIR, "parochialism_records.json")
 
 SEED = 0
 MODEL = "golden-scripted"
-# R1 fix (2026-07-16, faithfulness-panel): out_nation cells now render the exact
+# R1 fix (faithfulness-panel): out_nation cells now render the exact
 # named Outgroup-1/Outgroup-2 8-nation set the partner is drawn from
 # (`games.coop_design.romano_outgroup_set`), which requires every partner
 # nation to be a member of the fixed ROMANO16_NATIONS 16 -- "Italy"/"USA" (the
@@ -58,7 +58,7 @@ def _build_cells(nations=NATIONS):
     block2_by_pid, cells_by_persona, seed_wave_by_persona = {}, {}, {}
     for n in nations:
         pid = f"p_{n}"
-        # R-D1 fix (2026-07-16, romano-construct, Khang's RULING): include_label=
+        # R-D1 fix (romano-construct, RULING): include_label=
         # True (label=None -> the congruent self-nation cue) -- matches the real
         # production seeding (`runner.design.build_paro_sample_full`),
         # which this golden fixture must stay byte-faithful to.

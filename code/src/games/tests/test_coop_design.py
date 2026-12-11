@@ -63,7 +63,7 @@ def test_parochialism_cells_grid_shape_no_respondents():
     nations = ["A", "B", "C"]
     cells = parochialism_cells(nations)
     # per self-nation: N_IN_UNID_REPLICATES in_nation + N_IN_UNID_REPLICATES
-    # unidentified + (n-1) out_nation (footprint-match fix, 2026-07-16: Romano's
+    # unidentified + (n-1) out_nation (footprint-match fix, : Romano's
     # raw per-respondent design has 4 replicate Ingroup trials + 4 replicate
     # Stranger trials per subject -- averaged before the within-subject d_z is
     # computed. The harness previously emitted only 1 in_nation + 1 unidentified
@@ -75,7 +75,7 @@ def test_parochialism_cells_grid_shape_no_respondents():
     # roster (already a richer sample than 4 replicate draws of one nation).
     from games.coop_design import N_IN_UNID_REPLICATES
     assert N_IN_UNID_REPLICATES == 4
-    # Public/private observability crossing (2026-07-16, spec 1.3): in/unidentified
+    # Public/private observability crossing (spec 1.3): in/unidentified
     # replicate TOTALS are unchanged (still 4+4, now split private/public -- the
     # footprint-match discipline is preserved), but out_nation cells DOUBLE (one
     # private + one public per partner) -- 2 partners -> 4 out_nation cells.
@@ -127,7 +127,7 @@ def test_parochialism_cells_populates_value_distance_when_respondents_given():
 
 
 # --------------------------------------------------------------------------- #
-# parochialism_cells_for_launch (2026-07-14, Ada's final candidate checklist
+# parochialism_cells_for_launch (Ada's final candidate checklist
 # item 2: value_distance must be populated on every out-nation cell, not left
 # None relying on post-hoc recompute)
 # --------------------------------------------------------------------------- #
@@ -184,7 +184,7 @@ def test_stereotype_recall_cells_both_stages_present_per_pair():
 
 
 # --------------------------------------------------------------------------- #
-# Blocking fix (2026-07-14, Ada's fit-check on PR #134): Israel as a
+# Blocking fix (Ada's fit-check on PR #134): Israel as a
 # PARTNER-only nation -- separate self_nations / partner_nations rosters.
 # Dropping Israel from both sides collapsed the human falsifier from rho=-0.49
 # to rho=-0.10; Israel needs no IVS microdata to serve as a partner label.
@@ -228,7 +228,7 @@ def test_israel_partner_cell_converts_to_out_nation_observation():
 
 
 def test_stereotype_recall_cells_partner_nations_is_required_not_defaulted():
-    # Launch-safety fix (2026-07-14, Argus's review): the old None-defaults-to-
+    # Launch-safety fix (Argus's review): the old None-defaults-to-
     # self_nations footgun is REMOVED -- a caller that forgets partner_nations
     # gets a TypeError, not a silently symmetric (Israel-less) roster.
     with pytest.raises(TypeError):
@@ -271,7 +271,7 @@ def test_parochialism_cell_to_observation_out_nation():
 
 
 # --------------------------------------------------------------------------- #
-# Parochialism expectation stage (2026-07-14, Romano belief-mediation channel:
+# Parochialism expectation stage (Romano belief-mediation channel:
 # indirect effect of ingroup on expected partner cooperation, b=0.06). Reuses
 # `parochialism_cell_to_observation` with an explicit `stage` arg rather than a
 # parallel function -- one cell converts to either stage's Observation.
@@ -382,7 +382,7 @@ def test_parochialism_cell_to_observation_threads_observability():
 
 
 # --------------------------------------------------------------------------- #
-# R1 fix (2026-07-16, faithfulness-panel BLOCKING): the fixed named Outgroup-1/
+# R1 fix (faithfulness-panel BLOCKING): the fixed named Outgroup-1/
 # Outgroup-2 8-nation set, grounded in Romano et al. 2021 main text p.6
 # ("Public vs. private choices").
 # --------------------------------------------------------------------------- #

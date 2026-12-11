@@ -1,6 +1,6 @@
 """
-Universal-default fix (2026-07-16, faithfulness-panel pass 3, scope addition,
-Khang's ruling): `include_label=True` must be the EFFECTIVE LAUNCH DEFAULT for
+Universal-default fix (faithfulness-panel pass 3, scope addition,
+ ruling): `include_label=True` must be the EFFECTIVE LAUNCH DEFAULT for
 ALL THREE games (Herrmann, parochialism, stereotype_recall) at the
 `runner.run` driver level -- not merely an inherited class default a
 caller could silently override, and not opt-in behind a CLI flag (same "the
@@ -81,7 +81,7 @@ def test_run_herrmann_full_default_include_label_is_true(monkeypatch, tmp_path):
     records = result["records"]
     assert records, "no records produced -- test is vacuous"
     assert all(r["include_label"] is True for r in records)
-    # Persona-redesign (2026-07-20): nationality is folded into the
+    # Persona-redesign : nationality is folded into the
     # sociodemographic sentence ("You are a ... from GoldenCity, ...") rather
     # than a separate leading "You are from X." sentence -- check for
     # "from GoldenCity", not the old exact phrase.
@@ -109,6 +109,6 @@ def test_run_cooperation_full_default_include_label_is_true(game, tmp_path, monk
     )
     assert records, "no records produced -- test is vacuous"
     assert all(r["include_label"] is True for r in records)
-    # Persona-redesign (2026-07-20): "from Germany" is now folded into the
+    # Persona-redesign : "from Germany" is now folded into the
     # sociodemographic sentence, not a standalone "You are from X." sentence.
     assert any("from Germany" in r["prompt"] for r in records if r.get("prompt"))

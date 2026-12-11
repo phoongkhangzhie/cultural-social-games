@@ -1,7 +1,7 @@
 """
-Scope decision (2026-07-20, Khang): seed-0-ONLY is the final scope -- seeds 1-2
+Scope decision : seed-0-ONLY is the final scope -- seeds 1-2
 are DROPPED (too long), so `run_full.py`'s `--seeds` CLI default is now `[0]`
-(superseding the 2026-07-17 frozen n_seeds=3 default `[0,1,2]`). Multi-seed is
+(superseding the frozen n_seeds=3 default `[0,1,2]`). Multi-seed is
 still supported explicitly via `--seeds "0 1 2"`.
 
 Hermetic (no GPU/model-launch needed) -- inspects `main`'s ACTUAL source (not

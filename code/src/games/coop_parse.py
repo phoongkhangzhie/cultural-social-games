@@ -9,7 +9,7 @@ SCHEMA_ERROR), adapted to the continuous-transfer DV and the two stages:
 
 A valid 0-transfer is OK (a real decision), distinct from a REFUSAL.
 
-Data-validity invariant (2026-07-13, matches the herrmann environment.py fix in the
+Data-validity invariant (matches the herrmann environment.py fix in the
 same PR): `ParseResult.value` is None on EVERY non-OK outcome (REFUSAL /
 PARSE_ERROR / SCHEMA_ERROR) -- never a fabricated 0. Unlike the Herrmann repeated
 PGG, this one-shot dyad game has no "other agents observe this round's value"
@@ -49,7 +49,7 @@ _ACTION_KEY = {"behavior": "transfer", "expectation": "expected_transfer"}
 # models frequently name the wrapper after the STAGE itself instead --
 # "expectation" or "expectation_decision"/"expectation decision" (real:
 # gemma-2-2b-it's DOMINANT parochialism/stereotype_recall failure mode,
-# qwen3-1.7b's dominant parochialism failure mode -- see DEVLOG.md's 2026-07-18
+# qwen3-1.7b's dominant parochialism failure mode -- see DEVLOG.md's
 # scan). Matched via `_norm_key` so spacing/underscore variants both count.
 # Never added for "behavior" (no such live shape observed, and "action" is
 # already unambiguous there) -- this is a targeted, grounded addition, not a
@@ -133,10 +133,10 @@ _COMMA_REPAIR_KEYS = ("action", "reasoning")
 
 def _extract_json(text: str) -> Optional[dict]:
     """Extraction only -- no key/value semantics here. A STRICT SUPERSET of
-    the pre-2026-07-15 version (every input that parsed before still parses
+    the pre- version (every input that parsed before still parses
     identically -- only NEW inputs are additionally recovered). Steps 1-2
     below are this module's own, pre-existing behavior (unchanged); steps 3-5
-    are the same repair pipeline `llm.parse` was hardened with 2026-07-17
+    are the same repair pipeline `llm.parse` was hardened with
     (corrected-3-game-sweep parse-failure scan) -- factored into the shared
     top-level `text_repair` module (charter §6, reuse over create) so both
     Herrmann and the two-turn coop games recover from the SAME grounded

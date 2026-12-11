@@ -1,12 +1,12 @@
 """
-2026-07-19 per-game max_model_len task: `runner.run.resolve_max_model_len`
+ per-game max_model_len task: `runner.run.resolve_max_model_len`
 + `clamp_max_model_len_to_native` -- herrmann needs a large context window
 (measured max ~13.1K tokens under the THIN persona), parochialism/
 stereotype_recall need far less (measured max 967/972 tokens over the full
 record set) -- running them at the old uniform 16384 wasted ~94% of the KV
 budget and throttled concurrency ~8x.
 
-2026-07-20 update: herrmann's default raised 16384 -> 28672 to fix the rich-
+ update: herrmann's default raised 16384 -> 28672 to fix the rich-
 persona context-overflow regression (the much longer rich frozen-persona
 system prompt + herrmann's genuine multi-turn accumulation pushed period-3+
 punishment-condition prompts past 16384, leaving no room to generate --
@@ -14,7 +14,7 @@ empty output, transport error, ~40% of herrmann records). See
 `run_full.py`'s `GAME_MAX_MODEL_LEN_DEFAULTS` comment for the full
 measurement + KV-feasibility writeup.
 
-2026-07-20 update #2: parochialism/stereotype_recall's default ALSO raised,
+ update #2: parochialism/stereotype_recall's default ALSO raised,
 2048 -> 4096 (the herrmann fix above didn't touch these two games -- same
 rich persona overflowed their unchanged 2048 default, ~49%/53%
 schema_error on gemma-3-1b-it). Unlike herrmann, these two games are
@@ -23,7 +23,7 @@ from a closed-form worst case (assistant1 saturating the harness's own
 1024-token generation cap), not an empirical tail -- see the
 `GAME_MAX_MODEL_LEN_DEFAULTS` comment for the full measurement.
 
-2026-07-20 update #3 (round 2, same day): 4096 was deployed + validated on
+ update #3 (round 2, same day): 4096 was deployed + validated on
 the cluster but was STILL insufficient for gemma-3-1b-it (~48%
 schema_error persisted at the confirmed-deployed 4096 window, real ERR
 `prompt` reaching 7,187 chars) even though llama-3.2-3b-instruct hit 100%
@@ -89,7 +89,7 @@ def test_bare_invocation_defaults_to_the_per_game_defaults():
 
 
 def test_herrmann_default_is_28672_and_not_below_16384_for_the_others():
-    """herrmann raised 16384 -> 28672, 2026-07-20 (rich-persona context-
+    """herrmann raised 16384 -> 28672, (rich-persona context-
     overflow regression fix); parochialism/stereotype_recall raised
     2048 -> 4096 -> 16384, same date (2nd rich-persona overflow, the coop
     games -- 4096 was deployed + validated insufficient for gemma-3-1b-it in

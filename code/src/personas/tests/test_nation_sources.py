@@ -41,7 +41,7 @@ def test_dorrough6_nations_excludes_israel():
 
 
 def test_dorrough6_partner_nations_includes_israel_as_partner_only():
-    # Blocking fix (2026-07-14): Israel is excluded from dorrough6_nations()
+    # Blocking fix : Israel is excluded from dorrough6_nations
     # (the seedable self-nation set, no IVS microdata) but MUST be present in
     # dorrough6_partner_nations() (the partner-label set, no microdata needed).
     partners = dorrough6_partner_nations()
@@ -53,7 +53,7 @@ def test_dorrough6_partner_nations_includes_israel_as_partner_only():
 def test_dorrough6_included_nations_pinned_to_wvs6_or_documented_fallback():
     # WVS6 is the frozen target wave for this experiment (Dorrough & Glockner
     # ~2015 fieldwork). Every INCLUDED nation must be pinned to WVS6 exactly --
-    # there is no fallback case among the 5 survivors (audited 2026-07-13).
+    # there is no fallback case among the 5 survivors (audited ).
     for name in dorrough6_nations():
         assert DORROUGH6_SOURCES[name].source == "WVS6", \
             f"{name} pinned to {DORROUGH6_SOURCES[name].source}, expected WVS6"
@@ -82,7 +82,7 @@ _PAROCHIALISM_40 = {
 _PAROCHIALISM_EVS = {"Finland": "EVS2017", "Hungary": "EVS2018", "Italy": "EVS2018",
                      "Poland": "EVS2017", "Portugal": "EVS2020", "Spain": "EVS2017",
                      "Sweden": "EVS2017"}
-# ISO numeric codes (== S003 value labels; verified 2026-07-14 against the .dta).
+# ISO numeric codes (== S003 value labels; verified against the .dta).
 _PAROCHIALISM_ISO = {
     "Argentina": 32, "Australia": 36, "Bolivia": 68, "Brazil": 76, "Canada": 124,
     "China": 156, "Colombia": 170, "Egypt": 818, "Finland": 246, "Germany": 276,

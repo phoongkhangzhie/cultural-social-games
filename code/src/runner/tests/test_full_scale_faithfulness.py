@@ -81,7 +81,7 @@ def test_build_stereo_sample_full_draws_more_than_the_student_like_cell_allows()
 # D1: Dorrough & Glockner's 0-100-step-10 endowment must be logged correctly
 # --------------------------------------------------------------------------- #
 def test_build_stereo_sample_full_observations_carry_the_real_100_endowment():
-    """D1 fix (2026-07-16, faithfulness-panel BLOCKING): every stereotype_recall
+    """D1 fix (faithfulness-panel BLOCKING): every stereotype_recall
     Observation built by the launch path must have `my_endowment == 100`
     (STEREOTYPE_COOP_GAME), never the Romano/parochialism default of 10."""
     from games.coop_game import STEREOTYPE_COOP_GAME

@@ -1,5 +1,5 @@
 """
-2026-07-18 game-split scope addition: `runner.merge` reassembles the
+ game-split scope addition: `runner.merge` reassembles the
 combined `records.jsonl`/`run_manifest.json` from 3 concurrent single-game
 jobs' `<game>_records.jsonl`/`<game>_manifest.json` outputs. Pure file-merge
 logic -- hermetic synthetic fixtures, no GPU/cluster needed.

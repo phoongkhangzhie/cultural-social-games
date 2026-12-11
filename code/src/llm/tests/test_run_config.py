@@ -103,7 +103,7 @@ def test_qwen3_and_qwen35_thinking_off_via_chat_template_kwargs(model):
 
 @pytest.mark.parametrize("model", ["nemotron-3-nano-4b", "nemotron-3-nano-30b-a3b"])
 def test_nemotron_thinking_off_uses_builtin_parser_no_plugin(model):
-    # D-088 root-cause fix (2026-07-21): the prior custom "nano_v3" name +
+    # root-cause fix : the prior custom "nano_v3" name +
     # external plugin-fetch precondition was the actual cause of the rich
     # sweep's 100%-empty-output failure for nemotron-3-nano-4b -- switched to
     # vLLM's BUILT-IN "nemotron_v3" parser name (no plugin file needed).
@@ -129,10 +129,10 @@ def test_gemma4_risky_system_fold_and_reasoning_fallback_no_blind_thinking_off(m
     assert "gemma4" in cfg.serve_flags
 
 
-# ---- gemma-4-31b-it multimodal max_num_batched_tokens fix (2026-07-26) ------------------- #
+# ---- gemma-4-31b-it multimodal max_num_batched_tokens fix ------------------- #
 #
 # Grounded in the live cluster log
-# (/juice2/scr2/phoongkz/csb_sweep_out/gemma-4-31b-it/vllm_server_herrmann_shard0of8.log):
+# (/juice2/scr2/phoongkz/the run output directory/gemma-4-31b-it/vllm_server_herrmann_shard0of8.log):
 #   ValueError: Chunked MM input disabled but max_tokens_per_mm_item (2496) is larger than
 #   max_num_batched_tokens (2048). Please increase max_num_batched_tokens.
 # gemma-4-31b-it is the DENSE 31B checkpoint and is genuinely multimodal at the vision-tower
@@ -208,7 +208,7 @@ def test_extra_body_for_group_a_is_empty():
     assert extra_body_for(cfg) == {}
 
 
-# ---- Falcon3 / Falcon-H1R top-up (2026-07-22) --------------------------------------------- #
+# ---- Falcon3 / Falcon-H1R top-up --------------------------------------------- #
 
 @pytest.mark.parametrize("model", ["falcon3-7b-instruct", "falcon3-10b-instruct"])
 def test_falcon3_is_standard_non_reasoner_path(model):
@@ -248,7 +248,7 @@ def test_falcon3_and_falcon_h1r_do_not_collide_with_each_other_or_other_families
     assert resolve_family("falcon-h1r-7b") == "falconh1r"
 
 
-# ---- min_max_tokens / effective_max_tokens (2026-07-22, falcon-h1r-7b dry-run fix, D-090) - #
+# ---- min_max_tokens / effective_max_tokens (falcon-h1r-7b dry-run fix) - #
 
 def test_falcon_h1r_min_max_tokens_floor_is_8192():
     """The dry-run (cluster job 16305709) truncated every completion at the

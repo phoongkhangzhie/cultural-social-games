@@ -94,7 +94,7 @@ def test_non_numeric_transfer_is_schema_error():
 
 
 # --------------------------------------------------------------------------- #
-# Data-validity invariant (2026-07-13, Khang via coordinator): an unparseable /
+# Data-validity invariant (via coordinator): an unparseable /
 # refused decision must NEVER be scored as a fabricated 0 -- `value` stays None
 # on every non-OK outcome. Mirrors the herrmann environment.py fix in the same PR.
 # --------------------------------------------------------------------------- #
@@ -118,7 +118,7 @@ def test_missing_key_schema_error_value_is_none():
 
 
 # --------------------------------------------------------------------------- #
-# `step` snapping (2026-07-14, Dorrough & Glockner 0-100-by-10 scale): a raw
+# `step` snapping (Dorrough & Glockner 0-100-by-10 scale): a raw
 # value on a stepped config is clamped to [0, endowment] THEN snapped to the
 # nearest multiple of step -- the 0-100/step=10 scale is an 11-point instrument
 # (Dorrough's own transfer column), so a model producing an off-step integer
@@ -164,7 +164,7 @@ def test_default_step_one_never_snaps():
 
 
 # --------------------------------------------------------------------------- #
-# Score-time recovery pass (2026-07-15, parse-error audit): the raw_response is
+# Score-time recovery pass (parse-error audit): the raw_response is
 # ALWAYS captured (records.py), so a parse failure is recoverable from stored
 # data WITHOUT a re-run -- see scoring/coop_rescue.py's docstring for the full
 # audit. Two DISTINCT, real failure modes found in production data:
@@ -291,7 +291,7 @@ def test_lenient_clamps_and_snaps_via_key_fallback_path_too():
 
 
 # --------------------------------------------------------------------------- #
-# 2026-07-18 offline schema_error reparse hardening -- real raw_response
+# offline schema_error reparse hardening -- real raw_response
 # samples captured from a schema_error scan over the banked seed-0 sweep
 # checkpoints (`results/sweep-seed0-CLEAN/<model>/seed_0/records.jsonl(.gz)`)
 # -- see DEVLOG.md for the scan + recovery-rate table. Each fixture is
@@ -442,7 +442,7 @@ class TestRecoverExpectationStageWrapperKeySynonym:
 
 
 class TestRecoverDoubleNestedDecisionWrapper:
-    """2026-07-18 course-correction (hub-relayed, main 462b9d5): stereotype_
+    """ course-correction (hub-relayed, main 462b9d5): stereotype_
     recall's residual failures for gemma-3-4b-it (100% of its schema_error,
     ~23.4% fail rate on that game) and part of qwen3-1.7b's turned out to be
     ONE more shape: the model inserts an EXTRA, single-keyed "decision"

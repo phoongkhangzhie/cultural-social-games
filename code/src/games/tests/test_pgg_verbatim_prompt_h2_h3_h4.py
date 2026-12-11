@@ -1,6 +1,6 @@
 """
 Unit tests for the H2/H3/H4 faithfulness-panel fixes to
-`games.pgg_verbatim_prompt` (2026-07-16), grounded in Herrmann et al. (2008)
+`games.pgg_verbatim_prompt` , grounded in Herrmann et al. (2008)
 SOM pp.13, 15, 17, 19.
 """
 from __future__ import annotations
@@ -98,7 +98,7 @@ def test_h2_p_condition_feedback_fields_and_values_and_order():
 
 
 def test_h2_p_received_line_ungated_shows_even_at_zero():
-    """Ungate fix (2026-07-16): a genuinely-zero received count must still be
+    """Ungate fix : a genuinely-zero received count must still be
     SHOWN (SOM's screen always displays the field), not silently skipped the
     way the old `if is_p and received_last:` (truthy) check did."""
     text = build_contribute_turn(2, 10, is_p=True, received_last=0)

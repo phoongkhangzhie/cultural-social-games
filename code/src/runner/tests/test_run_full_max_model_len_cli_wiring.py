@@ -1,5 +1,5 @@
 """
-2026-07-19 per-game max_model_len task: CLI wiring in `run_full.main` --
+ per-game max_model_len task: CLI wiring in `run_full.main` --
 inspects `main`'s ACTUAL source (not a hand-duplicated copy) so these tests
 can't silently drift from the real CLI, mirroring the convention in
 test_run_full_backend_flag.py / engineer memory's "inspect.getsource + regex
@@ -66,13 +66,6 @@ def test_offline_client_uses_resolved_effective_not_raw_args_max_model_len():
     assert "max_model_len=args.max_model_len" not in offline_branch
 
 
-def test_server_launch_uses_resolved_effective_not_raw_args_max_model_len():
-    src = _main_source()
-    m = re.search(r"proc = launch_server_for_model\((.*?)\)\n", src, re.DOTALL)
-    assert m, "could not locate the launch_server_for_model(...) call"
-    call_args = m.group(1)
-    assert "max_model_len=effective" in call_args
-    assert "args.max_model_len" not in call_args
 
 
 def test_hardware_provenance_capture_uses_resolved_effective():

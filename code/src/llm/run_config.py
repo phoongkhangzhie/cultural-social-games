@@ -29,7 +29,7 @@ One place mapping each of the 48-model roster to its serving + message-prep poli
                            fall back to `reasoning_content`, an empty final answer is a real
                            failure to surface, not something to paper over with analysis text).
   * `reasoning_effort`  -- gpt-oss only: the per-request "low" (NOT a chat_template_kwarg).
-  * `min_max_tokens`    -- (2026-07-22, falcon-h1r-7b dry-run fix, D-090) a FLOOR on the
+  * `min_max_tokens` -- (falcon-h1r-7b dry-run fix) a FLOOR on the
                            per-request generation token budget for families whose reasoning
                            trace cannot be disabled/minimized any other way. `None` (every
                            other family) is a complete no-op -- `games.client.effective_max_
@@ -73,10 +73,10 @@ class RunConfig:
 # ---- the 48-model roster (ground truth: methodology/thinking-mode-policy.md's Group A/B/C
 # tables + the ROSTER list in commit f4a04ac's code/src/build_runs_registry.py -- that file
 # itself is NOT brought onto main here, out of scope for this pass). gemma-4-12b-it is
-# DELIBERATELY absent: DROPPED 2026-07-15 (encoder-free Gemma4Unified generates token IDs
+# DELIBERATELY absent: DROPPED (encoder-free Gemma4Unified generates token IDs
 # outside the tokenizer vocab under no-think -> empty output; can't run the controlled task)
 # -- see `_EXPLICITLY_DROPPED` below for the loud rejection if anyone re-adds it here.
-# qwen2.5 family top-up (2026-07-17): the whole general-instruct Qwen2.5 size ladder
+# qwen2.5 family top-up : the whole general-instruct Qwen2.5 size ladder
 # (0.5/1.5/3/7/14/32B) joins qwen2.5-72b-instruct, which was already in. Deliberately
 # EXCLUDES Coder/Math/VL/Omni specialized variants -- not appropriate for cultural-value
 # personas. All six resolve via the existing `^qwen2\.5-` family pattern (already
@@ -104,7 +104,7 @@ assert len(ROSTER) == 51, f"ROSTER drifted: {len(ROSTER)} entries, expected 51"
 
 _EXPLICITLY_DROPPED: dict[str, str] = {
     "gemma-4-12b-it": (
-        "DROPPED 2026-07-15: encoder-free Gemma4Unified generates token IDs outside the "
+        "DROPPED : encoder-free Gemma4Unified generates token IDs outside the "
         "tokenizer vocab under no-think (empty output) -- can't run the controlled task. "
         "Do not re-add without a re-validated fix."
     ),
@@ -198,7 +198,7 @@ _FAMILY_CONFIGS: dict[str, RunConfig] = {
         family="nemotron3nano", thinking_off=True, risky=True,
         serve_flags=("--reasoning-parser", "nemotron_v3"),
         notes=("Group B (thinking ON by default), ALSO flagged risky pending a live dry-run "
-               "of this fix. FIXED 2026-07-21 (D-088, root-caused from the rich sweep's "
+               "of this fix. FIXED (root-caused from the rich sweep's "
                "100%-empty-output failure): the prior config used a custom \"nano_v3\" name "
                "requiring a reasoning-parser PLUGIN FILE fetched from the HF repo before "
                "`vllm serve`/offline `LLM()` construction -- an external precondition this "
@@ -207,7 +207,7 @@ _FAMILY_CONFIGS: dict[str, RunConfig] = {
                "IN under the name \"nemotron_v3\" (vllm/reasoning/__init__.py's "
                "_REASONING_PARSERS_TO_REGISTER) -- switching to it removes the plugin-fetch "
                "dependency entirely for BOTH the server and offline paths (this was flagged "
-               "as a recommendation, not yet applied, in D-082; now applied). "
+               "as a recommendation, not yet applied, in ; now applied). "
                "enable_thinking=False per request is the same qwen3-style mechanism.")),
     "gptoss": RunConfig(
         family="gptoss", risky=True,
@@ -219,8 +219,8 @@ _FAMILY_CONFIGS: dict[str, RunConfig] = {
                "--reasoning-parser openai_gptoss is set at launch. output_channel='final' "
                "documents the intended SERVER-path semantic (vLLM's OpenAI-compatible server "
                "has its own harmony-aware serving branch for this parser and is left as-is) "
-               "-- it does NOT govern the OFFLINE engine path any more (FIXED 2026-07-21, "
-               "D-088): `vllm.reasoning.gptoss_reasoning_parser.GptOssReasoningParser."
+               "-- it does NOT govern the OFFLINE engine path any more (FIXED , "
+               "): `vllm.reasoning.gptoss_reasoning_parser.GptOssReasoningParser."
                "extract_reasoning` unconditionally raises NotImplementedError ('gpt-oss has "
                "a special branch for parsing reasoning in non-streaming mode') -- calling it "
                "the same way every other reasoning-parser family is called (as the offline "
@@ -232,21 +232,21 @@ _FAMILY_CONFIGS: dict[str, RunConfig] = {
                "correct non-streaming entry point per that class's own docstring), with "
                "content preferred and a fallback to the analysis/reasoning text if the final "
                "channel is genuinely empty -- recoverability chosen over the previous "
-               "strict-final policy for this decision-extraction task (Khang's call, "
-               "2026-07-21). MXFP4 kernel path + harmony extraction are both NEW to this "
+               "strict-final policy for this decision-extraction task ( call, "
+               "). MXFP4 kernel path + harmony extraction are both NEW to this "
                "pipeline -- a 5-10 completion dry-run is required before the sweep (not "
                "enforced by this registry).")),
     "falcon3": RunConfig(
         family="falcon3",
         notes=("Group A: falcon3-7b-instruct / falcon3-10b-instruct, model_type=llama "
                "(standard LlamaForCausalLM arch per the live HF config, verified "
-               "2026-07-22), 32K native context. Plain instruct, not a reasoning model -- "
+               "), 32K native context. Plain instruct, not a reasoning model -- "
                "drop-in on the same path as any other Llama-family Group-A model.")),
     "falconh1r": RunConfig(
         family="falconh1r", risky=True,
         serve_flags=("--reasoning-parser", "deepseek_r1"),
         min_max_tokens=8192,
-        notes=("Group C RISKY (2026-07-22): falcon-h1r-7b (tiiuae/Falcon-H1R-7B) is TWO "
+        notes=("Group C RISKY : falcon-h1r-7b (tiiuae/Falcon-H1R-7B) is TWO "
                "compounding firsts for this roster -- (1) architecture: FalconH1ForCausalLM "
                "(model_type=falcon_h1), a genuine Transformer+Mamba2 HYBRID -- verified "
                "against the vendored vllm-0.19.0 sdist directly (not assumed): "
@@ -257,7 +257,7 @@ _FAMILY_CONFIGS: dict[str, RunConfig] = {
                "engine support, not a Transformers-backend fallback (the exact distinction "
                "that broke gemma-4-12b-it). CLEARED. (2) reasoning: an INHERENT reasoner "
                "like gpt-oss, NOT a toggleable Group-B qwen3-style model -- the model's own "
-               "chat template (verified live via the HF API 2026-07-22) hard-codes a system "
+               "chat template (verified live via the HF API ) hard-codes a system "
                "prompt instructing `<think>...</think>` before every answer and exposes NO "
                "enable_thinking/no_think template kwarg to turn it off, so thinking_off stays "
                "False (there is nothing to toggle, same as gpt-oss). Reasoning-parser choice: "
@@ -276,10 +276,10 @@ _FAMILY_CONFIGS: dict[str, RunConfig] = {
                "sweep runs temp=0 greedy for reproducibility across all models -- this is the "
                "SAME tension every other reasoning model in this roster already carries "
                "(gpt-oss, nemotron-3-nano, qwen3/qwen3.5), not a new problem, but surfaced "
-               "again per Khang's directive not to change the sweep's temp policy "
+               "again per directive not to change the sweep's temp policy "
                "unilaterally. A 5-10 completion dry-run (runner/dryrun_group_c_reasoners.py) "
                "is required before the sweep, same as every other Group-C family. "
-               "DRY-RUN RESULT (2026-07-22, cluster job 16305709, CSB_ENFORCE_EAGER=1 + "
+               "DRY-RUN RESULT (cluster job 16305709, CSB_ENFORCE_EAGER=1 + "
                "VLLM_MAX_NUM_SEQS=32 already applied -- see submit_model_chain.sh/"
                "run_full_model.sbatch's falconh1r-family env-pin, added the same session): "
                "FAIL -- all completions were `outcome='parse_error'` with a giant unterminated "
@@ -306,13 +306,13 @@ _FAMILY_CONFIGS: dict[str, RunConfig] = {
                "unbounded at temp=0 for this task (not just under-budgeted), and the "
                "TEMP-POLICY TENSION note above (temp=0.6/top_p=0.95 per the model card) "
                "stops being a background tension and becomes the live fallback decision -- "
-               "reserved for Khang, not applied unilaterally here.")),
+               "reserved for , not applied unilaterally here.")),
 }
 
 
 # ---- per-MODEL serve-flag overrides, applied ON TOP of the family config -- keyed by exact
 # model_name (never a family), so a fix for one member never silently perturbs a sibling that
-# is already banked/working. First (and so far only) use (2026-07-26): gemma-4-31b-it's `vllm
+# is already banked/working. First (and so far only) use : gemma-4-31b-it's `vllm
 # serve` refused to start on ALL games/shards, both sphinx (80GB) and jagupard (48GB) nodes --
 # NOT a memory issue -- with:
 #   ValueError: Chunked MM input disabled but max_tokens_per_mm_item (2496) is larger than
@@ -323,7 +323,7 @@ _FAMILY_CONFIGS: dict[str, RunConfig] = {
 # "gemma4" family entry -- widening the family's serve_flags would touch two already-banked,
 # working configs for no reason. 4096 is a generous (not closed-form-derived) value safely
 # above the observed 2496 floor -- same margin-over-observed-minimum pattern as falconh1r's
-# min_max_tokens=8192 fix (D-090).
+# min_max_tokens=8192 fix .
 _MODEL_SERVE_FLAG_OVERRIDES: dict[str, tuple[str, ...]] = {
     "gemma-4-31b-it": ("--max-num-batched-tokens", "4096"),
 }
@@ -380,7 +380,7 @@ def extra_body_for(cfg: RunConfig) -> dict:
 
 def effective_max_tokens(cfg: RunConfig, requested: int) -> int:
     """The per-request generation `max_tokens` budget, floored by `cfg.min_max_tokens`
-    when set (2026-07-22, falcon-h1r-7b dry-run fix, D-090).
+    when set (falcon-h1r-7b dry-run fix).
 
     ONLY ever raises `requested` -- never lowers it, and is a complete no-op
     (`requested` returned unchanged) for every family whose `min_max_tokens` is

@@ -31,7 +31,7 @@ def test_seed_items_carry_no_behaviour():
 
 # 2. label policy ------------------------------------------------------------
 def test_own_nationality_always_rendered():
-    # Persona-redesign locked decision (Khang, 2026-07-20): the persona ALWAYS
+    # Persona-redesign locked decision : the persona ALWAYS
     # states its own nationality as part of the sociodemographic block -- the
     # label-free experimental arm suppresses only the PARTNER's label (shown
     # elsewhere, by the game/prompt layer, not by render_seed), never the
@@ -67,7 +67,7 @@ def test_cell1_label_only_renders_no_value_clauses():
                  "When it comes to other people"):
         assert lead not in seed, f"cell 1 leaked a value clause via {lead!r}: {seed}"
     # and no verbatim numeric answer at all (belt-and-suspenders on the same
-    # guarantee -- "you answered" is the pre-2026-07-22 raw-dump phrase, no
+    # guarantee -- "you answered" is the pre- raw-dump phrase, no
     # longer emitted anywhere; "/10)" is item 10's post-fix score-in-parens
     # marker, so this check stays meaningful rather than vacuously true)
     assert "you answered" not in seed
@@ -88,7 +88,7 @@ def test_cell3_label_and_values_both_present():
     assert "from Greece" in seed
     assert "27-year-old" in seed
     # a verbatim value clause is present -- items 10-12's rendering fix
-    # (2026-07-22) replaced the old "you answered N" dump with a bin phrase +
+    # replaced the old "you answered N" dump with a bin phrase +
     # score-in-parens (matching items 1/3/5's style); "/10)" is the marker now.
     assert "/10)" in seed
 

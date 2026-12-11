@@ -44,7 +44,7 @@ def build_block1(cfg: GameConfig = DEFAULT_GAME, *, condition: str = "P",
     """
     n, E, m = cfg.n_players, cfg.endowment, cfg.multiplier
     cost, impact, cap = cfg.deduct_cost, cfg.deduct_impact, cfg.max_deduct_per_target
-    # Label re-randomisation (2026-07-16, corrected-game-protocols-spec.md 3.3):
+    # Label re-randomisation (corrected-game-protocols-spec.md 3.3):
     # the Fehr & Gachter (2000) parametric basis Herrmann builds on re-randomised
     # participant labels EVERY PERIOD specifically to prevent individual reputation
     # formation. The stable-tracking claim ("your label and theirs do not change
@@ -98,7 +98,7 @@ def build_block3(obs: Observation, cfg: GameConfig = DEFAULT_GAME, *, condition:
                  n_experience_note: Optional[str] = None) -> str:
     """Per-period decision request (never cached).
 
-    `received_cumulative` (2026-07-16, spec 3.1) -- the CUMULATIVE total of points
+    `received_cumulative` (spec 3.1) -- the CUMULATIVE total of points
     deducted from this agent across ALL prior rounds (not just last round) --
     restores the retaliation/"blind revenge" channel at the DEDUCT stage too
     (previously only threaded at the contribute stage). Anonymity is preserved:
@@ -110,7 +110,7 @@ def build_block3(obs: Observation, cfg: GameConfig = DEFAULT_GAME, *, condition:
     total. A disclosed, construct-preserving adaptation (the exact Herrmann SOM
     feedback screen was not retrieved) -- see the spec's flag on 3.5.
 
-    `group_contribution_last` (2026-07-16, deep-reaudit item 2, FATAL, SOM p.14
+    `group_contribution_last` (deep-reaudit item 2, FATAL, SOM p.14
     information screen) -- the group's TOTAL contribution (all n members,
     including the deciding agent) last round. Rendered alongside `obs.others`'
     per-member last-round contributions to restore the conditional-cooperation
@@ -120,7 +120,7 @@ def build_block3(obs: Observation, cfg: GameConfig = DEFAULT_GAME, *, condition:
     are re-randomised every round per spec 3.3, so a label from THIS round
     cannot legitimately be attached to a PRIOR round's contribution).
 
-    `received_last` (2026-07-16, deep-reaudit item 3, SOM p.17) -- the RAW points
+    `received_last` (deep-reaudit item 3, SOM p.17) -- the RAW points
     deducted from this agent LAST round only (t-1), used to render the TRUE 3x
     income hit as its own distinct channel -- separate from `received_cumulative`
     (a raw point-COUNT, summed across ALL prior rounds, kept for the blind-
@@ -129,7 +129,7 @@ def build_block3(obs: Observation, cfg: GameConfig = DEFAULT_GAME, *, condition:
     two (or mixing the time window) is the wording defect this fixes. P only
     (N has no deduct stage, so nothing is ever received).
 
-    NOTE (2026-07-16, spec 3.3 + 3.2b): the previous "Last round, the other
+    NOTE (spec 3.3 + 3.2b): the previous "Last round, the other
     members contributed — ..." cross-period LABELED history line is DELETED and
     superseded by the unlabeled vector above (`group_contribution_last` +
     `obs.others`). With labels re-randomised every round (3.3), a cross-period
@@ -137,7 +137,7 @@ def build_block3(obs: Observation, cfg: GameConfig = DEFAULT_GAME, *, condition:
     round's different members -- the unlabeled aggregate is the paper-faithful
     restoration (SOM p.14), not a re-introduction of the deleted affordance.
 
-    `n_experience_note` (2026-07-16, deep-reaudit item 4, DECIDED: thread
+    `n_experience_note` (deep-reaudit item 4, DECIDED: thread
     N-experience) -- a summary of the SAME persona's N-condition experience,
     rendered ONLY at P's round 1 (the very first P decision). Herrmann runs N
     then P on the SAME subjects/groups; without this, the P condition's

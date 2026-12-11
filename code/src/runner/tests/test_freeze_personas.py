@@ -68,7 +68,7 @@ def test_load_thin_sweep_fingerprints_missing_file_returns_empty_not_crash():
 
 
 def test_min_iw_items_present_tightened_to_12():
-    """Operator-locked (2026-07-20): complete-case, all 12 IW universal-core
+    """Operator-locked : complete-case, all 12 IW universal-core
     value items required (the 11 IW_ITEMS + generalized_trust/A165) --
     symmetric with the renderer's 12 value clauses. Was 11 (which excluded
     generalized_trust from the completeness check), earlier 8 (available-case)."""
@@ -158,7 +158,7 @@ def test_freeze_unit_empty_pool_no_crash():
 
 
 # --------------------------------------------------------------------------- #
-# _resolve_repo_relative (2026-07-20 CWD-relative-footgun fix)
+# _resolve_repo_relative ( CWD-relative-footgun fix)
 # --------------------------------------------------------------------------- #
 def test_resolve_repo_relative_resolves_a_relative_path_against_repo_root():
     resolved = _resolve_repo_relative("results/sweep-seed0-CLEAN")

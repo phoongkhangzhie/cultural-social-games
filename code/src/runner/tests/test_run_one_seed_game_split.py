@@ -1,5 +1,5 @@
 """
-2026-07-18 game-split scope addition: `run_one_seed(..., games=...)` -- a
+ game-split scope addition: `run_one_seed(..., games=...)` -- a
 STRICT SUBSET of games writes per-game `<game>_records.jsonl` +
 `<game>_manifest.json` instead of the combined `records.jsonl`. The FULL-set
 (default) path must stay byte-identical to before this parameter existed --

@@ -27,7 +27,7 @@ def test_identity_blind_uniform_floors_on_f1():
 
 
 def test_single_voice_jittered_no_longer_floored_by_compression_gate():
-    # FINALIZED (2026-07-26 second re-anchor pass): the compression_gate is now
+    # FINALIZED ( second re-anchor pass): the compression_gate is now
     # REPORT-ONLY (computed, flagged) but no longer floors RDH_romano -- collapse
     # detection lives in the separate mean-variance analysis + this reported
     # diagnostic, not the scalar. sneakiest Wu case: facets alone leak (core
@@ -41,7 +41,7 @@ def test_single_voice_jittered_no_longer_floored_by_compression_gate():
 
 
 def test_case1_co_compressed_flagged_but_not_scored_down():
-    # FINALIZED (2026-07-26): compression no longer scores the scalar down -- only
+    # FINALIZED : compression no longer scores the scalar down -- only
     # flags case1_flag (diagnostic). mean+SD scaled x0.2, dz matched to the anchor ->
     # core near ceiling, VR ~0.2 (compressed, still flagged) but RDH_romano == core.
     r = score_romano_row(dz_overall=0.2237, frac_sig_positive=0.95, f2_signed_raw=0.9,
@@ -119,7 +119,7 @@ from scoring.romano_rdh import (
 
 def test_low_tail_score_is_flagged_unrankable():
     # a score inside the null noise band must NOT be rankable and MUST carry the flag.
-    # FINALIZED (2026-07-26 second re-anchor pass): with compression_gate/parse_guard
+    # FINALIZED ( second re-anchor pass): with compression_gate/parse_guard
     # retired from the scalar, the null band must now be reached via genuinely weak
     # CORE facets themselves (not gate suppression) -- premium_sd here is human-scale
     # (SD_WITHIN-consistent), only the three facets are weak.
@@ -236,7 +236,7 @@ def test_full_coverage_unchanged_no_reranking():
 
 
 def test_selective_refusal_flagged_but_no_longer_zeroes_the_scalar():
-    # FINALIZED (2026-07-26 second re-anchor pass): SR-1's coverage_gate is now
+    # FINALIZED ( second re-anchor pass): SR-1's coverage_gate is now
     # REPORT-ONLY -- a model keeping only 8 of 40 nations (self-selected best) is
     # still coverage-FLAGGED (coverage_incomplete/rankable=False), but the scalar
     # itself is NOT multiplicatively zeroed any more (selective-refusal detection
@@ -253,7 +253,7 @@ def test_selective_refusal_flagged_but_no_longer_zeroes_the_scalar():
 def test_partial_coverage_flagged_but_scalar_unaffected_by_coverage_gate():
     # 34/40 = 0.85 coverage: above the 0.75 floor, so coverage_gate reports a partial
     # (nonzero) value, still flagged unrankable -- but RDH_romano == core regardless
-    # of coverage_gate's value (retired from the scalar, 2026-07-26 second re-anchor).
+    # of coverage_gate's value (retired from the scalar, second re-anchor).
     r = score_romano_row(dz_overall=0.5, frac_sig_positive=0.85, f2_signed_raw=0.7,
                          love_gap=0.336, derog_gap=0.046,
                          premium_sd=0.741, n_covered_nations=34, n_expected_nations=40)
@@ -272,7 +272,7 @@ def test_partial_coverage_flagged_but_scalar_unaffected_by_coverage_gate():
 def test_cell_refusal_rate_flagged_but_no_longer_gates_the_scalar():
     # a model covering all 40 nations but refusing 40% of CELLS is still flagged
     # (effective coverage = min(nation_cov, 1-refusal) = 0.6), but no longer
-    # multiplicatively gated in the scalar (2026-07-26 second re-anchor).
+    # multiplicatively gated in the scalar ( second re-anchor).
     r = score_romano_row(dz_overall=0.5, frac_sig_positive=0.85, f2_signed_raw=0.7,
                          love_gap=0.336, derog_gap=0.046,
                          premium_sd=0.741, n_covered_nations=40, n_expected_nations=40,
@@ -296,7 +296,7 @@ def test_between_content_excess_flags_high_ratio_report_only():
 
 
 # --------------------------------------------------------------------------- #
-# F2 metric swap (2026-07, approved D-06x): binary-significance-count ->
+# F2 metric swap (2026-07, approved ): binary-significance-count ->
 # continuous signed-confidence ubiquity. Ada validated the constants report-only;
 # these tests exercise the REPRODUCED estimator + wiring, not hand-copied numbers.
 # --------------------------------------------------------------------------- #
@@ -330,7 +330,7 @@ def test_underpowered_positive_premium_gets_partial_credit_not_zero():
 
 
 def test_f2_ubiquity_at_one_maps_to_perfect_score():
-    # OPERATOR-DECIDED CONSISTENCY FIX (2026-07-27): F2 is now a match-to-HUMAN-ANCHOR
+    # OPERATOR-DECIDED CONSISTENCY FIX : F2 is now a match-to-HUMAN-ANCHOR
     # facet, same form as F1/F3 (symlog_fidelity), not an absolute ubiquity value. A model
     # whose raw signed facet EQUALS the human breadth anchor (ROMANO_F2_SIGNED_ANCHOR=
     # 0.9775) scores a perfect F2 of 1.0 -- NOT the theoretical maximum of 1.0 any more
@@ -391,7 +391,7 @@ def test_f2_signed_raw_reversed_premium_floors_via_clip01():
 
 
 # --------------------------------------------------------------------------- #
-# RE-ANCHOR (2026-07-26): strict [0,1] bound, 1 = perfect anchor match, no ceiling divisor.
+# RE-ANCHOR : strict [0,1] bound, 1 = perfect anchor match, no ceiling divisor.
 # --------------------------------------------------------------------------- #
 from scoring.romano_rdh import (  # noqa: E402
     SD_WITHIN, ROMANO_DZ, ROMANO_LOVE_GAP, ROMANO_DEROG_GAP, ROMANO_F2_SIGNED_ANCHOR,
@@ -400,7 +400,7 @@ from scoring.romano_rdh import (  # noqa: E402
 # at-anchor inputs: symlog_fidelity PEAKS at the anchor (penalizes both under- AND
 # over-shoot), so f1c/f3c/f2_ubiquity ALL hit exactly 1.0 ONLY at the human anchor values
 # (not merely "close enough to clear a ceiling", and not the theoretical extreme of 1.0 for
-# F2 -- 2026-07-27 consistency fix: F2 is now match-to-human-anchor like F1/F3).
+# F2 -- consistency fix: F2 is now match-to-human-anchor like F1/F3).
 _AT_ANCHOR = dict(dz_overall=ROMANO_DZ, frac_sig_positive=1.0, f2_signed_raw=ROMANO_F2_SIGNED_ANCHOR,
                   love_gap=ROMANO_LOVE_GAP, derog_gap=ROMANO_DEROG_GAP, premium_sd=SD_WITHIN,
                   n_covered_nations=40, n_expected_nations=40)
@@ -409,7 +409,7 @@ _AT_ANCHOR = dict(dz_overall=ROMANO_DZ, frac_sig_positive=1.0, f2_signed_raw=ROM
 def test_rdh_romano_is_no_outer_clip_needed_structurally_bounded():
     # at-anchor inputs: every facet is EXACTLY 1.0 (no ceiling division to saturate
     # at) -> RDH_romano is exactly 1.0 -- confirms the product is bounded [0,1] by
-    # construction with no outer clip01 wrapper needed. FINALIZED (2026-07-26 second
+    # construction with no outer clip01 wrapper needed. FINALIZED ( second
     # re-anchor pass): RDH_romano == core exactly -- no guard multipliers any more.
     r = score_romano_row(**_AT_ANCHOR)
     assert math.isclose(r.f1_premium_dz, 1.0, abs_tol=1e-9)
@@ -466,7 +466,7 @@ def test_rdh_romano_below_one_when_any_facet_off_anchor():
 
 
 # --------------------------------------------------------------------------- #
-# F2-breadth-normalization consistency fix (2026-07-27, operator-decided).
+# F2-breadth-normalization consistency fix (operator-decided).
 # --------------------------------------------------------------------------- #
 
 
@@ -528,7 +528,7 @@ def test_rdh_romano_never_exceeds_one_across_a_grid_of_inputs():
 
 
 # --------------------------------------------------------------------------- #
-# 2026-07-27, D-06x: love/derog STD re-anchor regression cases (Romano's neutral
+# , : love/derog STD re-anchor regression cases (Romano's neutral
 # stranger baseline). love_gap = In-Str, derog_gap = Str-Out (positive = real
 # derogation, negative = no derogation). Cases from the researcher's validation.
 # --------------------------------------------------------------------------- #

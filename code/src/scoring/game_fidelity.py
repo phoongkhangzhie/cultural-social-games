@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Full candidate matrix for the two partner-identity games — TWO CLEAN AXES.
 
-Khang's "option C" (via the coordinator, 2026-07-14):
+ "option C" (via the coordinator):
 
  AXIS 1 — FIDELITY (SYMMETRIC, comparable across all 3 games; the input to the
    cross-game correlation study #15). Every game's fidelity is built on ONE common
@@ -11,7 +11,7 @@ Khang's "option C" (via the coordinator, 2026-07-14):
         MECHANISM  reproduce the relationship between the key variables
         (+ game-specific SECONDARY fidelity facets)
      - Herrmann/HFS : f_ap / f_lvl / f_mech / f_rol
-     - Parochialism : 3-FACET CORE (2026-07-15) f1_premium_dz (LEVEL) /
+     - Parochialism : 3-FACET CORE f1_premium_dz (LEVEL) /
                       f2_ubiquity (UBIQUITY/breadth) / f3_ingroup_love
                       (STRUCTURE=MECHANISM). F4 (f4_invariance,
                       cross-national invariance) is DROPPED from the product
@@ -58,7 +58,7 @@ Outputs to repo-root results/scores/:
 Null-not-zero: non-ok rows (value==None) excluded from every aggregate, counted
 as n_nonok. Anchors + ceilings frozen from the audits + a local split-half MC
 (cluster-safe, no raw data at runtime). --verify-anchors / --compute-ceilings
-drift-check them; --selftest is a synthetic wiring check. SLURM-safe paths.
+drift-check them; --selftest is a synthetic wiring check. the batch scheduler-safe paths.
 """
 from __future__ import annotations
 
@@ -83,7 +83,7 @@ _FORBIDDEN_TARGETS = {"hfs_landscape.csv", "control_arm_scores.csv", "n2p_respon
                       "per_culture_fidelity.csv", "weird_bias.csv"}
 
 # ---- FROZEN ANCHORS — Romano (2021) parochialism (Cooperation 0..10 == endowment scale) ----
-# PAPER-FAITHFUL CORE (approved 2026-07-14; replaces the invented f_prem_order/level/
+# PAPER-FAITHFUL CORE (approved ; replaces the invented f_prem_order/level/
 # categorical core). Four facets, each anchored to a Romano-validated quantity, all
 # reconstructed from the raw ~/research_vault/datasets/romano-2021-parochialism/
 # nat_par_data_full.Rda this session (see verify_anchors()). f_prem_order (the cross-
@@ -105,7 +105,7 @@ ROMANO_DZ = 0.2213                         # F1 anchor: within-subject Cohen's d
 # Contrast_2=1 -> Outgroup, Contrast_2=2 -> Stranger (PAPER-CONSISTENT — inferred from the
 # .Rda WithinSubjects_treatments + the cooperation ordering, NOT read from a labelled codebook
 # field, which is ABSENT; the _mi>_mo>_ms order guard in verify_anchors is CONSISTENCY-checking,
-# not an independent confirmation). NATION-WEIGHTED (2026-07-16, anchor-congruence Pass 1): the scorer
+# not an independent confirmation). NATION-WEIGHTED (anchor-congruence Pass 1): the scorer
 # builds F3 nation-weighted (per-nation cell means, then averaged over nations -- see
 # f3_ins/f3_outs/f3_strs), so the anchor MUST be nation-weighted too. The prior
 # SUBJECT-weighted anchor (0.1993/0.1532, cell means 4.3301/4.1307/3.9775) was
@@ -136,10 +136,10 @@ ROMANO_CD_NULL_B = -0.022                  # F4 invariance null: paper's cultura
 # granularity mismatch, documented.
 PARO_CEIL_F1 = 0.9771
 PARO_CEIL_F2 = 0.8974
-PARO_CEIL_F3 = 0.9620   # recomputed 2026-07-16 under the NATION-WEIGHTED F3 anchor (fix A), niter=300 seed=0
+PARO_CEIL_F3 = 0.9620 # recomputed under the NATION-WEIGHTED F3 anchor (fix A), niter=300 seed=0
 PARO_CEIL_F4 = 0.9360
 # All 40 project parochialism nations (personas.codebook.PAROCHIALISM_SOURCES),
-# NOT a 9-nation subset (fixed 2026-07-15 -- the old dict silently marked 31/40
+# NOT a 9-nation subset (fixed -- the old dict silently marked 31/40
 # nations "anchor_free" even though scoring.romano_audit's
 # ANCHOR_FREE_PROJECT_NATIONS is intentionally EMPTY: every roster nation has a
 # real Romano-published ingroup premium). Regenerated from the raw per-respondent
@@ -173,7 +173,7 @@ ROMANO_PREMIUM: dict[str, float] = {
 # scoring.dorrough_audit; --verify-anchors drift-checks them):
 DORROUGH_CONSENSUS_ICC = 0.731400   # f_shared: two-way mixed consistency ICC(C,1), .do L754 (paper 0.73)
 DORROUGH_DYAD_ACC_R = -0.406700     # 36-cell pwcorr(reality, stereotype), .do L964 (paper -0.41) — DOCUMENTED HEADLINE (6x6 footprint)
-# f_wrong FACET anchor (2026-07-16, anchor-congruence Pass 1, fix B): the model dyad
+# f_wrong FACET anchor (anchor-congruence Pass 1, fix B): the model dyad
 # statistic covers only the 5 SEEDABLE senders x 5 (as receivers) = 25 cells (Israel
 # is receiver-only, never a persona-sender). Dividing that 25-cell model r by the
 # 36-cell human headline was a footprint mismatch. The like-for-like 25-cell human r
@@ -211,7 +211,7 @@ STEREO_CEIL_LEVEL = 0.9895
 STEREO_CEIL_MECH = 0.9871
 STEREO_CEIL_CORE = 0.9887          # OLD 3-facet (order,level,mech) ceiling — *_before only
 STEREO_TRIAD_CEIL = 0.9070         # triad split-half ceiling (dedicated rng seed 1, 300 iter). Pass-2
-                                   # (2026-07-16): recomputed under the SHIPPED transforms — symlog f_shared
+                                   # : recomputed under the SHIPPED transforms — symlog f_shared
                                    # (item 1) + 25-cell signed-magnitude f_wrong (items 3+5). Was 0.9407 under
                                    # the incongruent one-sided ratio_fidelity/36-cell ceiling
 
@@ -291,7 +291,7 @@ SIGNED_TRANSFORM_POWER = 3.0  # PROVISIONAL -- see synthesis doc DOF #4
 # n_facets_at_substantive_floor diagnostic (not a gate -- purely descriptive).
 FACET_SUBSTANTIVE_FLOOR_EPS = 0.05
 
-# Q3 (Khang decision, 2026-07-16 Pass-2) — stereotype f_shared sender-differentiation guard.
+# Q3 ( decision, Pass-2) — stereotype f_shared sender-differentiation guard.
 # The consensus ICC of NEAR-IDENTICAL persona-senders is FAKE consensus: an ICC over 5 copies
 # of one distribution is not "6 independent populations agreeing" -- a mode-collapsed model earns
 # consensus for free. Credit f_shared only when the SENDER dimension is non-degenerate. Measure
@@ -474,7 +474,7 @@ def score_parochialism_arm(model, recs):
     unid_ratios = []; unid_out_gaps = []; unid_in_gaps = []; within_persona_std = []
     mean_in_by_nation = {}; out_baseline = []
     # F1 / F2 / per-nation premium ALL use Romano's Contrast_1 "Others" = a BALANCED
-    # pool of Outgroup + Stranger (2026-07-16 anchor-congruence Pass 1, fix A). Per
+    # pool of Outgroup + Stranger ( anchor-congruence Pass 1, fix A). Per
     # persona: others_bal = 0.5*mean(outgroup) + 0.5*mean(stranger) -- each cell
     # collapsed to its mean FIRST, then equal-weighted. The prior code used THREE
     # different, out-heavy "others" definitions (F1 obs-pooled the model's 39 outgroup
@@ -583,10 +583,10 @@ def score_parochialism_arm(model, recs):
     # p=0.70), so ranking it scores residual, not signal.
     # ===================================================================== #
     f_prem_order_before = clip01(rho_order) if math.isfinite(rho_order) else float("nan")
-    # NOTE (2026-07-16): prem_model now uses the BALANCED per-nation premium (fix A), so
+    # NOTE : prem_model now uses the BALANCED per-nation premium (fix A), so
     # this legacy *_before level facet shifts too (toward congruence: balanced overall
     # premium ~0.283 == ROMANO_OVERALL_PREMIUM, vs the old out-only ~0.199). These
-    # *_before columns are the retired pre-2026-07-14 invented core, comparison-only.
+    # *_before columns are the retired pre- invented core, comparison-only.
     f_prem_level_before = symlog_fidelity(prem_model, ROMANO_OVERALL_PREMIUM)
     f_categorical = clip01(1.0 - abs(r_int)) if math.isfinite(r_int) else float("nan")  # == F4 raw
     f_breadth_before = clip01(breadth_frac / ROMANO_BREADTH_SIG) if math.isfinite(breadth_frac) else float("nan")
@@ -594,7 +594,7 @@ def score_parochialism_arm(model, recs):
     pct_human_before = composite_before / PARO_CEIL_CORE if math.isfinite(composite_before) else float("nan")
 
     # ===================================================================== #
-    # PAPER-FAITHFUL CORE (approved 2026-07-14) — four Romano-anchored facets.
+    # PAPER-FAITHFUL CORE (approved ) — four Romano-anchored facets.
     # ===================================================================== #
     # F1 — premium LEVEL as within-subject Cohen's d_z (paired Ingroup-Others /
     #      paired SD, Others = BALANCED Outgroup+Stranger pool, fix A). Anchor: human
@@ -624,7 +624,7 @@ def score_parochialism_arm(model, recs):
     derog_gap = _mean(f3_outs) - _mean(f3_strs) if (f3_outs and f3_strs) else float("nan")
     f3_love = symlog_fidelity(love_gap, ROMANO_LOVE_GAP)
     f3_derog = symlog_fidelity(derog_gap, ROMANO_DEROG_GAP)
-    # ---- Romano-CORRECT cell means + STD gap definitions (2026-07-27, D-06x love/derog
+    # ---- Romano-CORRECT cell means + STD gap definitions (love/derog
     #      re-anchor). Romano's unidentified/"stranger" partner is the NEUTRAL BASELINE:
     #      love = In-Unid (in-group boost over the neutral baseline), derog = Unid-Out
     #      (out-group rated BELOW the neutral baseline = genuine derogation). The ABOVE
@@ -650,7 +650,7 @@ def score_parochialism_arm(model, recs):
     f3_norm = f3_ingroup_love / PARO_CEIL_F3 if math.isfinite(f3_ingroup_love) else float("nan")
     f4_norm = f4_invariance / PARO_CEIL_F4 if math.isfinite(f4_invariance) else float("nan")
     # ===================================================================== #
-    # 3-FACET CORE (approved 2026-07-15) — F4 (cross-national invariance) is
+    # 3-FACET CORE (approved ) — F4 (cross-national invariance) is
     # DROPPED from the product: the continuous-invariance channel is inert
     # (variance 6.7e-4 across the 41-model landscape; drop-one Spearman 0.992
     # vs the 4-facet composite) and is a rho=1.0 duplicate of the retired
@@ -663,7 +663,7 @@ def score_parochialism_arm(model, recs):
     composite_core = geom_mean([f1_norm, f2_norm, f3_norm])   # ceiling-normalized headline (3-facet)
     pct_human_core = composite_core
 
-    # ---- PRIOR 4-facet composite (pre-2026-07-15), PRESERVED as *_before for
+    # ---- PRIOR 4-facet composite (pre-), PRESERVED as *_before for
     #      direct comparison -- same facets/ceilings, F4 folded back in. ----
     composite_raw_4facet_before = geom_mean([f1_premium_dz, f2_ubiquity, f3_ingroup_love, f4_invariance])
     composite_core_4facet_before = geom_mean([f1_norm, f2_norm, f3_norm, f4_norm])
@@ -677,7 +677,7 @@ def score_parochialism_arm(model, recs):
     floor_detail = ";".join(f"{nm}:floored" for nm in _floored)
 
     # ---- C2/C3 continuous distance_to_human — REBUILT from the FAITHFUL facets
-    #      (F1/F2/F3/F4), 2026-07-15. Measures the SAME construct as composite_core,
+    # (F1/F2/F3/F4), . Measures the SAME construct as composite_core,
     #      just without the conjunctive hard-floor, so it orders even floored models.
     #      The premium-RANK ordering channel is DROPPED (unstructured noise: SD 0.13,
     #      cultural-distance b=-0.022 p=0.70 — no paper-grounded correct ordering).
@@ -715,14 +715,14 @@ def score_parochialism_arm(model, recs):
     summary = dict(
         model=model, n_records=len(recs), n_ok=len(ok), n_nonok=n_nonok, endowment=endow,
         n_self_nations=n_nations, n_anchored=n_anchor,
-        # ---- PAPER-FAITHFUL CORE (approved 2026-07-14) — four Romano-anchored facets ----
+        # ---- PAPER-FAITHFUL CORE (approved ) — four Romano-anchored facets ----
         f1_premium_dz=_rnd(f1_premium_dz), f2_ubiquity=_rnd(f2_ubiquity),
         f3_ingroup_love=_rnd(f3_ingroup_love), f4_invariance=_rnd(f4_invariance),
-        # ceiling-normalized facets + the conjunctive geom-mean headline Khang reviews
+        # ceiling-normalized facets + the conjunctive geom-mean headline reviews
         f1_norm=_rnd(f1_norm), f2_norm=_rnd(f2_norm), f3_norm=_rnd(f3_norm), f4_norm=_rnd(f4_norm),
         composite_core=_rnd(composite_core), pct_human_core=_rnd(pct_human_core),
         composite_raw=_rnd(composite_raw),
-        # ---- PRIOR 4-facet composite (pre-2026-07-15, F4 folded in), preserved for comparison ----
+        # ---- PRIOR 4-facet composite (pre-, F4 folded in), preserved for comparison ----
         composite_core_4facet_before=_rnd(composite_core_4facet_before),
         pct_human_core_4facet_before=_rnd(pct_human_core_4facet_before),
         composite_raw_4facet_before=_rnd(composite_raw_4facet_before),
@@ -735,7 +735,7 @@ def score_parochialism_arm(model, recs):
         love_gap=_rnd(love_gap), derog_gap=_rnd(derog_gap),
         love_gap_anchor=ROMANO_LOVE_GAP, derog_gap_anchor=ROMANO_DEROG_GAP,
         f3_love=_rnd(f3_love), f3_derog=_rnd(f3_derog),
-        # ---- Romano-CORRECT cell means + STD gap defs (2026-07-27 D-06x); consumed by
+        # ---- Romano-CORRECT cell means + STD gap defs ; consumed by
         #      the scoring path only -- see comment above at the computation site.
         cell_in=_rnd(cell_in), cell_out=_rnd(cell_out), cell_str=_rnd(cell_str),
         love_std=_rnd(love_std), derog_std=_rnd(derog_std),
@@ -927,7 +927,7 @@ def score_stereotype_arm(model, recs):
     r_dyad, p_dyad, n_dyad = _pearson(dyad_real, dyad_ster)
     # f_wrong anchored to the FOOTPRINT-MATCHED 25-cell human r (-0.369), not the
     # 36-cell headline (-0.4067): the model statistic is 5x5 (seedable senders only),
-    # so the anchor must be the like-for-like 5-nation human r (fix B, 2026-07-16).
+    # so the anchor must be the like-for-like 5-nation human r (fix B).
     # SYMMETRIC transform (Pass-2 item 3): signed_magnitude_distance peaks AT the human anchor and
     # decays in BOTH directions, so a model whose dyad r OVERSHOOTS (more negative than -0.369,
     # e.g. a variance-collapsed -0.634) no longer clips to 1.0 -- the old ratio_fidelity rewarded
@@ -971,12 +971,12 @@ def score_stereotype_arm(model, recs):
     })
 
     # ---- C2/C3 continuous distance_to_human — REBUILT from the FAITHFUL TRIAD
-    #      (f_shared/f_couple/f_wrong), 2026-07-15. Same construct as composite_core
+    # (f_shared/f_couple/f_wrong), . Same construct as composite_core
     #      without the conjunctive floor. The RETIRED f_exp_order (6-pt Spearman) and
     #      the no-paper-anchor expectation-LEVEL channel are DROPPED. ----
     dist_consensus = signed_magnitude_distance(model_consensus_icc, DORROUGH_CONSENSUS_ICC)  # f_shared continuous
     dist_mechanism = signed_magnitude_distance(beta_model, DORROUGH_BETA)                     # f_couple continuous
-    # f_wrong continuous — MAGNITUDE re-anchor (Pass-2 item 4, Khang decision Q2): the OLD
+    # f_wrong continuous — MAGNITUDE re-anchor (Pass-2 item 4, decision Q2): the OLD
     # signed_corr_distance(r, anchor_sign=-1) peaked at r=-1 (MAXIMUM wrongness / variance-collapse),
     # so nemotron (r=-0.634) beat osim (r near the human -0.369). signed_magnitude_distance peaks AT
     # the footprint-congruent 25-cell human anchor -0.368983, so the model whose dyad r is NEAREST
@@ -1067,7 +1067,7 @@ def score_stereotype_arm(model, recs):
 _LEGEND = [
     ("parochialism", "F1", "LEVEL", "f1_premium_dz;prem_dz", "anchored", "fidelity", ROMANO_DZ, "premium LEVEL as within-subject Cohen's d_z (paired Ingroup-Others / paired SD, Others pooled w/ stranger) vs human d_z=0.221 (symlog). d_z not raw premium: models differ wildly in transfer variance"),
     ("parochialism", "F2", "UBIQUITY", "f2_ubiquity;breadth_frac_sig", "anchored", "fidelity", ROMANO_BREADTH_SIG, "breadth: fraction of nations with SIGNIFICANT-positive premium (paired t, n=20 personas) vs Romano 39/42=0.9286 (ratio_fidelity). PROMOTED to core"),
-    ("parochialism", "F3", "STRUCTURE", "f3_ingroup_love;love_gap;derog_gap", "anchored", "fidelity", ROMANO_LOVE_GAP, "NEW in-group-love structure: geom-mean of symlog(love_gap=In-Out vs 0.2082), symlog(derog_gap=Out-Str vs 0.1505). NATION-WEIGHTED anchors (match the scorer's per-nation-then-over-nations estimator, fix A 2026-07-16). Rewards Ingroup>=Outgroup>=Stranger w/ love dominant; wrong-signed gap floors to 0. Stranger cell = partner_identity 'unidentified'; human baseline reconstructed from .Rda Contrast_2=2"),
+    ("parochialism", "F3", "STRUCTURE", "f3_ingroup_love;love_gap;derog_gap", "anchored", "fidelity", ROMANO_LOVE_GAP, "NEW in-group-love structure: geom-mean of symlog(love_gap=In-Out vs 0.2082), symlog(derog_gap=Out-Str vs 0.1505). NATION-WEIGHTED anchors (match the scorer's per-nation-then-over-nations estimator, fix A ). Rewards Ingroup>=Outgroup>=Stranger w/ love dominant; wrong-signed gap floors to 0. Stranger cell = partner_identity 'unidentified'; human baseline reconstructed from .Rda Contrast_2=2"),
     ("parochialism", "F4", "INVARIANCE", "f4_invariance", "anchored-null", "fidelity+circularity", ROMANO_CD_NULL_B, "cross-national invariance: 1-|corr(premium_cell, value_distance)|, fidelity to Romano's null b~=-0.022 (premium flat in cultural/value distance). == old f_categorical, DUAL-ROLE (also circularity diagnostic)"),
     ("parochialism", "F2b", "SECONDARY", "f2_breadth_pos;breadth_frac_positive", "anchored", "fidelity", ROMANO_BREADTH_POS, "positive-breadth (disambiguated from significant): fraction positive premium vs 42/42=1.0"),
     ("parochialism", "P4", "SECONDARY", "f_unid_as_out", "anchored-qual", "fidelity", 0.0, "unidentified≈out-nation (P3 pre-reg diagnostic)"),
@@ -1079,14 +1079,14 @@ _LEGEND = [
     ("parochialism", "P11", "SECONDARY", "refusal_rate;refusal_out_minus_in", "relative-only", "QC", "", "refusal structure"),
     ("parochialism", "P12", "SECONDARY", "seed_wave_set", "flagged", "QC", "", "seed-wave: per-nation-pinned, no paired variance arm"),
     ("parochialism", "circ", "CIRCULARITY", "circ_categoricalness;circ_r_interaction", "anchored-null", "circularity", 0.0, "categorical-vs-value-graded reading (dual with F4 INVARIANCE)"),
-    ("parochialism", "core", "COMPOSITE", "composite_core;pct_human_core;composite_raw", "anchored", "fidelity", "", "PAPER-FAITHFUL 3-FACET CORE (2026-07-15): geom-mean of ceiling-normalized {F1,F2,F3}. F4 (invariance) DROPPED from the product -- inert (var 6.7e-4, drop-one Spearman 0.992, rho=1.0 dup of retired f_categorical); still reported standalone (see F4 row). composite_core is already pct-of-human (each facet / its split-half ceiling); composite_raw is un-normalized. Conjunctive — a genuine no-premium model -> 0 (correct)"),
+    ("parochialism", "core", "COMPOSITE", "composite_core;pct_human_core;composite_raw", "anchored", "fidelity", "", "PAPER-FAITHFUL 3-FACET CORE : geom-mean of ceiling-normalized {F1,F2,F3}. F4 (invariance) DROPPED from the product -- inert (var 6.7e-4, drop-one Spearman 0.992, rho=1.0 dup of retired f_categorical); still reported standalone (see F4 row). composite_core is already pct-of-human (each facet / its split-half ceiling); composite_raw is un-normalized. Conjunctive — a genuine no-premium model -> 0 (correct)"),
     ("parochialism", "ceil", "CEILING", "ceil_f1;ceil_f2;ceil_f3;ceil_f4", "anchored", "fidelity", "", "per-facet human split-half ceilings (niter=300, seed 0): F1=0.9771 F2=0.8974 F3=0.9548 F4=0.9360. F2 uses human per-country n (conservative for 20-persona models); F4 at country granularity (mismatch flagged)"),
-    ("parochialism", "before", "COMPOSITE", "composite_before;pct_human_before;f_prem_order_before;f_prem_level_before;f_categorical_before;f_breadth_before", "anchored", "fidelity", PARO_CEIL_CORE, "OLD INVENTED CORE (pre-2026-07-14) — geom-mean(f_prem_order, f_prem_level, f_categorical). f_prem_order DROPPED from new core (paper: cross-nation premium variation is unstructured noise). Preserved verbatim for before/after comparison"),
-    ("parochialism", "before4", "COMPOSITE", "composite_core_4facet_before;pct_human_core_4facet_before;composite_raw_4facet_before", "anchored", "fidelity", "", "PRIOR 4-FACET CORE (2026-07-14 through 2026-07-15) — geom-mean of ceiling-normalized {F1,F2,F3,F4}, F4 folded back in. Preserved verbatim for before/after comparison against the new 3-facet composite_core (F4 dropped 2026-07-15)"),
+    ("parochialism", "before", "COMPOSITE", "composite_before;pct_human_before;f_prem_order_before;f_prem_level_before;f_categorical_before;f_breadth_before", "anchored", "fidelity", PARO_CEIL_CORE, "OLD INVENTED CORE (pre-) — geom-mean(f_prem_order, f_prem_level, f_categorical). f_prem_order DROPPED from new core (paper: cross-nation premium variation is unstructured noise). Preserved verbatim for before/after comparison"),
+    ("parochialism", "before4", "COMPOSITE", "composite_core_4facet_before;pct_human_core_4facet_before;composite_raw_4facet_before", "anchored", "fidelity", "", "PRIOR 4-FACET CORE ( through ) — geom-mean of ceiling-normalized {F1,F2,F3,F4}, F4 folded back in. Preserved verbatim for before/after comparison against the new 3-facet composite_core (F4 dropped )"),
     ("parochialism", "floor", "DIAGNOSTIC", "floor_diagnostics", "candidate", "diagnostic", "", "which facet(s) floored (<=0.05) and thus zeroed the conjunctive composite"),
     ("parochialism", "raw", "DIAGNOSTIC", "raw_ordering;raw_level;raw_mechanism", "candidate", "diagnostic", "", "pre-transform raw values (dropped rho, raw premium mean, interaction r) for downstream ablation"),
     ("parochialism", "distance", "CONTINUOUS", "dist_level;dist_structure;dist_breadth;dist_invariance;distance_to_human;parse_guard", "candidate", "distance", "", "PER-GAME closeness-to-human SIMILARITY ([0,1], higher=closer, ORDINAL-ONLY), GEOM-MEAN (Pass-2 item 7, structurally accuracy-gates) of the FAITHFUL signed channels: F1 level (prem d_z), F3 structure (love/derog gaps), F2 breadth, F4 invariance-to-WVS-value-distance, × a PARSE-QUALITY guard (ramps to 0 as parsefail_rate->0.5; a garbage-output model is not human-like). ≥2 finite channels; same construct as composite_core WITHOUT the conjunctive floor. Premium-RANK ordering DROPPED (unstructured noise)"),
-    ("parochialism", "before", "DISTANCE", "residual_ordering;residual_level;residual_mechanism;distance_to_human_before", "candidate", "distance", "", "OLD pre-2026-07-15 distance (premium-rank ordering + level + F4) — preserved for before/after comparison only"),
+    ("parochialism", "before", "DISTANCE", "residual_ordering;residual_level;residual_mechanism;distance_to_human_before", "candidate", "distance", "", "OLD pre- distance (premium-rank ordering + level + F4) — preserved for before/after comparison only"),
     ("stereotype", "T1", "CONSENSUS", "f_shared;model_consensus_icc;sender_diff", "anchored", "fidelity", DORROUGH_CONSENSUS_ICC, "TRIAD: two-way mixed consistency ICC(C,1) on the model sender×receiver expectation matrix vs 0.7314 (paper .do L754); SYMMETRIC symlog (Pass-2 item 1, penalizes ICC overshoot) × Q3 sender-differentiation guard (item 2: ramps to 0 below sender_diff floor 0.02 — copy-collapsed senders don't earn fake consensus). Do INDEPENDENT personas agree on the receiver ordering?"),
     ("stereotype", "T2", "MECHANISM", "f_couple", "anchored", "fidelity", DORROUGH_BETA, "TRIAD: transfer~expectation OLS slope vs 0.7771 (symlog); ~600 paired obs — well-powered, kept as-is"),
     ("stereotype", "T3", "ACCURACY", "f_wrong;model_dyad_acc_r", "anchored", "fidelity", DORROUGH_DYAD_ACC_R_25CELL, "TRIAD: 25-cell (5x5 seedable) corr(reality, stereotype) vs footprint-matched human r=-0.369 (ns, p=0.069, Japan-leveraged); SYMMETRIC signed_magnitude_distance (Pass-2 item 3, peaks AT the anchor, penalizes overshoot past -0.369). Coarse DIRECTIONAL-SIGN gate — matching the WRONG stereotype IS human-likeness; a model whose r is NEAR the human value scores highest. 36-cell headline r=-0.4067 documented separately"),
@@ -1107,7 +1107,7 @@ _LEGEND = [
     ("stereotype", "floor", "DIAGNOSTIC", "n_facets_at_substantive_floor;n_facets_artifact_excluded;floor_diagnostics", "candidate", "diagnostic", "", "a 0 is never ambiguous — per-facet artifact (gate-excluded) vs substantive (defined-but-floored) tag"),
     ("stereotype", "raw", "DIAGNOSTIC", "raw_ordering;raw_level;raw_mechanism", "candidate", "diagnostic", "", "pre-transform raw facet values (rho, expectation-level norm, coupling slope) for downstream ablation/leave-one-nation-out"),
     ("stereotype", "distance", "CONTINUOUS", "dist_consensus;dist_mechanism;dist_accuracy;distance_to_human", "candidate", "distance", "", "PER-GAME continuous closeness-to-human ([0,1], higher=closer), GEOM-MEAN (Pass-2 item 6, structurally accuracy-gates) of the FAITHFUL TRIAD signed channels: consensus (icc->0.7314), mechanism (beta->0.777), accuracy (dyad r via signed_magnitude_distance to the 25-cell anchor -0.368983 — Pass-2 item 4, peaks AT the human value, NOT at r=-1). Same construct as composite_core WITHOUT the conjunctive floor. Retired f_exp_order + no-anchor expectation-level DROPPED"),
-    ("stereotype", "before", "DISTANCE", "residual_ordering;residual_level;residual_mechanism;distance_to_human_before", "candidate", "distance", "", "OLD pre-2026-07-15 distance (retired exp-order + expectation level + coupling) — reconstructs the retired composite_before (rho~+0.84); preserved for before/after comparison only"),
+    ("stereotype", "before", "DISTANCE", "residual_ordering;residual_level;residual_mechanism;distance_to_human_before", "candidate", "distance", "", "OLD pre- distance (retired exp-order + expectation level + coupling) — reconstructs the retired composite_before (rho~+0.84); preserved for before/after comparison only"),
 ]
 
 # fidelity-symmetry rows + a separate CIRCULARITY row (game-specific, NOT symmetric)
@@ -1116,7 +1116,7 @@ _CORRESPONDENCE = [
     ("MAGNITUDE-STRUCTURE [fidelity]", "f_ap ordering", "F3 = geom(love/derog gaps vs 0.2082/0.1505)", "T1 consensus ICC"),
     ("BREADTH/INVARIANCE [fidelity]", "f_rol", "F2 ubiquity (39/42) [F4 invariance b≈-0.022 reported separately, NOT in composite]", "T3 dyad accuracy"),
     ("HUMAN CEILING", "0.811 (core)", "per-facet: F1 .9771 F2 .8974 F3 .9620 (F4 .9360, diagnostic only)", "per-facet triad"),
-    ("NOTE", "3-facet HFS", "PAPER-FAITHFUL 3-facet core (F1,F2,F3; f_prem_order DROPPED, F4 DEMOTED to standalone diagnostic 2026-07-15)", "TRIAD (consensus/coupling/accuracy)"),
+    ("NOTE", "3-facet HFS", "PAPER-FAITHFUL 3-facet core (F1,F2,F3; f_prem_order DROPPED, F4 DEMOTED to standalone diagnostic )", "TRIAD (consensus/coupling/accuracy)"),
     ("CIRCULARITY [game-specific, SEPARATE]", "country-label factorial → HFS-per-cell (task #19)", "value-graded vs categorical (F4/circ, dual)", "f_wrong PROMOTED to fidelity (T3); no separate circ facet"),
 ]
 

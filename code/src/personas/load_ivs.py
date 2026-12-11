@@ -35,7 +35,7 @@ EDU_BAND = {1: "lower", 2: "lower", 3: "lower",
             7: "higher", 8: "higher"}
 
 # FALLBACK education band for waves where X025 (8-category) was NOT fielded but
-# X025R (the IVS-harmonized 3-category recode) was -- discovered 2026-07-14
+# X025R (the IVS-harmonized 3-category recode) was -- discovered
 # auditing the parochialism smoke test: X025 is -4 ("not asked") for EVERY
 # WVS7 respondent in ALL 10 direct-WVS7 nations (Trends_VS_1981_2022), zeroing
 # the student_like() persona draw for the entire parochialism roster except
@@ -53,7 +53,7 @@ EDU_BAND_R = {1: "lower", 2: "middle", 3: "higher"}
 # both trend files' Stata value labels (Trends_VS_1981_2022 + ZA7503): codes 1-8
 # have identical bucket boundaries in both. Without this band, `render.py` rendered
 # the raw numeric code verbatim ("from a 1 area") -- the FOUNDATION cosmetic fix
-# (2026-07-16), mirroring EDU_BAND's pattern.
+# , mirroring EDU_BAND's pattern.
 TOWN_SIZE_BAND = {1: "rural", 2: "rural", 3: "rural",
                   4: "town", 5: "town",
                   6: "city", 7: "city", 8: "city"}
@@ -71,7 +71,7 @@ KNACK_KEEFER = ["just_taxes", "just_benefits", "just_fare"]
 # chronology code); "evs" reads ZA7503 filtered by S020 (fieldwork year -- the
 # EVS-only trend file lacks S002VS, per the codebook.py IVS_KEYS comment).
 #
-# WVS6/WVS7 and EVS2017/EVS2018 added 2026-07-13 for the national-parochialism-
+# WVS6/WVS7 and EVS2017/EVS2018 added for the national-parochialism-
 # dissociation (target WVS7) and stereotype-recall-expectation-behavior (target
 # WVS6) pre-registrations -- verified against the .dta files the same way WVS5/
 # EVS2008 were (see codebook.py SOURCE_ITEMS comments + DEVLOG.md for the audit).
@@ -89,7 +89,7 @@ SOURCE_SPEC: dict[str, tuple[str, str, frozenset]] = {
     "EVS2018":  ("evs", "S020",   frozenset({2018})),
     # Portugal's EVS-5 (2017-2020) fieldwork landed in 2020 (S020=2020) -- the
     # nearest-available wave to Romano's Dec 2018 for a nation absent from WVS7.
-    # Added 2026-07-14 for the 40-nation parochialism roster (Portugal is the only
+    # Added for the 40-nation parochialism roster (Portugal is the only
     # roster nation whose EVS wave falls in 2020). Verified full 5/5 primary battery.
     "EVS2020":  ("evs", "S020",   frozenset({2020})),
 }

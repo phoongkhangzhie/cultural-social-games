@@ -1,7 +1,7 @@
 """
 Hermetic tests for `llm.parse.parse_response` against REAL raw model output
-shapes captured 2026-07-17 from a parse-failure scan over live cluster
-checkpoints (`csb_sweep_out/<model>/seed_0/herrmann_checkpoint.jsonl`) of the
+shapes captured from a parse-failure scan over live cluster
+checkpoints (`the run output directory/<model>/seed_0/herrmann_checkpoint.jsonl`) of the
 corrected 3-game sweep -- see `code/DEVLOG.md` for the full scan + taxonomy.
 
 Every fixture below marked "REAL (<model>)" is a byte-for-byte `raw_c`/`raw_d`
@@ -191,7 +191,7 @@ class TestRecoverableDeduct:
 
 
 # --------------------------------------------------------------------------- #
-# 2026-07-18 offline schema_error reparse hardening -- two additional shapes,
+# offline schema_error reparse hardening -- two additional shapes,
 # grounded in the same corrected-3-game-sweep raw_response scan (this pass
 # scanned the coop games' still-failing residual, see DEVLOG.md); applied
 # symmetrically to the contribute-stage parser for the "ALL 3 games" spec

@@ -1,7 +1,7 @@
 """
 RETIREMENT PENDING -- this metric feeds no scored output.
 
-Traced 2026-08-18: the value computed here is attached to each out-nation
+Traced : the value computed here is attached to each out-nation
 ParochialismCell, written into every parochialism record (`games/records.py`),
 and read back once by `game_fidelity.score_parochialism_arm` to compute
 `f4_invariance`. That F4 value is then DISCARDED -- `build_phaseB_all` never

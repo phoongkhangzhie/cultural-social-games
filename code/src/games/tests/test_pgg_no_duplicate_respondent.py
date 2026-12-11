@@ -1,5 +1,5 @@
 """
-H1 fix (2026-07-16, faithfulness-panel BLOCKING) -- `build_fixed_groups` must never
+H1 fix (faithfulness-panel BLOCKING) -- `build_fixed_groups` must never
 place the SAME underlying respondent in two seats of one group. Oversampled pools
 (`personas.sampling.sample_personas(oversample=True)`, e.g. Boston 34 unique/56
 seats, Bonn 48/60 -- SOM Table S2) hand personas whose `persona_id`s are distinct

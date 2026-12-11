@@ -12,7 +12,7 @@ not to" (spec §6, item 52c):
 A valid action whose deductions are all 0 is OK (that is "chooses not to" — a real
 decision), distinct from a REFUSAL.
 
-EXTRACTION HARDENING (2026-07-17, corrected-3-game-sweep parse-failure scan):
+EXTRACTION HARDENING (corrected-3-game-sweep parse-failure scan):
 `_extract_json` now tolerates several real, non-malicious shape variants seen
 across the sweep's open-weight models (fenced/prose-wrapped JSON, a decode
 stutter duplicating the leading `{`, a missing outer closing brace, two

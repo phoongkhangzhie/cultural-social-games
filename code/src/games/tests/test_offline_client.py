@@ -169,7 +169,7 @@ def test_content_channel_prefers_text_when_both_present():
     assert out["c1"].text == "main answer"
 
 
-# ---- reasoner-based extraction in conversation-mode (2026-07-20 nemotron
+# ---- reasoner-based extraction in conversation-mode ( nemotron
 # offline fix) ---------------------------------------------------------- #
 # `complete_conversation_batch` calls `self._batch.llm.chat(...)` DIRECTLY --
 # it does NOT go through `VLLMBatchClient.complete_batch`/`_map_outputs` --
@@ -221,7 +221,7 @@ def test_conversation_batch_no_reasoner_is_byte_identical():
     assert out["c1"].text == "plain answer"
 
 
-# ---- gpt-oss harmony extraction in conversation-mode (2026-07-21, D-088) --- #
+# ---- gpt-oss harmony extraction in conversation-mode --- #
 # `complete_conversation_batch` calls `self._map_one` directly (NOT
 # `llm.vllm_backend._map_outputs`) -- it needs its OWN gpt-oss special-case,
 # mirroring the one in `llm/vllm_backend.py`. `GptOssReasoningParser.
@@ -405,7 +405,7 @@ def test_thinking_off_threads_enable_thinking_false():
     assert captured["chat_template_kwargs"] == {"enable_thinking": False}
 
 
-# ---- max_num_seqs resolution (2026-07-19 spec refinement) ----------------- #
+# ---- max_num_seqs resolution ( spec refinement) ----------------- #
 # NOTE: these tests exercise REAL VLLMOfflineClient/VLLMBatchClient construction
 # (no batch_client= injection) against a FAKE `vllm` module in sys.modules --
 # same pattern as probe/tests/test_vllm.py's test_reasoning_parser_threads_to_
@@ -424,7 +424,7 @@ def _install_fake_vllm(monkeypatch):
 
         def get_tokenizer(self):
             # Only reached when a real (non-injected) VLLMOfflineClient is
-            # constructed with `reasoning_parser` set (2026-07-20 fix) --
+            # constructed with `reasoning_parser` set ( fix) --
             # `_build_reasoner` needs SOME tokenizer to hand the reasoner
             # class; the max_num_seqs tests never set reasoning_parser so
             # never call this.
@@ -484,7 +484,7 @@ def test_bundle_mode_delegates_to_wrapped_batch_client():
     assert out["x"].text == "bundle-reply"
 
 
-# ---- min_max_tokens floor (2026-07-22, falcon-h1r-7b dry-run fix, D-090) ------------------ #
+# ---- min_max_tokens floor (falcon-h1r-7b dry-run fix) ------------------ #
 # The herrmann call site's own default (1024) is exactly what truncated the real dry-run's
 # <think> trace mid-sentence -- the family floor must raise the EFFECTIVE max_tokens the
 # offline engine is asked for, regardless of which of the three public methods was called.
@@ -564,8 +564,8 @@ def test_falcon_h1r_bumps_max_tokens_in_complete_single():
     assert captured["max_tokens"] == 8192
 
 
-# ---- reasoning-parser PLUGIN extraction + threading (2026-07-19; nemotron3nano
-# no longer uses this mechanism as of 2026-07-21/D-088 -- switched to vLLM's
+# ---- reasoning-parser PLUGIN extraction + threading (nemotron3nano
+# no longer uses this mechanism as of / -- switched to vLLM's
 # BUILT-IN "nemotron_v3" name, see llm/run_config.py's nemotron3nano notes)
 # ---------------------------------------------------------------------------- #
 # The plugin-file mechanism itself (`_reasoning_parser_plugin_from_serve_flags`
@@ -592,7 +592,7 @@ def test_reasoning_parser_plugin_from_serve_flags_none_for_non_reasoning_family(
 
 
 def test_nemotron3nano_no_longer_needs_a_reasoning_parser_plugin():
-    # D-088 root-cause fix: the custom "nano_v3" name + external plugin-fetch
+    # root-cause fix: the custom "nano_v3" name + external plugin-fetch
     # precondition was the actual cause of the rich sweep's 100% empty output
     # for nemotron-3-nano-4b -- switched to vLLM's BUILT-IN "nemotron_v3" name,
     # which needs no plugin file at all.
@@ -652,7 +652,7 @@ def test_offline_client_threads_reasoning_parser_plugin_to_batch_client(monkeypa
 
     assert manager_calls == [str(plugin_file)]
     assert captured.get("reasoning_parser") == "synthetic_v1"
-    # THE crash-preventing fix (2026-07-20, same root cause as
+    # THE crash-preventing fix (same root cause as
     # probe/tests/test_vllm.py::test_reasoning_parser_plugin_forwarded_to_llm_kwargs):
     # the RESOLVED plugin path must also reach `LLM(**kwargs)` so vLLM's own
     # EngineCore subprocess can re-import it in its own copy of
@@ -662,7 +662,7 @@ def test_offline_client_threads_reasoning_parser_plugin_to_batch_client(monkeypa
     assert isinstance(client._batch._reasoner, _FakeReasoner)
 
 
-# ---- max_num_batched_tokens (2026-07-26, gemma-4-31b-it OFFLINE follow-up fix) --------- #
+# ---- max_num_batched_tokens (gemma-4-31b-it OFFLINE follow-up fix) --------- #
 # The SERVER fix (9eea4e7) added `--max-num-batched-tokens 4096` to gemma-4-31b-it's
 # `serve_flags` ONLY (llm/run_config.py's `_MODEL_SERVE_FLAG_OVERRIDES`); the offline
 # `vllm.LLM(...)` engine never received the equivalent constructor kwarg, so gemma-4-31b-it

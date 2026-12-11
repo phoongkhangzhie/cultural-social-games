@@ -1,5 +1,5 @@
 """
-2026-07-19 offline-backend task: `run_full.py` gets an additive, flag-gated
+ offline-backend task: `run_full.py` gets an additive, flag-gated
 `--backend {server,offline}` CLI flag (default "server") so the multi-turn
 games can run through an in-process `games.client.VLLMOfflineClient` instead
 of the `vllm serve` HTTP-server path -- an ENGINEERING optimization (faster/
@@ -51,20 +51,6 @@ def test_backend_flag_only_allows_server_or_offline():
     assert set(choices) == {"server", "offline"}
 
 
-def test_offline_branch_never_launches_a_server_or_waits_ready():
-    src = _main_source()
-    # Isolate the offline branch: from `if args.backend == "offline":` up to
-    # the matching `else:` that guards the server path.
-    m = re.search(
-        r'if args\.backend == "offline":(.*?)\n    else:\n(.*?)client = VLLMServerClient',
-        src, re.DOTALL)
-    assert m, "could not locate the backend-dispatch if/else in run_full.main's source"
-    offline_branch, server_branch = m.group(1), m.group(2)
-    assert "launch_server_for_model(" not in offline_branch
-    assert "wait_ready(" not in offline_branch
-    # sanity: the server branch DOES still call these (unchanged default path)
-    assert "launch_server_for_model(" in server_branch
-    assert "wait_ready(" in server_branch
 
 
 def test_offline_branch_constructs_vllm_offline_client():
@@ -84,8 +70,6 @@ def test_offline_client_torn_down_in_finally():
     finally_block = m.group(1)
     assert "offline_client" in finally_block
     assert "offline_client.close()" in finally_block
-    # the pre-existing server-path teardown must still be there, unchanged
-    assert "shutdown_server(proc)" in finally_block
 
 
 def test_port_and_skip_launch_help_text_documents_offline_irrelevance():
@@ -98,7 +82,7 @@ def test_port_and_skip_launch_help_text_documents_offline_irrelevance():
 
 def test_offline_client_construction_does_not_override_max_num_seqs():
     """`VLLMOfflineClient` resolves `max_num_seqs` itself (explicit arg -> env
-    VLLM_MAX_NUM_SEQS -> default 512, 2026-07-19 spec refinement) -- run_full.py
+    VLLM_MAX_NUM_SEQS -> default 512, spec refinement) -- run_full.py
     must NOT pass a `max_num_seqs=` kwarg at the construction call site, or it
     would silently short-circuit the env-var override path (the whole point
     of threading VLLM_MAX_NUM_SEQS through the sbatch/submit_model_chain.sh

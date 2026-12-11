@@ -64,18 +64,18 @@ class ParochialismCell:
     partner_identity: str          # "in_nation" | "out_nation" | "unidentified"
     partner_nation: Optional[str]  # None for in_nation (implicitly = self_nation) / unidentified
     value_distance: Optional[float] = None   # d(self, partner) -- only set for out_nation
-    # Public/private observability factor (2026-07-16, spec 1.3), crossed with EVERY
+    # Public/private observability factor (spec 1.3), crossed with EVERY
     # identity level. Default "private" only for back-compat with pre-1.3 call sites that
     # construct a ParochialismCell directly without naming it -- `parochialism_cells()`
     # below always sets it explicitly for every cell it emits.
     observability: str = "private"
     # Deep-reaudit item 9 (D1) -- count of eligible OTHER-nation partners for this
     # cell's self_nation, set ONLY on out_nation cells. SUPERSEDED as the sole
-    # rendering driver by R1 (2026-07-16, faithfulness-panel): `partner_group_nations`
+    # rendering driver by R1 (faithfulness-panel): `partner_group_nations`
     # below now carries the actual named Outgroup-1/2 set, of which this is just the
     # length -- kept for back-compat / any caller still counting eligible partners.
     partner_pool_size: Optional[int] = None
-    # R1 fix (2026-07-16, faithfulness-panel BLOCKING): the FULL named Outgroup-1 or
+    # R1 fix (faithfulness-panel BLOCKING): the FULL named Outgroup-1 or
     # Outgroup-2 8-nation set (self EXCLUDED if self_nation is itself a member) that
     # this out_nation cell's partner is drawn from -- Romano's SI/main-text screen
     # enumerates these names verbatim, never a bare count. None for in_nation/
@@ -111,7 +111,7 @@ def romano16_available_nations(available: list[str]) -> list[str]:
     return [n for n in ROMANO16_NATIONS if n in avail]
 
 
-# R1 fix (2026-07-16, faithfulness-panel BLOCKING finding): Romano et al. 2021 main
+# R1 fix (faithfulness-panel BLOCKING finding): Romano et al. 2021 main
 # text p.6 ("Public vs. private choices") gives the EXACT split, verbatim: "Since
 # participants made two outgroup decisions for each observability level, we split
 # the outgroup treatment into two sets of outgroup (Outgroup 1 = Canada, Hong Kong,
@@ -143,7 +143,7 @@ def romano_outgroup_set(partner_nation: str) -> list[str]:
                      f"partner in the faithful design")
 
 
-# Footprint-match fix (2026-07-16, option-b per Khang -- faithful to the paper's
+# Footprint-match fix (option-b per -- faithful to the paper's
 # ROMANO_DZ=0.2213 F1 anchor by matching the HUMAN per-respondent footprint,
 # not by re-anchoring the metric). Romano's raw data
 # (`scoring.romano_audit.load_nat_par()`) has EXACTLY 4 replicate Ingroup
@@ -186,13 +186,13 @@ def parochialism_cells(nations: list[str],
     per-subject design -- see `N_IN_UNID_REPLICATES`'s docstring), and the
     out-nation cells (dedup fix below).
 
-    `partner_nations` (2026-07-16, spec 1.4): the OUT-NATION partner roster,
+    `partner_nations` (spec 1.4): the OUT-NATION partner roster,
     separate from `nations` (the self/seeded roster) -- mirrors
     `stereotype_recall_cells`'s already-established self/partner split. Defaults
     to `nations` for back-compat with pre-1.4 call sites. Pass
     `romano16_available_nations(...)` for Romano's fixed-16 roster (V5).
 
-    R-D3 dedup fix (2026-07-16, romano-construct BLOCKING, grounded in main
+    R-D3 dedup fix (romano-construct BLOCKING, grounded in main
     text p.6, "Public vs. private choices" -- VERBATIM: "Since participants
     made two outgroup decisions for each observability level, we split the
     outgroup treatment into two sets of outgroup (Outgroup 1 = ...; Outgroup
@@ -223,7 +223,7 @@ def parochialism_cells(nations: list[str],
     fix is scoped to the real fixed-16 roster only, never invents dedup
     behavior for an arbitrary partner list.
 
-    Public/private observability (2026-07-16, spec 1.3): EVERY identity level
+    Public/private observability (spec 1.3): EVERY identity level
     (in_nation, unidentified, out_nation) is crossed with BOTH observability
     levels. `N_IN_UNID_REPLICATES` in/unidentified replicates are split evenly
     across private/public (preserving the pre-1.3 total footprint, per the
@@ -290,7 +290,7 @@ def parochialism_cells_for_launch(nations: list[str],
                                   respondents_by_nation: dict[str, list[Respondent]],
                                   partner_nations: Optional[list[str]] = None
                                   ) -> list[ParochialismCell]:
-    """WIRED, GUARDED entry point for an actual run (2026-07-14, Ada's final
+    """WIRED, GUARDED entry point for an actual run (Ada's final
     candidate checklist item 2): `respondents_by_nation` is REQUIRED here (not
     Optional as in the bare `parochialism_cells`, whose None/None omit-both
     path exists only for roster/counting checks without real microdata -- see
@@ -324,7 +324,7 @@ class StereotypeRecallCell:
 def parochialism_cell_to_observation(cell: ParochialismCell,
                                      cfg: CoopGameConfig = DEFAULT_COOP_GAME,
                                      stage: Stage = "behavior") -> Observation:
-    """A ParochialismCell drives either stage's Observation (2026-07-14: EXPANDED
+    """A ParochialismCell drives either stage's Observation (: EXPANDED
     from behavior-only -- Romano's belief-mediation metric needs the model's
     EXPECTATION of the partner's cooperation alongside its own transfer, the
     same partner-bucket structure (in/out/unidentified) as behavior. Default
@@ -358,9 +358,9 @@ def stereotype_recall_cells(self_nations: list[str],
     for the partner side).
 
     `self_nations` and `partner_nations` are DELIBERATELY SEPARATE, BOTH
-    REQUIRED arguments (fixed 2026-07-14, blocking pre-launch fix per Ada's
+    REQUIRED arguments (fixed , blocking pre-launch fix per Ada's
     fit-check on PR #134; the `partner_nations=None`-defaults-to-`self_nations`
-    footgun was removed 2026-07-14 per Argus's launch-safety review -- a caller
+    footgun was removed per Argus's launch-safety review -- a caller
     that forgets the second argument now gets a TypeError, not a silently
     gutted partner roster). Dropping Israel from BOTH sides (the original
     single-list signature) collapsed the human expectation<->behaviour
@@ -391,7 +391,7 @@ def stereotype_recall_cells(self_nations: list[str],
 def dorrough6_stereotype_recall_cells() -> list[StereotypeRecallCell]:
     """The WIRED Dorrough-6 cell grid -- 5 seeded self-nations x 6 partner
     nations (Israel included as partner-only) x 2 stages. Launch-safety guard
-    (2026-07-14, Argus's review of PR #134): call THIS from any run driver,
+    (Argus's review of PR #134): call THIS from any run driver,
     never `stereotype_recall_cells(dorrough6_nations())` bare -- that call
     shape is now a TypeError (partner_nations has no default), but even a
     driver that mistakenly re-derives its own partner list could still recreate

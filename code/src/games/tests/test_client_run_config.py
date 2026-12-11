@@ -237,7 +237,7 @@ def test_ministral_instruct_no_fold_no_thinking_off(patch_openai):
     assert call["extra_body"] is None
 
 
-# ---- (e) falcon-h1r-7b min_max_tokens floor (2026-07-22, D-090) --------------------------- #
+# ---- (e) falcon-h1r-7b min_max_tokens floor --------------------------- #
 
 def test_falcon_h1r_bumps_max_tokens_up_to_the_family_floor_conversation_mode(patch_openai):
     """The herrmann call site's own default (1024) is exactly what truncated the

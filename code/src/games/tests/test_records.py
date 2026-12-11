@@ -25,7 +25,7 @@ def _inline_emit_dict(*, cond, city, gid, agent_persona_id, rnd, c_tr, d_tr,
     passing because both call the same code.
 
     The trailing `seed_wave`/`seed_item_set`/`seed_block2_sha256`/
-    `transport_status_c`/`transport_status_d` keys are the 2026-07-16
+    `transport_status_c`/`transport_status_d` keys are the
     logging-hardening additions (changes B/D/E) -- included here (not just in
     `herrmann_record`) so this test still proves byte-for-byte parity on the
     FULL emitted shape, not just the pre-hardening subset."""

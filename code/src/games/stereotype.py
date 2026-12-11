@@ -6,8 +6,8 @@ Section 2.3, migration Step 3). Thin subclass: fixes
 0-100-in-steps-of-10 native scale) -- all behavior lives in `TwoTurnGame`,
 shared with `ParochialismGame`.
 
-`include_label` defaults to True (2026-07-16, faithfulness-panel pass 3, D2-
-completion + universal-default scope addition, Khang's ruling) -- mirrors the
+`include_label` defaults to True (faithfulness-panel pass 3, D2-
+completion + universal-default scope addition, ruling) -- mirrors the
 `ParochialismGame` R-D1 default. Dorrough & Glockner main p.10837 states
 nationality knowledge was SYMMETRIC ("both players were informed of the other
 player's nationality; knowledge was symmetric"), and the pass-1 D2 fix already

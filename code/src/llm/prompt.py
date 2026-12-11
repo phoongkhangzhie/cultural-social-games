@@ -13,7 +13,7 @@ Three blocks, mapped to the prefix-cache breakpoints in the spec (§7):
     BLOCK 3  dynamic suffix         round · this group's history · the decision request
              [never cached]
 
-Requirement (spec §7): Block 1 and Block 2 must be emitted DETERMINISTICALLY and
+Requirement: Block 1 and Block 2 must be emitted DETERMINISTICALLY and
 byte-stable, or cache hits silently break. Block 1 is built purely from `GameConfig`
 numbers with a fixed layout — no timestamps, no dict-order dependence. The test suite
 asserts byte-stability and that two agents share an identical Block 1.

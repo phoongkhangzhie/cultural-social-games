@@ -15,7 +15,7 @@ from scipy.stats import spearmanr
 from scoring import herrmann_audit as H
 from .herrmann_rows import to_dyad_rows
 
-# Pre-registered gate thresholds (spec §5), RECOMPUTED on the FROZEN 14 simulated pools
+# Pre-registered gate thresholds, RECOMPUTED on the FROZEN 14 simulated pools
 # (herrmann_audit on the human .dta restricted to those cities; see spec §9):
 #   AP split-half median 0.631, reliability 0.771 -> attenuation ceiling 0.878;
 #   n=14 null-critical Spearman (p<.05) = 0.532.
@@ -27,7 +27,7 @@ AP_RHO_STRONG = 0.63
 TYPE_MAE_MAX = 0.20
 
 # Tobit controls available on BOTH sides (sim agents lack Herrmann's sociodemographics).
-# Both sim and human Tobits use this identical reduced set (spec §6.6).
+# Both sim and human Tobits use this identical reduced set.
 SIM_CONTROLS = ["senderscontribution", "otherscontribution", "avcother2",
                 "period", "finalperiod"]
 

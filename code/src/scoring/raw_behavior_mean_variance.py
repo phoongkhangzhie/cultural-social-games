@@ -3,7 +3,7 @@
 per-country raw-behavior mean/variance table that underlies the variance (lnVR/Delta)
 subsection and the WEIRD-gradient analysis.
 
-WHY THIS EXISTS (provenance fix, 2026-08-07). The original extractor
+WHY THIS EXISTS (provenance fix). The original extractor
 (`scratchpad/rawbeh_extract.py`) was NEVER committed, so the CSV it produced was an
 untracked artifact with no reproducible source -- the root cause of the roster-add
 archaeology when llama-3.1-70b / qwen2.5-72b were added. This script reconstructs that
