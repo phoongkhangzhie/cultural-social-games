@@ -312,9 +312,8 @@ _FAMILY_CONFIGS: dict[str, RunConfig] = {
 
 # ---- per-MODEL serve-flag overrides, applied ON TOP of the family config -- keyed by exact
 # model_name (never a family), so a fix for one member never silently perturbs a sibling that
-# is already banked/working. First (and so far only) use : gemma-4-31b-it's `vllm
-# serve` refused to start on ALL games/shards, both sphinx (80GB) and jagupard (48GB) nodes --
-# NOT a memory issue -- with:
+# is already banked/working. First use: gemma-4-31b-it's `vllm serve` refused to
+# start on every game, on both 80GB and 48GB cards -- NOT a memory issue -- with:
 #   ValueError: Chunked MM input disabled but max_tokens_per_mm_item (2496) is larger than
 #   max_num_batched_tokens (2048). Please increase max_num_batched_tokens.
 # gemma-4-31b-it is the DENSE 31B checkpoint and is genuinely multimodal at the vision-tower

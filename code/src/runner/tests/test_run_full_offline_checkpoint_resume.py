@@ -1,11 +1,11 @@
 """
-Mid-shard checkpoint/resume for the 2-turn coop games (
+Checkpoint/resume for the 2-turn coop games (
 offline-backend stop/resume task) -- see `runner/run_full.py`'s module
 note directly above `_DEFAULT_OFFLINE_CHUNK` for the full design rationale.
 
 Hermetic: no real IVS .dta / no GPU / no vLLM needed. `build_paro_sample_full`
 is monkeypatched to a small deterministic fixture (6 personas across 3
-nations, 1 cell each -- matches `test_run_full_shard_slicing.py`'s pattern),
+nations, 1 cell each -- matches the group-dispatch invariant's pattern),
 `games.two_turn.build_block3`/`parse_response` are patched to bypass real
 prompt rendering/parsing (this suite is about the CHUNK/RESUME machinery,
 not prompt content -- that's the golden-master suite's job).
@@ -64,7 +64,7 @@ class _FakeParsed:
 
 class _KillAfterNCallsClient:
     """Wraps a real `ScriptedClient` but raises on the (N+1)th
-    `complete_conversation_batch` call -- simulates a SIGKILL mid-shard
+    `complete_conversation_batch` call -- simulates a SIGKILL partway through
     (e.g. moving a job off an A100 onto a freed Hopper GPU) at an exact,
     deterministic call boundary."""
 
@@ -76,7 +76,7 @@ class _KillAfterNCallsClient:
     def complete_conversation_batch(self, items, **kwargs):
         self.calls += 1
         if self.calls > self.max_calls:
-            raise RuntimeError("simulated kill mid-shard")
+            raise RuntimeError("simulated kill partway through")
         return self._inner.complete_conversation_batch(items, **kwargs)
 
 
@@ -190,10 +190,10 @@ def test_load_resumable_state_skips_torn_trailing_line(tmp_path):
 
 
 # --------------------------------------------------------------------- #
-# Integration: kill mid-shard, resume, byte-identical to an uninterrupted run
+# Integration: kill partway through, resume, byte-identical to an uninterrupted run
 # --------------------------------------------------------------------- #
 
-def test_resume_after_mid_shard_kill_matches_uninterrupted_run(tmp_path, monkeypatch):
+def test_resume_after_a_kill_matches_an_uninterrupted_run(tmp_path, monkeypatch):
     """Chunk size 2 conversations -> 3 chunks of 2 personas each (6 personas
     total). Kill after the first chunk's 2 turns (2 `complete_conversation_
     batch` calls) durably lands; resume must regenerate only chunks 2+3 and
@@ -227,8 +227,8 @@ def test_resume_after_mid_shard_kill_matches_uninterrupted_run(tmp_path, monkeyp
     assert len(resumed_records) == len(baseline_records) == 12
 
 
-def test_resume_on_already_complete_shard_is_a_noop(tmp_path, monkeypatch):
-    """Resuming a FULLY complete shard (every persona already done) must not
+def test_resume_on_an_already_complete_run_is_a_noop(tmp_path, monkeypatch):
+    """Resuming a FULLY complete run (every persona already done) must not
     fire a single new `complete_conversation_batch` call."""
     client1 = ScriptedClient(_COOP_SCRIPT)
     records1, out_dir = _run(monkeypatch, tmp_path, client1, chunk_env=2, subdir="complete")
@@ -237,11 +237,11 @@ def test_resume_on_already_complete_shard_is_a_noop(tmp_path, monkeypatch):
     client2 = _KillAfterNCallsClient(_COOP_SCRIPT, max_calls=0)   # any call at all is a failure
     records2, _ = _run(monkeypatch, tmp_path, client2, chunk_env=2, subdir="complete")
 
-    assert client2.calls == 0, "a fully-done shard must be a no-op finalize -- zero LLM calls"
+    assert client2.calls == 0, "a fully-done run must be a no-op finalize -- zero LLM calls"
     assert sorted(_coop_key(r) for r in records2) == sorted(_coop_key(r) for r in records1)
 
 
-def test_fresh_untouched_shard_behaves_like_before(tmp_path, monkeypatch):
+def test_fresh_untouched_run_dispatches_every_cell(tmp_path, monkeypatch):
     """No CSB_OFFLINE_CHUNK override (the real default, 1000) on a tiny 6-
     conversation fixture must produce exactly ONE chunk -- i.e. behave
     identically to the pre-chunking code path."""

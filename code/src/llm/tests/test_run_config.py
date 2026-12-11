@@ -131,8 +131,7 @@ def test_gemma4_risky_system_fold_and_reasoning_fallback_no_blind_thinking_off(m
 
 # ---- gemma-4-31b-it multimodal max_num_batched_tokens fix ------------------- #
 #
-# Grounded in the live cluster log
-# (/juice2/scr2/phoongkz/the run output directory/gemma-4-31b-it/vllm_server_herrmann_shard0of8.log):
+# Grounded in the server log from the run that hit thislog):
 #   ValueError: Chunked MM input disabled but max_tokens_per_mm_item (2496) is larger than
 #   max_num_batched_tokens (2048). Please increase max_num_batched_tokens.
 # gemma-4-31b-it is the DENSE 31B checkpoint and is genuinely multimodal at the vision-tower

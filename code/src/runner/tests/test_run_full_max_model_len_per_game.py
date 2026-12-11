@@ -137,7 +137,7 @@ def test_per_game_flags_resolve_independently_when_only_one_is_set():
 
 
 def test_effective_is_the_max_across_requested_games_never_truncates():
-    """A job running more than one game (e.g. the unsharded all-3-games
+    """A job running more than one game (e.g. the all-3-games
     default) must build its ONE engine at the biggest requested game's
     context, never truncate a bigger game down to a smaller one's."""
     effective, _ = resolve_max_model_len(

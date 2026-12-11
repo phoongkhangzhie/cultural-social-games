@@ -4,7 +4,7 @@ runs were observed live sitting at 100% GPU for hours AFTER every record was
 already durably written to disk (JsonlCheckpointSink fsyncs each checkpoint;
 `_write_jsonl_atomic` fsyncs+renames the final per-seed/per-game file) --
 stdout looping "Rendering conversations 0%..." / "Processed prompts 0/N at
-0.00 toks/s" forever. Intermittent: only SOME shards of the same run hung
+0.00 toks/s" forever. Intermittent: only SOME runs of the same model hung
 (others exited cleanly), pointing to a race in vLLM's in-process
 tensor-parallel engine teardown rather than a deterministic bug in this
 codebase's own game loop (`games/engine.py::Runner.run` already terminates

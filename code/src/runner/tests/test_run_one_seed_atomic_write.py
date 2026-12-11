@@ -28,13 +28,13 @@ import runner.run as RF
 
 
 def _fake_herrmann(client, model_name, *, wvs, evs, seed, out_dir, n_per_pool=None,
-                    include_label=True, shard_index=None, shard_count=None, personas_frozen=None):
+                    include_label=True, personas_frozen=None):
     return {"records": [{"id": "h0", "game_marker": "orig"}],
             "n_groups": 1, "elapsed_s": 0.0, "n_conversations": 1}
 
 
 def _fake_cooperation(client, game, model_name, *, wvs, evs, seed, n_per_nation, out_dir,
-                       include_label=True, shard_index=None, shard_count=None, personas_frozen=None):
+                       include_label=True, personas_frozen=None):
     return [{"id": f"{game}0"}], [], 0.0
 
 

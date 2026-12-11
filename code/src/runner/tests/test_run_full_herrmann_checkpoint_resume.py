@@ -1,5 +1,5 @@
 """
-Mid-shard checkpoint/resume for HERRMANN (closes the gap tracked
+Checkpoint/resume for HERRMANN (closes the gap tracked
 in `run_herrmann_full`'s own docstring since -- see
 `runner/run_full.py`'s module note above `_DEFAULT_OFFLINE_CHUNK` for the
 2-turn design this mirrors).
@@ -8,14 +8,14 @@ Herrmann's resumable unit is the GROUP (not the persona -- see
 `_run_herrmann_resumable`'s docstring for why a partial round within a group
 can't be safely resumed given the shared per-round RNG shuffle). This suite
 mirrors `test_run_full_offline_checkpoint_resume.py`'s pattern one level up:
-kill mid-shard after some groups are fully durable, restart, assert (1) done
+kill partway through after some groups are fully durable, restart, assert (1) done
 groups are not regenerated, (2) the resumed record SET matches an
 uninterrupted baseline run's record SET, (3) a second interruption never
 produces duplicate/mixed records for any group.
 
 Hermetic: no real IVS .dta / no GPU / no vLLM needed -- `build_herrmann_
 personas_full` is monkeypatched to a small deterministic fixture (mirrors
-`test_run_full_shard_slicing.py`'s Herrmann fixture: 2 pools x 4 personas ->
+the group-dispatch invariant's Herrmann fixture: 2 pools x 4 personas ->
 2 fixed groups of 4), `ScriptedClient` drives the actual LLM-call surface
 deterministically by turn_index.
 """
@@ -36,7 +36,7 @@ MODEL = "herrmann-checkpoint-resume-test"
 
 # n_rounds is monkeypatched down to 2 (RF.HERRMANN_N_ROUNDS) -- a short, fully
 # scripted N -> transition -> P(contribute,deduct)x2 sequence, exactly
-# `test_run_full_shard_slicing.py`'s own fixture script:
+# the group-dispatch invariant's own fixture script:
 # turn_index 0,1 (N contribute x2), 2 (transition contribute == P round 1's
 # pending contribute), 3 (P1 deduct), 4 (P2 contribute), 5 (P2 deduct).
 _HERRMANN_SCRIPT = {
@@ -51,7 +51,7 @@ N_ROUNDS = 2
 N_PLAYERS = 4   # DEFAULT_GAME.n_players -- one fixed group per pool of 4
 # per group: N condition n_rounds records/agent + P condition n_rounds
 # records/agent = 4 * (2 + 2) = 16 records/group; 2 pools -> 2 groups -> 32
-# total records for the full (unsharded, uninterrupted) run.
+# total records for the full, uninterrupted run.
 RECORDS_PER_GROUP = N_PLAYERS * 2 * N_ROUNDS
 
 
@@ -71,7 +71,7 @@ def _fake_herrmann_personas_full(*, wvs, evs, seed, n_per_pool, include_label=Tr
 
 class _KillAfterNCallsClient:
     """Wraps a real `ScriptedClient` but raises on the (N+1)th
-    `complete_conversation_batch` call -- simulates a SIGKILL mid-shard at an
+    `complete_conversation_batch` call -- simulates a SIGKILL partway through at an
     exact, deterministic call boundary (mirrors the 2-turn suite's own
     `_KillAfterNCallsClient`)."""
 
@@ -83,7 +83,7 @@ class _KillAfterNCallsClient:
     def complete_conversation_batch(self, items, **kwargs):
         self.calls += 1
         if self.calls > self.max_calls:
-            raise RuntimeError("simulated kill mid-shard")
+            raise RuntimeError("simulated kill partway through")
         return self._inner.complete_conversation_batch(items, **kwargs)
 
 
@@ -149,14 +149,14 @@ def test_load_herrmann_resumable_state_skips_torn_trailing_line(tmp_path):
 
 
 # --------------------------------------------------------------------- #
-# Integration: kill mid-shard, resume, record-set matches an uninterrupted run
+# Integration: kill partway through, resume, record-set matches an uninterrupted run
 # --------------------------------------------------------------------- #
 
-def test_herrmann_resume_after_mid_shard_kill_matches_uninterrupted_run(tmp_path, monkeypatch):
+def test_herrmann_resume_after_a_kill_matches_an_uninterrupted_run(tmp_path, monkeypatch):
     """2 groups (PoolA, PoolB) x 4 agents. Kill right after group 1 (PoolA)'s
     checkpoint is durable (6 scripted calls -- the full N/transition/P
     sequence for BOTH groups is dispatched in one batch per turn since
-    HerrmannGame is unsharded here, so PoolA's records land on disk after
+    HerrmannGame dispatches every group here, so PoolA's records land on disk after
     the SAME 6 calls as PoolB's -- kill AFTER the 6th call, i.e. after a
     complete run, is a no-op test; instead we kill mid-run at call 3 to
     prove a group interrupted mid-round is redone WHOLE, never partially)."""
@@ -194,8 +194,8 @@ def test_herrmann_resume_after_mid_shard_kill_matches_uninterrupted_run(tmp_path
         seen.add(key)
 
 
-def test_herrmann_resume_on_already_complete_shard_is_a_noop(tmp_path, monkeypatch):
-    """Resuming a FULLY complete shard (every group already done) must not
+def test_herrmann_resume_on_an_already_complete_run_is_a_noop(tmp_path, monkeypatch):
+    """Resuming a FULLY complete run (every group already done) must not
     fire a single new `complete_conversation_batch` call."""
     client1 = ScriptedClient(_HERRMANN_SCRIPT)
     records1, out_dir = _run(monkeypatch, tmp_path, client1, subdir="complete")
@@ -204,7 +204,7 @@ def test_herrmann_resume_on_already_complete_shard_is_a_noop(tmp_path, monkeypat
     client2 = _KillAfterNCallsClient(_HERRMANN_SCRIPT, max_calls=0)   # any call at all is a failure
     records2, _ = _run(monkeypatch, tmp_path, client2, subdir="complete")
 
-    assert client2.calls == 0, "a fully-done shard must be a no-op finalize -- zero LLM calls"
+    assert client2.calls == 0, "a fully-done run must be a no-op finalize -- zero LLM calls"
     assert sorted(_herrmann_key(r) for r in records2) == sorted(_herrmann_key(r) for r in records1)
 
 
@@ -245,8 +245,8 @@ def test_herrmann_resume_one_group_done_only_regenerates_the_other(tmp_path, mon
         assert resumed_by_key[_herrmann_key(r)]["raw_c"] == r["raw_c"]
 
 
-def test_herrmann_fresh_untouched_shard_behaves_like_before(tmp_path, monkeypatch):
-    """No checkpoint file present -- a fresh shard -- must dispatch every
+def test_herrmann_fresh_untouched_run_dispatches_every_group(tmp_path, monkeypatch):
+    """No checkpoint file present -- a fresh run -- must dispatch every
     group and produce exactly the full record count in one pass."""
     client = ScriptedClient(_HERRMANN_SCRIPT)
     records, out_dir = _run(monkeypatch, tmp_path, client, subdir="fresh")

@@ -94,14 +94,12 @@ default set rather than seed 0 alone.
 `runner.run` is the only entry point and depends on no particular compute
 environment. It runs one model end to end and writes records to
 `<out-dir>/<model>/seed_0/records.jsonl.gz`; a complete bank is 454,196 records per
-model. To parallelise, run several processes with `--shard-index`/`--shard-count`
-over a disjoint slice each, then reassemble with `python -m runner.merge`. Sharded
-runs reproduce the unsharded record set byte-identically, because the RNG sequence is
-drawn over the full unsharded work list regardless of which slice a process owns.
+model. Whatever subset of games `--games` selects, a seed directory holds one
+`records.jsonl` and one `run_manifest.json` naming the games that produced it.
 
 Long runs checkpoint and resume: re-invoking the same command picks up where it
-stopped. `CSB_OFFLINE_CHUNK` sets checkpoint granularity (default 1000; the retired
-cluster scripts used 500 for finer-grained recovery).
+stopped, replaying only the groups or cells that did not finish.
+`CSB_OFFLINE_CHUNK` sets checkpoint granularity (default 1000).
 
 Each run ends with a parse-recovery audit. Every decision record stores its raw
 text whatever the parse outcome, so a run-time parse failure can be re-read

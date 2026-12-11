@@ -1,83 +1,38 @@
 #!/usr/bin/env python3
 """
-Production full-design-scale driver for the corrected 3-game sweep
-.
+Runs the three games at full design scale. This is the pipeline's one entry
+point: personas are frozen first (`runner.freeze`), games are run here, and
+the records this writes are what `scoring/` reads.
 
-Scales `smoke_multiturn.run_smoke`'s PROVEN server-mode path (real vLLM SERVER via
-`launch_server_for_model`, `VLLMServerClient`, the `games.engine.Runner` + `Game` ABC path,
-`JsonlCheckpointSink` + seed-manifest logging-hardening) from tiny-smoke caps to the FULL
-registered design (`runner.design`): 14-pool/real-per-city-N/4-agent/10-round
-Herrmann, 40-self-nation/real-per-nation-N parochialism (partner drawn from Romano's
-fixed 15/16-available Outgroup-1/2 roster), 5-self-nation/real-per-nation-N/6-partner
-stereotype-recall.
+The design it instantiates (`runner.design`): 14-pool Herrmann with 4 agents
+per group over 10 rounds, 40-self-nation parochialism with the partner drawn
+from Romano's fixed Outgroup-1/2 roster, and 5-self-nation stereotype recall
+over 6 partners. Every game draws the real, non-uniform per-nation or
+per-city N from its own paper's supplement, not a uniform placeholder.
+Parochialism and stereotype recall take separate N tables, because the two
+papers disagree on N for the five nations they share.
 
-Multi-seed (correction): temperature stays 0 (greedy, required for
-eval reproducibility) -- so the per-seed axis is NOT a generation-sampling seed, it is the
-GAME RNG seed already threaded through `HerrmannGame(seed=...)`/`build_paro_sample_full
-(seed=...)`/`build_stereo_sample_full(seed=...)`: persona subsampling, Herrmann group
-formation, and display-order shuffles. Each seed is an independent, fully-reproducible
-design instantiation at temp=0. ONE server launch drives ALL requested seeds (no
-restart-per-seed cost); each seed's records, checkpoint and seed manifest land in
-their own `<out-dir>/seed_<n>/` subdir.
+Seeds are GAME RNG seeds, not sampling seeds: decoding stays at temperature 0
+for reproducibility, so a seed varies persona subsampling, Herrmann group
+formation and display order, and nothing else. Each seed is an independent,
+fully reproducible instantiation of the design, and each writes into its own
+`<out-dir>/seed_<n>/`. One server drives every requested seed.
 
-S1/S2 fix (faithfulness-panel BLOCKING): the per-nation/per-city N is now
-the REAL, non-uniform table from each paper's own SI/SOM by default (`full_scale.
-HERRMANN_N_PER_POOL_REAL`, `romano_full_n`, `dorrough_full_n`) -- a bare
-invocation with no `--n-per-*` flags no longer silently uses a uniform placeholder.
-Parochialism and stereotype_recall get SEPARATE per-nation tables/flags (`--n-per-
-nation-paro*` / `--n-per-nation-stereo*`) -- the two papers disagree on N for the 5
-overlapping nations.
+Whatever subset of games is requested, a seed directory holds one
+`records.jsonl` and one `run_manifest.json` naming the games that produced it.
+A long run is resumable: records are checkpointed as they land, and a restart
+replays only the groups that have not finished.
 
-Full replication per seed, ALL THREE games (design change,
-supersedes the Framing-2 `round(real_N / n_seeds)` aggregate-match): every seed
-draws the FULL real per-nation/per-city N -- consistent with Herrmann, which was
-always full-replication-per-seed. `--seeds` remains CONFIGURABLE; the FROZEN
-seed list is now [0,1,2] (n_seeds=3
-exact) -- a bare invocation with no `--seeds` flag runs these 3
-seeds. `romano_full_n`/`dorrough_full_n` no longer take an `n_seeds` parameter
--- the per-seed N is invariant to how many seeds this invocation runs; only the
-persona-subsample draw (WHICH respondents) varies by seed.
+The model server is started outside this runner. Bring up `vllm serve` (or any
+OpenAI-compatible endpoint) yourself and point `--port` at it.
 
-One process = one (model, game-subset, shard) combination. Intended to be launched
-from a per-model the batch scheduler job (`code/run_full_model.sbatch`) that already picked the
-conda env by family and the node/GPU by the sphinx-then-jag[32-39] policy; this
-script itself only drives the already-selected GPU, launches ONE plain tp-only
-vLLM server, runs the requested game(s) at full scale for every requested seed,
-writes a manifest per seed.
-
-Application-level sharding (`--shard-index`/`--shard-count`) --
-REPLACES an abandoned vLLM `--data-parallel-size` DP fan-out design from
-earlier the same day: a DP>1 server never reached `wait_ready`'s ready state
-within a 1800s ceiling on this cluster's pinned vLLM 0.19.0 (confirmed live:
-qwen3.5-4b's DP=1 herrmann run completed in 22m36s; the SAME model's DP=4 run
-never came up within the remaining time budget) -- a single-node, finicky,
-unresolved readiness bug, not worth chasing further. Instead: N INDEPENDENT
-the batch scheduler jobs per game, each a normal plain tp-only (DP=1) vLLM server -- proven
-to work -- each processing a DISJOINT SHARD of that ONE game's work, merged
-afterward (`runner.merge`). This scales past DP's old single-node
-ceiling trivially (just submit more shard jobs, spread across nodes by the
-scheduler) and sidesteps the readiness bug entirely (no server is ever asked
-to be more than tp-parallel). Identity-preservation:
-  * parochialism/stereotype_recall have NO shared mutable RNG across
-    (persona, cell) decisions (`games.two_turn.TwoTurnGame.plan()`) -- a
-    disjoint key-slice of the FULLY-built `cells_by_persona` (built with the
-    unsharded seed/rng sequence) reproduces that subset byte-identically.
-  * herrmann's groups share ONE `random.Random` instance for the per-round
-    display-order shuffle (`games/herrmann.py`'s module docstring HAZARD) --
-    sharding is by GROUP, and `HerrmannGame(dispatch_gids=...)` still
-    consumes that shared RNG over the FULL, unsharded group list every round
-    (dispatch/record only the shard's own groups) so each group's own
-    multi-round trajectory is untouched by which OTHER groups are (or
-    aren't) dispatched alongside it. See `games/tests/test_herrmann_group_
-    sharding.py` for the hermetic identity proof.
-
-Usage (on a GPU node, inside the right conda env for the model's family):
+Usage:
     python -m runner.run \\
-        --model-path /nlp/scr/phoongkz/models/qwen3-1.7b --model-name qwen3-1.7b \\
+        --model-path <path-or-hf-id> --model-name qwen3-1.7b \\
         --wvs /path/to/Trends_VS_1981_2022_Stata_v4_1.dta \\
         --evs /path/to/ZA7503_v3-0-0.dta \\
         --tp 1 --max-model-len 32768 --seeds 0 1 2 \\
-        --out-dir /nlp/scr/phoongkz/sweep_out/qwen3-1.7b
+        --out-dir <out-dir>
 """
 from __future__ import annotations
 import argparse
@@ -111,52 +66,11 @@ from runner.design import (
     HERRMANN_N_ROUNDS, HERRMANN_N_PER_POOL_REAL, romano_full_n, dorrough_full_n,
 )
 
-# Shard = (shard_index, shard_count) -- application-level sharding (
-# supersedes the abandoned vLLM `--data-parallel-size` fan-out; see this
-# module's own docstring further down + `games/herrmann.py`'s dispatch_gids
-# docstring for the identity-preservation rationale). `None` (the default
-# everywhere below) means "no sharding" -- byte-identical to before this
-# concept existed. `shard_count<=1` is normalized to `None` by `_normalize_shard`.
-Shard = Optional[tuple]
-
-# vLLM server readiness timeout ( port-collision incident
-# belt-and-suspenders fix, follow-on): the PRIMARY fix for shard
-# co-location failures is giving every shard job a unique port
-# (`submit_model_chain.sh`) -- this timeout bump is a secondary safety
-# margin for the cold-start / flashinfer-JIT case on a genuinely fresh node,
-# not a substitute for that fix. Was 1800s; widened to 2700s (45 min).
+# vLLM server readiness timeout: a safety margin for the cold-start /
+# flashinfer-JIT case on a genuinely fresh node.
 
 
-def _normalize_shard(shard_index: Optional[int], shard_count: Optional[int]) -> Shard:
-    if shard_count is None or shard_count <= 1:
-        return None
-    if shard_index is None or not (0 <= shard_index < shard_count):
-        raise ValueError(f"shard_index must be in [0, {shard_count}) when shard_count="
-                         f"{shard_count} -- got shard_index={shard_index!r}")
-    return (shard_index, shard_count)
-
-
-def _shard_suffix(shard: Shard) -> str:
-    """Filename infix for a sharded output -- e.g. `_shard1of4` -- empty string
-    when unsharded, so every existing (non-sharded) filename is UNCHANGED."""
-    if shard is None:
-        return ""
-    idx, cnt = shard
-    return f"_shard{idx}of{cnt}"
-
-
-def _shard_slice(items: list, shard: Shard) -> list:
-    """Deterministic, disjoint, complete interleaved partition -- `items[idx::cnt]`
-    for shard `(idx, cnt)`; the identity (union across every shard_index in
-    [0, cnt) recovers `items` exactly, no overlap) holds for ANY ordered list,
-    independent of what's IN it -- this is used both for Herrmann's group-gid
-    list and for a coop game's `cells_by_persona` key list."""
-    if shard is None:
-        return items
-    idx, cnt = shard
-    return items[idx::cnt]
-
-# Canonical game order (game-split scope addition) -- the ORDER a
+# Canonical game order -- the ORDER a
 # full/sequential run has always executed them in (herrmann, parochialism,
 # stereotype_recall). `--games` (main()) defaults to this full set so the
 # existing serial single-job path is BYTE-IDENTICAL to before this change --
@@ -206,13 +120,13 @@ def _force_exit_offline_backstop() -> None:
     """Offline-backend post-completion hang backstop ( investigation).
 
     Observed LIVE on the cluster: running gemma-2-27b offline (tp=2), 3 of 4
-    herrmann shards finished generating -- their complete records were
+    herrmann runs finished generating -- their complete records were
     fsync'd to disk (JsonlCheckpointSink checkpoints every batch;
     `_write_jsonl_atomic` fsyncs+renames the final per-seed/per-game file) --
     but the the batch scheduler jobs never exited, sitting at 100% GPU for ~6 hours with
     stdout looping "Rendering conversations 0%...5%..." / "Processed prompts
     0/N at 0.00 toks/s" forever. INTERMITTENT: the same run's gemma-4-31b
-    shards completed and exited cleanly -- pointing to a race in vLLM's
+    runs completed and exited cleanly -- pointing to a race in vLLM's
     in-process tensor-parallel engine teardown (a background worker/
     EngineCore process not reliably exiting), not a deterministic bug in this
     codebase's own game loop -- `games/engine.py::Runner.run` already
@@ -345,7 +259,7 @@ def resolve_n_tables(args) -> tuple:
 # Recommend verifying against a small real sample of the actual broken run's
 # raw prompt_c/raw_c text (not just the summary stats) before trusting that
 # this raise alone clears the ~40% failure rate at full scale -- re-run a
-# SMALL shard first and inspect transport_status_c before relaunching every
+# SMALL run first and inspect transport_status_c before relaunching every
 # tier.
 #
 # parochialism/stereotype_recall RAISED 2048 -> 4096 (2nd rich-
@@ -499,7 +413,7 @@ def resolve_max_model_len(games: tuple, args) -> tuple:
     `per_game` maps every game in `games` to its resolved (pre-native-clamp)
     value. `effective` is the single value this invocation's ONE vLLM engine/
     server is built with -- the MAX across `per_game` (a job running more than
-    one game, e.g. the unsharded all-3-games default, must not truncate a
+    one game, e.g. the all-3-games default, must not truncate a
     bigger game's context to fit a smaller one sharing the same engine).
 
     Pulled out of `main()` as a pure function of `(games, args)` so it's unit-
@@ -567,28 +481,9 @@ def clamp_max_model_len_to_native(per_game: dict, model_path: str) -> tuple:
     return max(clamped.values()), clamped
 
 
-def _herrmann_dispatch_gids(personas, seed: int, shard: Shard) -> Optional[set]:
-    """Deterministic group-gid partition for a Herrmann shard (
-    application-level sharding). Runs `build_fixed_groups` a SECOND time here,
-    over the identical (personas, cfg, fresh `random.Random(seed)`) inputs the
-    real `HerrmannGame` construction below will ALSO run it over -- a pure,
-    cheap, CPU-only, no-GPU-no-LLM group-formation call, so calling it twice
-    (once to discover the gid list for the partition, once for real inside
-    `HerrmannGame.__init__`) costs nothing and reproduces the SAME group list
-    both times (deterministic given the same seed). Returns `None` when
-    unsharded -- `HerrmannGame(dispatch_gids=None)` dispatches every group."""
-    if shard is None:
-        return None
-    groups = build_fixed_groups(personas, DEFAULT_GAME, random.Random(seed))
-    all_gids = [g.gid for g in groups]
-    return set(_shard_slice(all_gids, shard))
-
-
 def run_herrmann_full(client, model_name: str, *, wvs: str, evs: str, seed: int,
                       out_dir: str, n_per_pool=HERRMANN_N_PER_POOL_REAL,
                       include_label: bool = True,
-                      shard_index: Optional[int] = None,
-                      shard_count: Optional[int] = None,
                       personas_frozen: Optional[str] = None) -> dict:
     """`include_label` (faithfulness-panel pass 3, universal-default
     scope addition, ruling): defaults True -- the LAUNCH-PATH default
@@ -600,26 +495,17 @@ def run_herrmann_full(client, model_name: str, *, wvs: str, evs: str, seed: int,
     `HerrmannGame(..., include_label=...)` -- the actual call site that builds
     each agent's persona block (via `games.pgg_environment.build_fixed_groups`).
 
-    Mid-shard checkpoint/resume (closes the gap --
-    see `_run_herrmann_resumable`'s own docstring for the full design): the
+    Checkpoint/resume (see `_run_herrmann_resumable`'s own docstring for the
+    full design): the
     resumable UNIT here is the whole GROUP, not the persona/round -- Herrmann's
     `plan()` draws every round's display-order shuffle from ONE shared
     `random.Random` instance walked over `self.groups` regardless of which
     groups are actually dispatched (`HerrmannGame`'s own RNG-IDENTITY HAZARD
     docstring), so a partial round within a group can't be resumed in
-    isolation -- but the EXISTING `dispatch_gids` sharding parameter already
-    gives every group a dispatch-independent, byte-identical trajectory, which
+    isolation -- but `dispatch_gids` gives every group a
+    dispatch-independent, byte-identical trajectory, which
     is exactly what a group-level resume needs: dispatch only the NOT-yet-done
     groups from a fresh `HerrmannGame`/fresh `random.Random(seed)` pair.
-
-    `shard_index`/`shard_count` (application-level sharding):
-    this shard's job DISPATCHES (renders/records) only `shard_count`-th of
-    the pool's groups (`_shard_slice`, interleaved `[shard_index::shard_count]`
-    over the deterministic group-gid list) -- see `games/herrmann.py`'s
-    `dispatch_gids` docstring for why group FORMATION (`personas` -> groups)
-    is always run over the FULL persona set regardless of shard, and only
-    DISPATCH is filtered. `shard_count` unset/<=1 is the unsharded default,
-    byte-identical to before this parameter existed.
 
     `personas_frozen` (rich-persona headline re-run task): path to
     `data/personas-frozen.jsonl` -- when set, personas are read back from that
@@ -631,37 +517,32 @@ def run_herrmann_full(client, model_name: str, *, wvs: str, evs: str, seed: int,
     still drives group formation/display-order shuffling as always (frozen
     mode fixes WHICH respondents are personas, not the per-seed game RNG).
     Default `None` -- byte-identical to before this parameter existed."""
-    shard = _normalize_shard(shard_index, shard_count)
-    suffix = _shard_suffix(shard)
     if personas_frozen is not None:
         personas = build_herrmann_personas_frozen(frozen_path=personas_frozen,
                                                   include_label=include_label)
-        _log(f"herrmann[seed={seed}{suffix}]: FROZEN personas from {personas_frozen!r} "
+        _log(f"herrmann[seed={seed}]: FROZEN personas from {personas_frozen!r} "
             f"({len(personas)} total, n_per_pool argument ignored)")
     else:
         personas = build_herrmann_personas_full(wvs=wvs, evs=evs, seed=seed, n_per_pool=n_per_pool,
                                                 include_label=include_label)
-    dispatch_gids = _herrmann_dispatch_gids(personas, seed, shard)
     t0 = time.time()
     records, meta = _run_herrmann_resumable(
         client, personas, model_name=model_name, seed=seed, n_rounds=HERRMANN_N_ROUNDS,
-        include_label=include_label, dispatch_gids=dispatch_gids, out_dir=out_dir,
-        checkpoint_suffix=suffix)
+        include_label=include_label, dispatch_gids=None, out_dir=out_dir)
     elapsed = time.time() - t0
     n_groups = meta["n_target_groups"]
-    _log(f"herrmann[seed={seed}{suffix}]: {n_groups} groups (of {meta['n_total_groups']} total, "
+    _log(f"herrmann[seed={seed}]: {n_groups} groups (of {meta['n_total_groups']} total, "
         f"{meta['n_groups_dispatched_this_run']} dispatched this run), "
         f"{len(records)} records, {meta['n_conversations']} conversations, {elapsed:.1f}s")
-    manifest_path = os.path.join(out_dir, f"herrmann{suffix}_seed_manifest.jsonl")
+    manifest_path = os.path.join(out_dir, "herrmann_seed_manifest.jsonl")
     write_seed_manifest(meta["seed_manifest"], manifest_path)
-    _log(f"herrmann[seed={seed}{suffix}]: wrote {len(meta['seed_manifest'])} seed-manifest rows to {manifest_path}")
+    _log(f"herrmann[seed={seed}]: wrote {len(meta['seed_manifest'])} seed-manifest rows to {manifest_path}")
     return {"records": records, "n_groups": n_groups, "elapsed_s": elapsed,
            "n_conversations": meta["n_conversations"]}
 
 
 # ---------------------------------------------------------------------- #
-# Herrmann mid-shard checkpoint/resume (closes the gap
-# tracked in `run_herrmann_full`'s docstring history) -- the resumable UNIT
+# Herrmann checkpoint/resume -- the resumable UNIT
 # here is the whole GROUP, never a partial round within a group, because
 # Herrmann's `plan()` draws every round's display-order shuffle from ONE
 # shared `random.Random` instance walked over `self.groups` REGARDLESS of
@@ -669,11 +550,10 @@ def run_herrmann_full(client, model_name: str, *, wvs: str, evs: str, seed: int,
 # HAZARD docstring, `games/herrmann.py`) -- a group's OWN multi-round
 # trajectory is fully reproducible in isolation (same seed, same group order
 # consumed by every shuffle) as long as group FORMATION is always re-derived
-# from the FULL persona set, exactly the invariant the EXISTING
-# `dispatch_gids` application-level-sharding parameter already establishes
-# and tests (`test_run_full_shard_slicing.py`). So resume reuses that same
-# mechanism unchanged: a fresh `HerrmannGame`/fresh `random.Random(seed)`
-# pair, dispatched only over `<this shard's target groups> - <done groups>`,
+# from the FULL persona set, which is exactly what `dispatch_gids`
+# guarantees. So resume rides on that parameter: a fresh `HerrmannGame` and a
+# fresh `random.Random(seed)`, dispatched only over `<target groups> -
+# <done groups>`,
 # reproduces every remaining group's records byte-identically to what an
 # uninterrupted run would have produced for that same group.
 #
@@ -719,7 +599,7 @@ def _load_herrmann_resumable_state(checkpoint_path: str, group_sizes: dict,
     (never a partial round). A malformed trailing line (a torn write mid-kill)
     is skipped, not raised -- exactly `_load_resumable_state`'s own torn-line
     handling for the 2-turn games. Returns `(set(), {})` when no checkpoint
-    file exists yet (a fresh, unstarted shard)."""
+    file exists yet (a fresh, unstarted run)."""
     if not os.path.exists(checkpoint_path):
         return set(), {}
     counts: dict = {}
@@ -759,7 +639,7 @@ def _build_full_herrmann_seed_manifest(personas, groups: list, desired_gids: set
                                        include_label: bool) -> list:
     """Independent, dispatch-agnostic seed manifest for herrmann's resumable
     driver -- computed directly over the FULL persona map and the full,
-    already-formed `groups` list, restricted to `desired_gids` (this shard's
+    already-formed `groups` list, restricted to `desired_gids` (this run's
     own target group set) regardless of which of those groups were actually
     re-dispatched THIS run (some may already be resume-satisfied from a prior
     checkpoint) -- mirrors `_build_full_seed_manifest`'s independence for the
@@ -781,18 +661,17 @@ def _build_full_herrmann_seed_manifest(personas, groups: list, desired_gids: set
 
 def _run_herrmann_resumable(client, personas, *, model_name: str, seed: int,
                             n_rounds: int, include_label: bool,
-                            dispatch_gids, out_dir: str,
-                            checkpoint_suffix: str) -> tuple:
+                            dispatch_gids, out_dir: str) -> tuple:
     """Chunked-at-the-GROUP + resumable driver for `HerrmannGame` -- see the
     module note above for the full design rationale (why the group is the
     redo unit, why `dispatch_gids` doubles as the resume mechanism for free).
 
-    `dispatch_gids` here is this shard's OWN target group-id set (`None` means
-    unsharded -- every group in the pool is this shard's target).
+    `dispatch_gids` here is the target group-id set (`None` means
+    None means every group in the pool is a target).
 
     Returns `(records, meta)` where `meta` carries `n_target_groups` (this
-    shard's own target group count), `n_total_groups` (the pool's full group
-    count, unsharded), `n_groups_dispatched_this_run` (how many of the target
+    target group count), `n_total_groups` (the pool's full group
+    count), `n_groups_dispatched_this_run` (how many of the target
     groups were NOT already resume-satisfied), `n_conversations` (target
     groups' total agent count), and `seed_manifest` (dispatch-agnostic, covers
     every target group whether resumed or freshly run this call)."""
@@ -802,7 +681,7 @@ def _run_herrmann_resumable(client, personas, *, model_name: str, seed: int,
     group_sizes = {g.gid: len(g.agents) for g in discovery_groups if g.gid in desired_gids}
     n_conversations = sum(group_sizes.values())
 
-    checkpoint_path = os.path.join(out_dir, f"herrmann{checkpoint_suffix}_checkpoint.jsonl")
+    checkpoint_path = os.path.join(out_dir, "herrmann_checkpoint.jsonl")
     done_gids, prior_by_gid = _load_herrmann_resumable_state(checkpoint_path, group_sizes, n_rounds)
     if done_gids:
         _log(f"herrmann: resume -- {len(done_gids)}/{len(desired_gids)} groups already "
@@ -837,7 +716,7 @@ def _run_herrmann_resumable(client, personas, *, model_name: str, seed: int,
 
 
 # ---------------------------------------------------------------------- #
-# Mid-shard checkpoint/resume (offline-backend stop/resume task) --
+# Checkpoint/resume for the coop games --
 # 2-turn games only (parochialism/stereotype_recall).
 #
 # THE PROBLEM this fixes: `games.client.VLLMOfflineClient.complete_
@@ -847,20 +726,20 @@ def _run_herrmann_resumable(client, personas, *, model_name: str, seed: int,
 # expectation are emitted together, once, right before `StopIteration`) --
 # so `games.engine.Runner`'s existing per-turn `JsonlCheckpointSink` hook
 # fires exactly ONCE per whole game, at the very end. For a 422K-record
-# parochialism shard, that means a kill at ANY point before completion loses
+# parochialism run, that means a kill at ANY point before completion loses
 # EVERYTHING generated so far -- the motivating incident (moving a 70B job
-# off an A100 onto a freed Hopper GPU mid-shard).
+# off an A100 onto a freed Hopper GPU partway through).
 #
 # THE FIX: split `cells_by_persona` into contiguous persona-chunks of
 # ~`CSB_OFFLINE_CHUNK` conversations each (never splitting one persona's own
 # cells across two chunks) and drive EACH chunk through its own small
 # `TwoTurnGame` + `Runner` instance -- reusing the EXISTING `Runner`/
 # `JsonlCheckpointSink` machinery unchanged, just at a finer granularity than
-# "the whole shard". Every chunk's `JsonlCheckpointSink` flush (append+fsync,
+# "the whole run". Every chunk's `JsonlCheckpointSink` flush (append+fsync,
 # already atomic per `JsonlCheckpointSink`'s own docstring) durably persists
 # that chunk's records before the next chunk starts -- so a kill loses at
 # most one in-flight chunk's worth of generation (a small, tunable fraction
-# of the shard), not the whole shard.
+# of the run), not the whole run.
 #
 # RESUME: on (re)start, an existing (possibly partial) checkpoint file at
 # `checkpoint_path` is read back; a persona is treated as fully done ONLY
@@ -871,7 +750,7 @@ def _run_herrmann_resumable(client, personas, *, model_name: str, seed: int,
 # `_write_jsonl_atomic`) pruned down to ONLY the done personas' records
 # before any new chunk starts appending, so a persona that gets regenerated
 # can never accumulate duplicate/mixed-generation records across a SECOND
-# interruption. An untouched (no checkpoint file) shard behaves exactly like
+# interruption. An untouched (no checkpoint file) run behaves exactly like
 # a fresh run; a fully-complete checkpoint makes the whole thing a no-op
 # finalize (every persona already done, zero chunks to run).
 #
@@ -889,7 +768,7 @@ def _resolve_offline_chunk_size() -> int:
     the 2-turn coop games (default 1000; picked to not materially hurt
     offline throughput -- vLLM batches fine within a chunk of this size --
     while keeping the redo-on-kill cost small relative to a 105K-422K record
-    shard). Any unset/non-positive/unparseable value falls back to the
+    run). Any unset/non-positive/unparseable value falls back to the
     default rather than raising -- a malformed env var should degrade to the
     safe default, not crash a launch."""
     raw = os.environ.get("CSB_OFFLINE_CHUNK")
@@ -934,7 +813,7 @@ def _load_resumable_state(checkpoint_path: str, cells_by_persona: dict) -> tuple
     kill) is skipped, not raised -- it simply can't complete any persona's
     count, which is the correct conservative behavior (that persona gets
     regenerated). Returns `(set(), {})` when no checkpoint file exists yet
-    (a fresh, unstarted shard)."""
+    (a fresh, unstarted run)."""
     if not os.path.exists(checkpoint_path):
         return set(), {}
     counts: dict = {}
@@ -1044,8 +923,6 @@ def _run_cooperation_chunked(client, game_cls, game: str, cells_by_persona: dict
 def run_cooperation_full(client, game: str, model_name: str, *, wvs: str, evs: str,
                          seed: int, n_per_nation: int, out_dir: str,
                          include_label: bool = True,
-                         shard_index: Optional[int] = None,
-                         shard_count: Optional[int] = None,
                          personas_frozen: Optional[str] = None,
                          ) -> tuple[list[dict], dict, float]:
     """`include_label` (faithfulness-panel pass 3, universal-default
@@ -1056,15 +933,6 @@ def run_cooperation_full(client, game: str, model_name: str, *, wvs: str, evs: s
     class constructor (which only needs it for honest record metadata --
     `TwoTurnGame` never re-renders block2 itself).
 
-    `shard_index`/`shard_count` (application-level sharding): the
-    coop games have NO shared mutable RNG in `TwoTurnGame.plan()` (unlike
-    Herrmann's per-round display shuffle) -- every (self_nation, pid) entry in
-    `cells_by_persona` is decided completely independently, so a disjoint key
-    slice of the FULLY-built `cells_by_persona` (built with the SAME seed/rng
-    sequence as an unsharded run, so the persona SAMPLE draw is unaffected by
-    sharding) reproduces that subset's records byte-identically to an
-    unsharded run -- no RNG-order hazard to manage here.
-
     `personas_frozen` (rich-persona headline re-run task): path to
     `data/personas-frozen.jsonl` -- when set, personas are read back from that
     FIXED artifact (`build_paro_sample_frozen`/`build_stereo_sample_frozen`, no
@@ -1072,17 +940,15 @@ def run_cooperation_full(client, game: str, model_name: str, *, wvs: str, evs: s
     `build_stereo_sample_full`. `n_per_nation` is IGNORED in this mode (every
     nation gets exactly whatever count is frozen for it). `seed` is otherwise
     unused by the coop games' persona-independent `TwoTurnGame.plan()` either
-    way (see the shard-slicing note above) -- frozen mode only changes WHICH
+    way -- frozen mode only changes WHICH
     respondents are personas. Default `None` -- byte-identical to before this
     parameter existed."""
-    shard = _normalize_shard(shard_index, shard_count)
-    suffix = _shard_suffix(shard)
     if game == "parochialism":
         if personas_frozen is not None:
             cells_by_persona, block2_by_pid, seed_wave_by_persona, respondent_by_pid = \
                 build_paro_sample_frozen(frozen_path=personas_frozen, wvs=wvs, evs=evs,
                                          include_label=include_label)
-            _log(f"{game}[seed={seed}{suffix}]: FROZEN personas from {personas_frozen!r} "
+            _log(f"{game}[seed={seed}]: FROZEN personas from {personas_frozen!r} "
                 f"({len(respondent_by_pid)} total, n_per_nation argument ignored)")
         else:
             cells_by_persona, block2_by_pid, seed_wave_by_persona, respondent_by_pid = \
@@ -1094,7 +960,7 @@ def run_cooperation_full(client, game: str, model_name: str, *, wvs: str, evs: s
             cells_by_persona, block2_by_pid, seed_wave_by_persona, respondent_by_pid = \
                 build_stereo_sample_frozen(frozen_path=personas_frozen, wvs=wvs, evs=evs,
                                            include_label=include_label)
-            _log(f"{game}[seed={seed}{suffix}]: FROZEN personas from {personas_frozen!r} "
+            _log(f"{game}[seed={seed}]: FROZEN personas from {personas_frozen!r} "
                 f"({len(respondent_by_pid)} total, n_per_nation argument ignored)")
         else:
             cells_by_persona, block2_by_pid, seed_wave_by_persona, respondent_by_pid = \
@@ -1104,11 +970,8 @@ def run_cooperation_full(client, game: str, model_name: str, *, wvs: str, evs: s
     else:
         raise ValueError(f"unknown game {game!r}")
 
-    if shard is not None:
-        shard_keys = _shard_slice(list(cells_by_persona.keys()), shard)
-        cells_by_persona = {k: cells_by_persona[k] for k in shard_keys}
 
-    checkpoint_path = os.path.join(out_dir, f"{game}{suffix}_checkpoint.jsonl")
+    checkpoint_path = os.path.join(out_dir, f"{game}_checkpoint.jsonl")
     chunk_size = _resolve_offline_chunk_size()
     t0 = time.time()
     records = _run_cooperation_chunked(
@@ -1118,13 +981,13 @@ def run_cooperation_full(client, game: str, model_name: str, *, wvs: str, evs: s
         checkpoint_path=checkpoint_path, chunk_size=chunk_size,
     )
     elapsed = time.time() - t0
-    _log(f"{game}[seed={seed}{suffix}]: {len(records)} records "
+    _log(f"{game}[seed={seed}]: {len(records)} records "
         f"(chunk_size={chunk_size}), {elapsed:.1f}s")
     seed_manifest = _build_full_seed_manifest(cells_by_persona, block2_by_pid, respondent_by_pid,
                                               seed_item_set="primary", include_label=include_label)
-    manifest_path = os.path.join(out_dir, f"{game}{suffix}_seed_manifest.jsonl")
+    manifest_path = os.path.join(out_dir, f"{game}_seed_manifest.jsonl")
     write_seed_manifest(seed_manifest, manifest_path)
-    _log(f"{game}[seed={seed}{suffix}]: wrote {len(seed_manifest)} seed-manifest rows to {manifest_path}")
+    _log(f"{game}[seed={seed}]: wrote {len(seed_manifest)} seed-manifest rows to {manifest_path}")
     return records, {}, elapsed
 
 
@@ -1149,7 +1012,7 @@ def _write_jsonl_atomic(path: str, records: list[dict]) -> None:
     written successfully. A failed write leaves ONLY the `.tmp` file (obviously
     not the real output) and the exception still propagates (never swallowed).
     Shared by both the full (3-game) write path and the single/subset-game
-    per-game write path ( game-split addition) -- one writer, not two."""
+    write path -- one writer for every subset of games."""
     tmp_path = path + ".tmp"
     with open(tmp_path, "w") as fh:
         for r in records:
@@ -1162,8 +1025,6 @@ def _write_jsonl_atomic(path: str, records: list[dict]) -> None:
 def run_one_seed(client, model_name: str, *, wvs: str, evs: str, seed: int,
                  n_per_nation_paro, n_per_nation_stereo, n_per_pool, out_dir: str,
                  games: tuple = ALL_GAMES,
-                 shard_index: Optional[int] = None,
-                 shard_count: Optional[int] = None,
                  personas_frozen: Optional[str] = None) -> dict:
     """S2 fix (faithfulness-panel): `n_per_nation_paro` and
     `n_per_nation_stereo` are SEPARATE tables -- the 5 nations overlapping
@@ -1173,38 +1034,20 @@ def run_one_seed(client, model_name: str, *, wvs: str, evs: str, seed: int,
     `runner.design.romano_full_n`/`dorrough_full_n`) -- a single shared
     `n_per_nation` silently forced one game's numbers onto the other.
 
-    `games` (game-split scope addition, default `ALL_GAMES` = all
+    `games` (default `ALL_GAMES` = all
     three in the ORIGINAL sequential order): when the FULL set is requested,
     this function's behavior, output paths (`records.jsonl`), and return-dict
     schema are BYTE-IDENTICAL to before this parameter existed -- this branch
     is untouched code, not merely equivalent code, so the existing
     all-in-one-job path can never silently regress. When a STRICT SUBSET is
-    requested (the per-game-job split: one job runs ONE game), records for
-    each requested game are written to their OWN `<game>_records.jsonl` (never
-    to the combined `records.jsonl`, which would be incomplete and
-    indistinguishable from a genuinely-complete run -- exactly the silent-
-    partial-output failure mode we guard against) plus a per-game
-    `<game>_manifest.json` sidecar `runner.merge.merge_one_seed`
-    reads to reassemble the combined file+manifest once all requested games
-    for a seed have landed.
-
-    `shard_index`/`shard_count` (application-level sharding, see
-    `run_herrmann_full`/`run_cooperation_full`'s matching docstrings): sharding
-    is only meaningful within a SINGLE game's own job (the game-split already
-    isolates one game per job) -- requires `len(games) == 1`, fails loud
-    otherwise (a multi-game sharded call is an unsupported/nonsensical
-    combination, never silently ignored).
+    requested, only those games are played; the records they produce are
+    written to the same `records.jsonl` and the manifest records which games
+    ran, so a subset run is never mistaken for a full one.
 
     `personas_frozen` (rich-persona headline re-run task): path to
     `data/personas-frozen.jsonl`, threaded straight through to
     `run_herrmann_full`/`run_cooperation_full` for every requested game.
     Default `None` -- byte-identical to before this parameter existed."""
-    shard = _normalize_shard(shard_index, shard_count)
-    if shard is not None and len(games) != 1:
-        raise ValueError(f"run_one_seed: shard_index/shard_count requires exactly ONE "
-                         f"game per invocation (the game-split architecture already "
-                         f"isolates one game per job) -- got games={games!r}")
-
     os.makedirs(out_dir, exist_ok=True)
     wall_t0 = time.time()
 
@@ -1214,7 +1057,6 @@ def run_one_seed(client, model_name: str, *, wvs: str, evs: str, seed: int,
     if "herrmann" in games:
         herrmann_res = run_herrmann_full(client, model_name, wvs=wvs, evs=evs, seed=seed,
                                          out_dir=out_dir, n_per_pool=n_per_pool,
-                                         shard_index=shard_index, shard_count=shard_count,
                                          personas_frozen=personas_frozen)
         per_game_records["herrmann"] = [{**r, "game": "herrmann"} for r in herrmann_res["records"]]
         per_game_meta["herrmann"] = {"n_groups_herrmann": herrmann_res["n_groups"],
@@ -1223,7 +1065,6 @@ def run_one_seed(client, model_name: str, *, wvs: str, evs: str, seed: int,
         paro_records, _paro_convos, paro_s = run_cooperation_full(
             client, "parochialism", model_name, wvs=wvs, evs=evs, seed=seed,
             n_per_nation=n_per_nation_paro, out_dir=out_dir,
-            shard_index=shard_index, shard_count=shard_count,
             personas_frozen=personas_frozen)
         per_game_records["parochialism"] = [{**r, "game": "parochialism"} for r in paro_records]
         per_game_meta["parochialism"] = {"elapsed_s": paro_s}
@@ -1231,69 +1072,40 @@ def run_one_seed(client, model_name: str, *, wvs: str, evs: str, seed: int,
         stereo_records, _stereo_convos, stereo_s = run_cooperation_full(
             client, "stereotype_recall", model_name, wvs=wvs, evs=evs, seed=seed,
             n_per_nation=n_per_nation_stereo, out_dir=out_dir,
-            shard_index=shard_index, shard_count=shard_count,
             personas_frozen=personas_frozen)
         per_game_records["stereotype_recall"] = [{**r, "game": "stereotype_recall"} for r in stereo_records]
         per_game_meta["stereotype_recall"] = {"elapsed_s": stereo_s}
 
     wall_elapsed = time.time() - wall_t0
-    is_full = set(games) == set(ALL_GAMES)
 
-    if is_full:
-        # ---- ORIGINAL path, untouched: combined records.jsonl + one summary dict.
-        all_records = (
-            per_game_records["herrmann"] + per_game_records["parochialism"]
-            + per_game_records["stereotype_recall"]
-        )
-        raw_path = os.path.join(out_dir, "records.jsonl")
-        _write_jsonl_atomic(raw_path, all_records)
-        _log(f"seed={seed}: wrote {raw_path} ({len(all_records)} total records)")
-        return {
-            "seed": seed,
-            "wall_clock_s": wall_elapsed,
-            "n_records": {
-                "herrmann": len(per_game_records["herrmann"]),
-                "parochialism": len(per_game_records["parochialism"]),
-                "stereotype_recall": len(per_game_records["stereotype_recall"]),
-                "total": len(all_records),
-            },
-            "n_groups_herrmann": per_game_meta["herrmann"]["n_groups_herrmann"],
-            "token_totals": _sum_usage(all_records),
-        }
+    # One output shape, whatever subset of games ran: the combined
+    # `records.jsonl` every scorer reads, plus a manifest naming the games
+    # that produced it, so a subset run is never mistaken for a full one.
+    all_records = [r for game in ALL_GAMES if game in per_game_records
+                   for r in per_game_records[game]]
+    raw_path = os.path.join(out_dir, "records.jsonl")
+    _write_jsonl_atomic(raw_path, all_records)
+    _log(f"seed={seed}: wrote {raw_path} ({len(all_records)} records, "
+        f"games={list(games)})")
 
-    # ---- Subset path (game-split): one `<game>_records.jsonl` + one
-    # `<game>_manifest.json` PER requested game -- never a combined
-    # records.jsonl/run_manifest.json (that name is reserved for the merge
-    # job's OUTPUT once every game's file has landed).
-    suffix = _shard_suffix(shard)
-    summaries = {}
-    for game, recs in per_game_records.items():
-        game_path = os.path.join(out_dir, f"{game}{suffix}_records.jsonl")
-        _write_jsonl_atomic(game_path, recs)
-        _log(f"seed={seed}: wrote {game_path} ({len(recs)} records, game={game!r}{suffix})")
-        summary = {
-            "seed": seed,
-            "wall_clock_s": per_game_meta[game]["elapsed_s"],
-            "n_records": {game: len(recs), "total": len(recs)},
-            "token_totals": _sum_usage(recs),
-        }
-        if game == "herrmann":
-            summary["n_groups_herrmann"] = per_game_meta["herrmann"]["n_groups_herrmann"]
-        if shard is not None:
-            summary["shard_index"], summary["shard_count"] = shard
-        summaries[game] = summary
-        manifest_path = os.path.join(out_dir, f"{game}{suffix}_manifest.json")
-        with open(manifest_path, "w") as fh:
-            json.dump({"model_id": model_name, "seed": seed, "game": game, **summary}, fh, indent=2)
-        _log(f"seed={seed}: wrote {manifest_path}")
-
-    return {
+    n_records = {g: len(recs) for g, recs in per_game_records.items()}
+    n_records["total"] = len(all_records)
+    summary = {
         "seed": seed,
         "games": list(games),
         "wall_clock_s": wall_elapsed,
-        "n_records": {g: s["n_records"][g] for g, s in summaries.items()},
-        "per_game": summaries,
+        "n_records": n_records,
+        "token_totals": _sum_usage(all_records),
     }
+    if "herrmann" in per_game_meta:
+        summary["n_groups_herrmann"] = per_game_meta["herrmann"]["n_groups_herrmann"]
+
+    manifest_path = os.path.join(out_dir, "run_manifest.json")
+    with open(manifest_path, "w") as fh:
+        json.dump({"model_id": model_name, **summary}, fh, indent=2)
+    _log(f"seed={seed}: wrote {manifest_path}")
+
+    return summary
 
 
 def main() -> None:
@@ -1411,42 +1223,12 @@ def main() -> None:
                     help="assume a server is already running at --port "
                     "(--backend server only; ignored for --backend offline)")
     ap.add_argument("--games", nargs="+", choices=list(ALL_GAMES), default=None,
-                    help="which game(s) to run THIS invocation ( "
-                    "game-split scope addition). Omit for the ORIGINAL "
-                    "behavior: all three, sequentially, combined into "
-                    "records.jsonl/run_manifest.json (byte-identical to "
-                    "before this flag existed). Pass exactly ONE game to run "
-                    "it as its own concurrent the batch scheduler job -- writes "
-                    "<game>_records.jsonl + <game>_manifest.json per seed "
-                    "instead; `runner.merge` reassembles the combined "
-                    "records.jsonl/run_manifest.json once every game's job "
-                    "for a seed has completed.")
-    ap.add_argument("--shard-index", type=int, default=None,
-                    help="this job's shard index in [0, --shard-count) "
-                    "(application-level sharding -- REPLACES the "
-                    "abandoned vLLM `--data-parallel-size` fan-out, which hit "
-                    "an unresolved single-node readiness bug; see "
-                    "games/herrmann.py's dispatch_gids docstring + "
-                    "runner/run_full.py's module docstring). Requires "
-                    "--games with EXACTLY ONE game and --shard-count > 1. "
-                    "Every plain tp-only vLLM server (no --data-parallel-size "
-                    "anywhere in this codebase anymore) processes a disjoint "
-                    "shard of that ONE game's work; `runner.merge` "
-                    "concatenates every (game, shard) file once all shard "
-                    "jobs for a seed have landed.")
-    ap.add_argument("--shard-count", type=int, default=None,
-                    help="total number of shards this game is split into "
-                    "(this invocation is shard --shard-index of this many). "
-                    "Omit (or 1) for the unsharded default -- byte-identical "
-                    "to before sharding existed.")
+                    help="which game(s) to run this invocation. Omit to "
+                    "run all three, sequentially. Pass a subset to run "
+                    "only those games; the records land in the same "
+                    "records.jsonl and the manifest names which games ran.")
     args = ap.parse_args()
     games = tuple(args.games) if args.games else ALL_GAMES
-    is_full = set(games) == set(ALL_GAMES)
-    shard = _normalize_shard(args.shard_index, args.shard_count)
-    if shard is not None and is_full:
-        raise ValueError("--shard-index/--shard-count requires --games with exactly "
-                         "one game (the game-split architecture) -- got the full/"
-                         "default game set")
 
     # Per-game max_model_len : resolve, then clamp to the model's
     # native context -- `effective` is the single value this invocation's ONE
@@ -1490,15 +1272,6 @@ def main() -> None:
         _log("offline engine ready.")
     else:
         if not args.skip_launch:
-            # Per-game(+shard) log filename ( fix): concurrent game-jobs
-            # (and, now, concurrent shard-jobs of the SAME game) share ONE
-            # `out_dir` -- a single hardcoded "vllm_server.log" clobbered whichever
-            # job wrote last, hiding the OTHER jobs' own startup output entirely
-            # (this is exactly what hid the DP-readiness bug's real root cause
-            # before the design pivot to application-level sharding). The suffix
-            # is empty (unchanged filename) only for a bare, unsharded, all-3-
-            # games invocation -- the one case where there's genuinely only ONE
-            # server per out_dir.
             # The server is started outside this runner: bring up `vllm serve`
             # (or any OpenAI-compatible endpoint) for the model yourself, then
             # point --port at it. Keeping the launch out of the pipeline avoids
@@ -1527,81 +1300,45 @@ def main() -> None:
                                    seed=seed, n_per_nation_paro=n_per_nation_paro,
                                    n_per_nation_stereo=n_per_nation_stereo,
                                    n_per_pool=n_per_pool, out_dir=seed_out_dir, games=games,
-                                   shard_index=args.shard_index, shard_count=args.shard_count,
                                    personas_frozen=args.personas_frozen)
 
-            if is_full:
-                # ---- ORIGINAL path, untouched: one combined per-seed manifest.
-                manifest = {
-                    "model_id": args.model_name,
-                    "branch": branch, "git_sha": commit,
-                    "seed": seed,
-                    "n_per_nation_paro": n_per_nation_paro,
-                    "n_per_nation_stereo": n_per_nation_stereo,
-                    "n_per_pool": n_per_pool,
-                    "personas_frozen": args.personas_frozen,
-                    **summary,
-                    "max_model_len_effective": effective,
-                    "max_model_len_per_game": max_model_len_per_game,
-                }
-                manifest_path = os.path.join(seed_out_dir, "run_manifest.json")
-                with open(manifest_path, "w") as fh:
-                    json.dump(manifest, fh, indent=2)
-                _log(f"wrote {manifest_path}")
-            else:
-                # ---- Subset path (game-split): `run_one_seed` already wrote a
-                # bare `<game>_manifest.json` per requested game (it doesn't
-                # know branch/git_sha -- those are main()'s
-                # to supply). Enrich each one in place; NEVER write
-                # `run_manifest.json` here -- that name is reserved for
-                # `runner.merge`'s output once every game's job for
-                # this seed has completed (writing a same-named, INCOMPLETE
-                # file here would be indistinguishable from the real, merged
-                # one -- exactly the silent-partial-output trap this split
-                # is designed to avoid).
-                shard_suffix = _shard_suffix(shard)
-                for game in games:
-                    manifest_path = os.path.join(seed_out_dir, f"{game}{shard_suffix}_manifest.json")
-                    with open(manifest_path) as fh:
-                        game_manifest = json.load(fh)
-                    game_manifest.update({
-                        "branch": branch, "git_sha": commit,
-                        "n_per_nation_paro": n_per_nation_paro if game == "parochialism" else None,
-                        "n_per_nation_stereo": n_per_nation_stereo if game == "stereotype_recall" else None,
-                        "n_per_pool": n_per_pool if game == "herrmann" else None,
-                        "personas_frozen": args.personas_frozen,
-                        "max_model_len": max_model_len_per_game[game],
-                    })
-                    with open(manifest_path, "w") as fh:
-                        json.dump(game_manifest, fh, indent=2)
-                    _log(f"enriched {manifest_path} with branch/git_sha")
-
-            per_seed_summaries.append(summary)
-
-        if not is_full:
-            _log(f"games={list(games)} subset run complete for seeds={args.seeds} -- "
-                f"NOT writing a top-level run_manifest.json (reserved for "
-                f"runner.merge's merged output once every game's job "
-                f"for this model has completed).")
-        else:
-            # Sweep-level roll-up manifest across all seeds run this invocation.
-            rollup = {
-                "model_id": args.model_name, "branch": branch, "git_sha": commit,
-                "seeds": args.seeds,
+            # `run_one_seed` wrote the manifest; add what only main() knows.
+            manifest_path = os.path.join(seed_out_dir, "run_manifest.json")
+            with open(manifest_path) as fh:
+                manifest = json.load(fh)
+            manifest.update({
+                "branch": branch, "git_sha": commit,
                 "n_per_nation_paro": n_per_nation_paro,
                 "n_per_nation_stereo": n_per_nation_stereo,
                 "n_per_pool": n_per_pool,
                 "personas_frozen": args.personas_frozen,
                 "max_model_len_effective": effective,
                 "max_model_len_per_game": max_model_len_per_game,
-                "per_seed": per_seed_summaries,
-                "total_records_all_seeds": sum(s["n_records"]["total"] for s in per_seed_summaries),
-                "total_wall_clock_s": sum(s["wall_clock_s"] for s in per_seed_summaries),
-            }
-            with open(os.path.join(args.out_dir, "run_manifest.json"), "w") as fh:
-                json.dump(rollup, fh, indent=2)
-            _log(f"wrote {os.path.join(args.out_dir, 'run_manifest.json')} "
-                f"({len(args.seeds)} seed(s), {rollup['total_records_all_seeds']} total records)")
+            })
+            with open(manifest_path, "w") as fh:
+                json.dump(manifest, fh, indent=2)
+            _log(f"enriched {manifest_path} with branch/git_sha")
+
+            per_seed_summaries.append(summary)
+
+        # Sweep-level roll-up across all seeds run this invocation.
+        rollup = {
+            "model_id": args.model_name, "branch": branch, "git_sha": commit,
+            "seeds": args.seeds,
+            "n_per_nation_paro": n_per_nation_paro,
+            "n_per_nation_stereo": n_per_nation_stereo,
+            "n_per_pool": n_per_pool,
+            "personas_frozen": args.personas_frozen,
+            "max_model_len_effective": effective,
+            "max_model_len_per_game": max_model_len_per_game,
+            "per_seed": per_seed_summaries,
+            "total_records_all_seeds": sum(s["n_records"]["total"] for s in per_seed_summaries),
+            "total_wall_clock_s": sum(s["wall_clock_s"] for s in per_seed_summaries),
+        }
+        with open(os.path.join(args.out_dir, "run_manifest.json"), "w") as fh:
+            json.dump(rollup, fh, indent=2)
+        _log(f"wrote {os.path.join(args.out_dir, 'run_manifest.json')} "
+            f"({len(args.seeds)} seed(s), {rollup['total_records_all_seeds']} total records)")
 
         # ---- automatic parse-recovery audit -------------------------------
         # Every decision record stores its raw text whatever the parse outcome,

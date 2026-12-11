@@ -126,28 +126,26 @@ class HerrmannGame(Game):
                  rng: Optional[random.Random] = None, groups: Optional[list] = None,
                  include_label: bool = True,
                  dispatch_gids: Optional[set] = None) -> None:
-        """`dispatch_gids` (application-level GROUP-sharding scope
-        addition, supersedes the abandoned vLLM `--data-parallel-size` path --
-        see `runner/run_full.py`'s module docstring): an optional subset of
-        this pool's group ids to actually DISPATCH (build convos for, run Turns
-        on, emit records for). `None` (the default) dispatches every group --
-        byte-identical to before this parameter existed.
+        """`dispatch_gids`: an optional subset of this pool's group ids to
+        actually DISPATCH (build convos for, run Turns on, emit records for).
+        `None` (the default) dispatches every group. Resume uses this to play
+        only the groups a previous, interrupted run did not finish.
 
         RNG-IDENTITY HAZARD (ties into the module docstring's HAZARD note):
         `self.groups` is ALWAYS the FULL group list (`build_fixed_groups` run
-        over the FULL persona set, same as an unsharded run) -- a sharded
-        dispatch must NOT rebuild groups from a persona subset, or group
-        FORMATION itself would differ from the unsharded run. `plan()` below
-        still loops `for g in self.groups` for every `rng.shuffle()` call
-        (dispatch or not) -- the shared RNG must be consumed the SAME number
-        of times, in the SAME group order, every round, regardless of which
-        groups are actually dispatched, or a later dispatched group's shuffle
-        would silently draw from a DIFFERENT RNG state than the unsharded run
-        produced for that same group (its own multi-round trajectory would
-        stop matching bit-for-bit). Only `build_conversations` (which groups
-        get real `Conversation`s) and the record-emission loops in `plan()`
-        (which groups' turns actually get looked up/recorded) are filtered by
-        `dispatch_gids` -- never the shuffle loops themselves."""
+        over the FULL persona set) -- a partial dispatch must NOT rebuild
+        groups from a persona subset, or group FORMATION itself would differ
+        from a complete run. `plan()` below still loops `for g in self.groups`
+        for every `rng.shuffle()` call (dispatch or not) -- the shared RNG must
+        be consumed the SAME number of times, in the SAME group order, every
+        round, regardless of which groups are actually dispatched, or a later
+        dispatched group's shuffle would silently draw from a DIFFERENT RNG
+        state than a complete run produced for that same group (its own
+        multi-round trajectory would stop matching bit-for-bit). Only
+        `build_conversations` (which groups get real `Conversation`s) and the
+        record-emission loops in `plan()` (which groups' turns actually get
+        looked up/recorded) are filtered by `dispatch_gids` -- never the
+        shuffle loops themselves."""
         super().__init__()
         self.personas = personas
         self.cfg = cfg
@@ -210,7 +208,7 @@ class HerrmannGame(Game):
         # here, before it's gone, so every emitted record can join to a real
         # seed-provenance row (or an honest all-None one if a `_groups_override`
         # test path supplies groups whose persona_ids aren't in `self.personas`).
-        # Restricted to DISPATCH groups only -- a shard's own seed manifest
+        # Restricted to DISPATCH groups only -- the seed manifest
         # should describe only the personas it actually renders/records.
         respondent_by_pid = {pid: r for pid, _pool, r in self.personas}
         self._wave_by_pid: dict[str, Optional[str]] = {}
@@ -235,7 +233,7 @@ class HerrmannGame(Game):
         n_rounds = self.n_rounds
         groups = self.groups   # FULL list -- every rng.shuffle() loop below MUST
                                # iterate this, not self.dispatch_groups, or the
-                               # shared RNG desyncs from the unsharded sequence.
+                               # shared RNG desyncs from the full sequence.
         dispatch = self._dispatch_gid_set   # which groups actually have convos/records
         live = list(convos.values())
         cid = self._cid
@@ -276,7 +274,7 @@ class HerrmannGame(Game):
             cur_contrib = {g.gid: [0] * n for g in groups}
             for g in groups:
                 if g.gid not in dispatch:
-                    continue    # not this shard's group -- no convo/turn exists for it
+                    continue    # not dispatched -- no convo/turn exists for it
                 for a in g.agents:
                     convo = convos[cid(g.gid, a.idx)]
                     tr = turns[convo.convo_id]
