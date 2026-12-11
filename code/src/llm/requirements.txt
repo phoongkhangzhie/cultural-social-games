@@ -1,0 +1,9 @@
+# Feasibility probe dependencies.
+# Prompt-structure + offline mock need only the stdlib (+ wvs_persona, already in repo).
+# The real run needs:
+anthropic>=0.40        # Claude Messages API; prompt caching is GA (cache_control on system blocks)
+openai>=1.40           # OpenAI Chat Completions (also serves OpenAI-compatible local servers via base_url)
+python-dotenv>=1.0     # load ANTHROPIC_API_KEY / OPENAI_API_KEY from .env
+# optional:
+pytest>=7              # `python -m pytest probe/tests`
+# open-weight arm (later): point OpenAIClient(base_url=...) at a local vLLM/Ollama server

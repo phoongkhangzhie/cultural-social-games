@@ -1,0 +1,174 @@
+# Cultural social simulation: code
+
+Implementation for the study of whether LLMs seeded with real survey respondents'
+values reproduce human cross-cultural behaviour in economic games. The code covers
+three things and nothing else: **generating cultural personas**, **running the games**,
+and **scoring the results**.
+
+Three games, each rebuilt from a published human experiment that supplies the ground
+truth:
+
+| game | source experiment | what an agent does |
+|---|---|---|
+| PGG | Herrmann, Thöni & Gächter (2008) | repeated public-goods game, 10 rounds, fixed partners, anonymous punishment |
+| PCG | Romano et al. parochialism | cooperate with a co-national or a foreigner |
+| CSG | Dorrough & Glöckner | one partner from each of six nations, including own |
+
+## Setup
+
+Python via [`uv`](https://docs.astral.sh/uv/) (`pyproject.toml` / `uv.lock`).
+
+```bash
+cd code && uv sync
+```
+
+API keys go in `code/.env` (git-ignored) as `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`.
+Open-weight models run in-process through vLLM and need no key.
+
+Source datasets are **not** in this repo (large and licensed). Loaders default to
+`~/research_vault/datasets/` with per-dataset env-var overrides: `CSB_IVS_DIR`,
+`CSB_HERRMANN_DIR`, `CSB_ENGEL_DIR`, `ROMANO_DATA_DIR`. On a machine without that
+layout, pass explicit paths (for example `--wvs` / `--evs` below).
+
+Run modules from `code/src/`, since `-m` only adds the working directory to the path:
+
+```bash
+cd code/src && python -m <package>.<module>
+```
+
+## 1. Generate personas
+
+Personas are drawn from Integrated Values Survey respondents and rendered into
+prompt text. The roster is frozen to a file so that every model sees a byte-identical
+persona set.
+
+```bash
+cd code/src
+python -m runner.freeze \
+    --wvs <path to WVS .dta> --evs <path to EVS .dta> \
+    --seed 0 --out ../../data/personas-frozen.jsonl
+```
+
+Produces 19,600 personas spanning 44 countries. Renderer and sampling live in
+`personas/`; the frozen file is re-read at run time and byte-identity checked, so
+regenerating it with a changed renderer invalidates prior runs by design.
+
+The canonical roster is the repo-root `data/personas-frozen.jsonl`. Note that `--out`
+defaults to the **cwd-relative** `data/personas-frozen.jsonl`, so a bare invocation
+from `code/src/` writes a second copy at `code/src/data/` instead of updating the
+canonical one. Pass the explicit path above, and pass the same path to `run_full`'s
+`--personas-frozen`, so that only one frozen roster ever exists.
+
+## 2. Run the games
+
+`games/` holds everything needed to play a game: the shared engine plus the
+per-game modules, prefixed `pgg_*` (Herrmann) and `coop_*` (Romano and Dorrough).
+`llm/` holds the model-interface layer the games call into: API clients, the
+in-process vLLM backend, the server launcher, and the per-model run-config registry.
+
+Single model:
+
+```bash
+cd code/src
+python -m runner.run \
+    --model-name <name> --model-path <hf id or local path> \
+    --backend vllm --tp 1 --seeds 0 \
+    --personas-frozen ../../data/personas-frozen.jsonl \
+    --wvs <path to WVS .dta> --evs <path to EVS .dta>
+```
+
+`--games` restricts which of the three run; omitting `--seeds` uses the frozen
+default set rather than seed 0 alone.
+
+`runner.run` is the only entry point and depends on no particular compute
+environment. It runs one model end to end and writes records to
+`<out-dir>/<model>/seed_0/records.jsonl.gz`; a complete bank is 454,196 records per
+model. To parallelise, run several processes with `--shard-index`/`--shard-count`
+over a disjoint slice each, then reassemble with `python -m runner.merge`. Sharded
+runs reproduce the unsharded record set byte-identically, because the RNG sequence is
+drawn over the full unsharded work list regardless of which slice a process owns.
+
+Long runs checkpoint and resume: re-invoking the same command picks up where it
+stopped. `CSB_OFFLINE_CHUNK` sets checkpoint granularity (default 1000; the retired
+cluster scripts used 500 for finer-grained recovery).
+
+Invariants the runners hold, which tests enforce:
+
+- Prompt blocks are byte-stable (cache-safe) and neutral. They never name the outcome
+  terms being measured.
+- The persona states its own nationality. `include_label` selects which nationality is
+  shown, true or swapped; the swapped-label arm is a mechanism control.
+- Reasoning is off throughout, and decoding is deterministic (`temperature=0` for
+  Anthropic, which has no seed; a fixed seed for OpenAI).
+- Refusals are recorded as `outcome="refusal"` and never coerced to a zero action.
+
+The defaults are right for most models. Reach for a flag when a specific symptom
+shows up: high parse-failure that is chain-of-thought rather than garbled JSON →
+`--no-think`; a base (non-instruct) checkpoint echoing the prompt → `--raw
+--guided-json`; genuinely garbled JSON the parser cannot recover → `--guided-json`
+(off by default, since it would coerce a schema-valid action and so hide refusals,
+which are a finding); a model that will not fit on one card → `--tp N`, then
+`--quant` or `--max-model-len`. `python -m runner.run --help` lists them all.
+
+## 3. Score the results
+
+One command scores every banked model. Pure post-hoc over the records: no API
+calls, no GPU, and safe to re-run.
+
+```bash
+cd code/src && python -m scoring
+```
+
+It runs eight steps in dependency order (the extractors read the observables the
+first step builds, and the final scorer reads all of them) and writes the metric
+CSVs the paper reads. `python -m scoring --list` shows the steps;
+`--only <step>` runs one when iterating on a single metric.
+
+Paths resolve from the repo root, so a clone works from any directory and under
+any name. Override either root when the data lives elsewhere:
+
+```bash
+CSB_SWEEP_DIR=/scratch/records CSB_METRICS_DIR=/tmp/out python -m scoring
+```
+
+Fidelity scores come from the audited scorers, which run the **identical** metric
+code over simulated and human data (`scoring/herrmann_audit.py`,
+`scoring/herrmann_validate.py`, `scoring/game_fidelity.py`). Metric definitions and
+the rationale for each gate live in the note directories (`methodology/`,
+`experiments/`), not here.
+
+Beyond the headline table, the same package holds the supporting results the paper
+reports: `null_defense.py` (bootstrap CIs and split-half reliability),
+`random_baseline.py` (expected chance floor over generation seeds),
+`beats_chance.py`, the ceiling derivations `ceilings_{herrmann,romano,dorrough}.py`,
+and the WEIRD-gradient and variance-ratio analyses.
+
+## Tests
+
+```bash
+cd code && uv run python -m pytest -m "not slow" -q
+```
+
+Hermetic: no API key and no GPU. The `slow` marker deselects the full regeneration and
+integration suite. Keep it green and add tests with new behaviour.
+
+## Layout
+
+```
+src/
+  personas/    1. generate cultural personas from IVS respondents
+  games/       2. define and play the three games
+                  engine.py, client.py, records.py   shared transport
+                  pgg_*.py                           Herrmann PGG
+                  coop_*.py                          Romano PCG, Dorrough CSG
+  scoring/     3. score fidelity against the human experiments
+                  herrmann_*.py / romano_*.py / dorrough_*.py
+                  game_fidelity.py, herrmann_audit.py
+                  ceilings_*.py, null_defense.py, random_baseline.py
+  runner/      the compute-agnostic harness that drives all three
+                  run.py      THE entry point
+                  freeze.py   persona freezing
+                  design.py, merge.py, reparse.py, provenance.py
+  llm/         model interface: API clients, vLLM backend, run configs, roster
+  text_repair.py
+```

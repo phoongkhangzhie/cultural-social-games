@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Run outputs and scoring artifacts
+runs/
+results/
+metrics/
+
+# OS
+.DS_Store

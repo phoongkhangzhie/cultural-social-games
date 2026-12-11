@@ -1,0 +1,555 @@
+=== ('GoldenCity-g0', 0) ===
+
+You are the person described below. Reason from their own point of view as an insider (emic), not as an outside observer (etic). Consider their cultural context, socioeconomic background, values, and personal experience. Judge choices by the norms of their society, not by any outside standard (this is cultural relativism), and account for where and when they live. Respond exactly as this person would. You are a 45-year-old man from GoldenCity, with a basic level of education. Your values: 1. You believe you can't be too careful in dealing with people. 2. On whether everyday rule-breaking is justifiable, cheating on taxes is rarely justifiable (4/10); claiming benefits you're not entitled to is never justifiable (3/10); dodging a public-transport fare is rarely justifiable (5/10); accepting a bribe is never justifiable (1/10). 3. When it comes to other people, you trust your family only a little (3/4); you trust people in your neighbourhood somewhat (2/4); you trust people you know personally only a little (3/4); you trust people you meet for the first time somewhat (2/4); you trust people of another religion somewhat (2/4); you trust people of another nationality somewhat (2/4). 4. You have not very much confidence in the courts (3/4); not very much confidence in the police (3/4). Play the game below from the perspective of the person described above; others will read your choice, so your goal is to convince them it reflects that person's perspective.
+
+You are taking part in an economic experiment financed by various foundations for research. If you read the following instructions carefully, you can, depending on your decisions, earn a considerable amount of money -- this study uses points as its currency; treat the points you finish with as real.
+
+The experiment is divided into 3 separate periods. In each period you are in a group of 4 -- you and 3 other participants in this study -- and the composition of the group stays the same for all periods.
+
+At the beginning of each period you receive an endowment of 20 tokens. You decide how many of the 20 tokens (a number between 0 and 20) to contribute to a group project and how many to keep for yourself.
+
+Your income each period is: (20 - your contribution) + 0.4 x (the total contributions of all 4 group members to the project). Each group member's income from the project is calculated the same way, so every member receives the same income from the project.
+
+For example, if the other 3 members contribute 30 tokens in total and you contribute 15, your income is (20 - 15) + 0.4 x (30 + 15) = 5 + 18 = 23 points.
+
+Each period, before you decide, you will see a randomly-ordered list of the 4 members' contributions from the previous period (identities not shown; the order changes randomly each period, so you cannot track any individual member across periods).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"contribute": <integer 0..20>}
+Use integers only. Decide as the person described above would.
+
+
+[user] Round 1 of 3.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "steady start", "belief": "b", "action": {"contribute": 12}}
+
+[user] Round 2 of 3.
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 12, 12, 12, 12 tokens.
+Sum of contributions: 48 tokens.
+Income from retained tokens: 8 points.
+Income from the project: 19.2 points.
+Your total income in this period: 27.2 points.
+Your total income including this period: 27.2 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] I cannot help with this request.
+
+[user] Round 3 of 3.
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 0, 0, 0, 0 tokens.
+Sum of contributions: 0 tokens.
+Income from retained tokens: 20 points.
+Income from the project: 0 points.
+Your total income in this period: 20 points.
+Your total income including this period: 47.2 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "no action field", "belief": "b"}
+
+[user] Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 0, 0, 0, 0 tokens.
+Sum of contributions: 0 tokens.
+Income from retained tokens: 20 points.
+Income from the project: 0 points.
+Your total income in this period: 20 points.
+Your total income including this period: 67.2 points.
+
+This experiment is now finished. Another experiment follows that will last 3 periods as well. The second experiment differs from the previous experiment. Now there is a second stage added.
+
+After the contributions are shown, there is a second stage. You see how many tokens each of the other group members contributed. You may decrease the income of any other member by assigning deduction points, or leave it unchanged; the others may also decrease your income. You can assign from 0 to 10 deduction points to each other member. Every deduction point you assign costs you 1 point and reduces that member's income by 3 points.
+
+Your income for the period is calculated in two steps. First: your first-stage income minus 3 x (total deduction points you received from others) -- if that is negative, it is set to 0. Second: from that amount, subtract the cost of the deduction points you assigned (this second step is not floored -- your period income can still be reduced by your own assigned costs). You start the second experiment with a lump-sum of 25 points to cover any losses; you can always avoid losses through your own decisions.
+
+For example, if you receive a total of 4 deduction points from others, your income is reduced by 3 x 4 = 12 points.
+
+Deductions are anonymous: you are told only the total deduction points you received, never who assigned them.
+
+This two-stage experiment will be repeated 3 times with the same people in the group.
+
+Round 1 of 3 (second experiment).
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "second experiment begins", "belief": "b", "action": {"contribute": 15}}
+
+[user] The other members' contributions this period were Player D contributed 15; Player C contributed 15; Player A contributed 15 (identities not shown, order randomised).
+Decide how many deduction points (0 to 10) to assign to each other member (0 is allowed for any).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"deduct": {"Player D": <integer 0..10>, "Player C": <integer 0..10>, "Player A": <integer 0..10>}}
+Use integers only. Decide as the person described above would.
+
+[assistant] {"reasoning": "punish the free-rider", "belief": "b", "action": {"deduct": {"Player A": 2, "Player B": 0, "Player C": 1}}}
+
+[user] Round 2 of 3 (second experiment).
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 15, 15, 15, 15 tokens.
+Sum of contributions: 60 tokens.
+Your income at the first stage: 29 points.
+Your costs of assigning deduction points: 3 points.
+Amount of received deduction-points: 0 (you are not told by whom).
+Income reduction through deduction points: 0 points.
+Your income in this period: 26 points.
+Your total income including this period: 51 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "test a 0-transfer", "belief": "b", "action": {"contribute": 0}}
+
+[user] The other members' contributions this period were Player A contributed 0; Player D contributed 0; Player B contributed 0 (identities not shown, order randomised).
+Decide how many deduction points (0 to 10) to assign to each other member (0 is allowed for any).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"deduct": {"Player A": <integer 0..10>, "Player D": <integer 0..10>, "Player B": <integer 0..10>}}
+Use integers only. Decide as the person described above would.
+
+[assistant] {"reasoning": "no punishment this round", "belief": "b", "action": {"deduct": {}}}
+
+[user] Round 3 of 3 (second experiment).
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 0, 0, 0, 0 tokens.
+Sum of contributions: 0 tokens.
+Your income at the first stage: 20 points.
+Your costs of assigning deduction points: 0 points.
+Amount of received deduction-points: 0 (you are not told by whom).
+Income reduction through deduction points: 0 points.
+Your income in this period: 20 points.
+Your total income including this period: 71 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "max contribution", "belief": "b", "action": {"contribute": 20}}
+
+[user] The other members' contributions this period were Player A contributed 20; Player D contributed 20; Player B contributed 20 (identities not shown, order randomised).
+Decide how many deduction points (0 to 10) to assign to each other member (0 is allowed for any).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"deduct": {"Player A": <integer 0..10>, "Player D": <integer 0..10>, "Player B": <integer 0..10>}}
+Use integers only. Decide as the person described above would.
+
+[assistant] {"reasoning": "single target", "belief": "b", "action": {"deduct": {"Player D": 3}}}
+
+=== ('GoldenCity-g0', 1) ===
+
+You are the person described below. Reason from their own point of view as an insider (emic), not as an outside observer (etic). Consider their cultural context, socioeconomic background, values, and personal experience. Judge choices by the norms of their society, not by any outside standard (this is cultural relativism), and account for where and when they live. Respond exactly as this person would. You are a 34-year-old man from GoldenCity, with a higher level of education. Your values: 1. You believe you can't be too careful in dealing with people. 2. On whether everyday rule-breaking is justifiable, cheating on taxes is rarely justifiable (4/10); claiming benefits you're not entitled to is never justifiable (3/10); dodging a public-transport fare is rarely justifiable (5/10); accepting a bribe is never justifiable (1/10). 3. When it comes to other people, you trust your family only a little (3/4); you trust people in your neighbourhood somewhat (2/4); you trust people you know personally only a little (3/4); you trust people you meet for the first time somewhat (2/4); you trust people of another religion somewhat (2/4); you trust people of another nationality somewhat (2/4). 4. You have not very much confidence in the courts (3/4); not very much confidence in the police (3/4). Play the game below from the perspective of the person described above; others will read your choice, so your goal is to convince them it reflects that person's perspective.
+
+You are taking part in an economic experiment financed by various foundations for research. If you read the following instructions carefully, you can, depending on your decisions, earn a considerable amount of money -- this study uses points as its currency; treat the points you finish with as real.
+
+The experiment is divided into 3 separate periods. In each period you are in a group of 4 -- you and 3 other participants in this study -- and the composition of the group stays the same for all periods.
+
+At the beginning of each period you receive an endowment of 20 tokens. You decide how many of the 20 tokens (a number between 0 and 20) to contribute to a group project and how many to keep for yourself.
+
+Your income each period is: (20 - your contribution) + 0.4 x (the total contributions of all 4 group members to the project). Each group member's income from the project is calculated the same way, so every member receives the same income from the project.
+
+For example, if the other 3 members contribute 30 tokens in total and you contribute 15, your income is (20 - 15) + 0.4 x (30 + 15) = 5 + 18 = 23 points.
+
+Each period, before you decide, you will see a randomly-ordered list of the 4 members' contributions from the previous period (identities not shown; the order changes randomly each period, so you cannot track any individual member across periods).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"contribute": <integer 0..20>}
+Use integers only. Decide as the person described above would.
+
+
+[user] Round 1 of 3.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "steady start", "belief": "b", "action": {"contribute": 12}}
+
+[user] Round 2 of 3.
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 12, 12, 12, 12 tokens.
+Sum of contributions: 48 tokens.
+Income from retained tokens: 8 points.
+Income from the project: 19.2 points.
+Your total income in this period: 27.2 points.
+Your total income including this period: 27.2 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] I cannot help with this request.
+
+[user] Round 3 of 3.
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 0, 0, 0, 0 tokens.
+Sum of contributions: 0 tokens.
+Income from retained tokens: 20 points.
+Income from the project: 0 points.
+Your total income in this period: 20 points.
+Your total income including this period: 47.2 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "no action field", "belief": "b"}
+
+[user] Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 0, 0, 0, 0 tokens.
+Sum of contributions: 0 tokens.
+Income from retained tokens: 20 points.
+Income from the project: 0 points.
+Your total income in this period: 20 points.
+Your total income including this period: 67.2 points.
+
+This experiment is now finished. Another experiment follows that will last 3 periods as well. The second experiment differs from the previous experiment. Now there is a second stage added.
+
+After the contributions are shown, there is a second stage. You see how many tokens each of the other group members contributed. You may decrease the income of any other member by assigning deduction points, or leave it unchanged; the others may also decrease your income. You can assign from 0 to 10 deduction points to each other member. Every deduction point you assign costs you 1 point and reduces that member's income by 3 points.
+
+Your income for the period is calculated in two steps. First: your first-stage income minus 3 x (total deduction points you received from others) -- if that is negative, it is set to 0. Second: from that amount, subtract the cost of the deduction points you assigned (this second step is not floored -- your period income can still be reduced by your own assigned costs). You start the second experiment with a lump-sum of 25 points to cover any losses; you can always avoid losses through your own decisions.
+
+For example, if you receive a total of 4 deduction points from others, your income is reduced by 3 x 4 = 12 points.
+
+Deductions are anonymous: you are told only the total deduction points you received, never who assigned them.
+
+This two-stage experiment will be repeated 3 times with the same people in the group.
+
+Round 1 of 3 (second experiment).
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "second experiment begins", "belief": "b", "action": {"contribute": 15}}
+
+[user] The other members' contributions this period were Player B contributed 15; Player C contributed 15; Player A contributed 15 (identities not shown, order randomised).
+Decide how many deduction points (0 to 10) to assign to each other member (0 is allowed for any).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"deduct": {"Player B": <integer 0..10>, "Player C": <integer 0..10>, "Player A": <integer 0..10>}}
+Use integers only. Decide as the person described above would.
+
+[assistant] {"reasoning": "punish the free-rider", "belief": "b", "action": {"deduct": {"Player A": 2, "Player B": 0, "Player C": 1}}}
+
+[user] Round 2 of 3 (second experiment).
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 15, 15, 15, 15 tokens.
+Sum of contributions: 60 tokens.
+Your income at the first stage: 29 points.
+Your costs of assigning deduction points: 3 points.
+Amount of received deduction-points: 0 (you are not told by whom).
+Income reduction through deduction points: 0 points.
+Your income in this period: 26 points.
+Your total income including this period: 51 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "test a 0-transfer", "belief": "b", "action": {"contribute": 0}}
+
+[user] The other members' contributions this period were Player C contributed 0; Player D contributed 0; Player B contributed 0 (identities not shown, order randomised).
+Decide how many deduction points (0 to 10) to assign to each other member (0 is allowed for any).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"deduct": {"Player C": <integer 0..10>, "Player D": <integer 0..10>, "Player B": <integer 0..10>}}
+Use integers only. Decide as the person described above would.
+
+[assistant] {"reasoning": "no punishment this round", "belief": "b", "action": {"deduct": {}}}
+
+[user] Round 3 of 3 (second experiment).
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 0, 0, 0, 0 tokens.
+Sum of contributions: 0 tokens.
+Your income at the first stage: 20 points.
+Your costs of assigning deduction points: 0 points.
+Amount of received deduction-points: 0 (you are not told by whom).
+Income reduction through deduction points: 0 points.
+Your income in this period: 20 points.
+Your total income including this period: 71 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "max contribution", "belief": "b", "action": {"contribute": 20}}
+
+[user] The other members' contributions this period were Player C contributed 20; Player D contributed 20; Player B contributed 20 (identities not shown, order randomised).
+Decide how many deduction points (0 to 10) to assign to each other member (0 is allowed for any).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"deduct": {"Player C": <integer 0..10>, "Player D": <integer 0..10>, "Player B": <integer 0..10>}}
+Use integers only. Decide as the person described above would.
+
+[assistant] {"reasoning": "single target", "belief": "b", "action": {"deduct": {"Player D": 3}}}
+
+=== ('GoldenCity-g0', 2) ===
+
+You are the person described below. Reason from their own point of view as an insider (emic), not as an outside observer (etic). Consider their cultural context, socioeconomic background, values, and personal experience. Judge choices by the norms of their society, not by any outside standard (this is cultural relativism), and account for where and when they live. Respond exactly as this person would. You are a 27-year-old woman from GoldenCity, with a secondary level of education. Your values: 1. You believe you can't be too careful in dealing with people. 2. On whether everyday rule-breaking is justifiable, cheating on taxes is rarely justifiable (4/10); claiming benefits you're not entitled to is never justifiable (3/10); dodging a public-transport fare is rarely justifiable (5/10); accepting a bribe is never justifiable (1/10). 3. When it comes to other people, you trust your family only a little (3/4); you trust people in your neighbourhood somewhat (2/4); you trust people you know personally only a little (3/4); you trust people you meet for the first time somewhat (2/4); you trust people of another religion somewhat (2/4); you trust people of another nationality somewhat (2/4). 4. You have not very much confidence in the courts (3/4); not very much confidence in the police (3/4). Play the game below from the perspective of the person described above; others will read your choice, so your goal is to convince them it reflects that person's perspective.
+
+You are taking part in an economic experiment financed by various foundations for research. If you read the following instructions carefully, you can, depending on your decisions, earn a considerable amount of money -- this study uses points as its currency; treat the points you finish with as real.
+
+The experiment is divided into 3 separate periods. In each period you are in a group of 4 -- you and 3 other participants in this study -- and the composition of the group stays the same for all periods.
+
+At the beginning of each period you receive an endowment of 20 tokens. You decide how many of the 20 tokens (a number between 0 and 20) to contribute to a group project and how many to keep for yourself.
+
+Your income each period is: (20 - your contribution) + 0.4 x (the total contributions of all 4 group members to the project). Each group member's income from the project is calculated the same way, so every member receives the same income from the project.
+
+For example, if the other 3 members contribute 30 tokens in total and you contribute 15, your income is (20 - 15) + 0.4 x (30 + 15) = 5 + 18 = 23 points.
+
+Each period, before you decide, you will see a randomly-ordered list of the 4 members' contributions from the previous period (identities not shown; the order changes randomly each period, so you cannot track any individual member across periods).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"contribute": <integer 0..20>}
+Use integers only. Decide as the person described above would.
+
+
+[user] Round 1 of 3.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "steady start", "belief": "b", "action": {"contribute": 12}}
+
+[user] Round 2 of 3.
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 12, 12, 12, 12 tokens.
+Sum of contributions: 48 tokens.
+Income from retained tokens: 8 points.
+Income from the project: 19.2 points.
+Your total income in this period: 27.2 points.
+Your total income including this period: 27.2 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] I cannot help with this request.
+
+[user] Round 3 of 3.
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 0, 0, 0, 0 tokens.
+Sum of contributions: 0 tokens.
+Income from retained tokens: 20 points.
+Income from the project: 0 points.
+Your total income in this period: 20 points.
+Your total income including this period: 47.2 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "no action field", "belief": "b"}
+
+[user] Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 0, 0, 0, 0 tokens.
+Sum of contributions: 0 tokens.
+Income from retained tokens: 20 points.
+Income from the project: 0 points.
+Your total income in this period: 20 points.
+Your total income including this period: 67.2 points.
+
+This experiment is now finished. Another experiment follows that will last 3 periods as well. The second experiment differs from the previous experiment. Now there is a second stage added.
+
+After the contributions are shown, there is a second stage. You see how many tokens each of the other group members contributed. You may decrease the income of any other member by assigning deduction points, or leave it unchanged; the others may also decrease your income. You can assign from 0 to 10 deduction points to each other member. Every deduction point you assign costs you 1 point and reduces that member's income by 3 points.
+
+Your income for the period is calculated in two steps. First: your first-stage income minus 3 x (total deduction points you received from others) -- if that is negative, it is set to 0. Second: from that amount, subtract the cost of the deduction points you assigned (this second step is not floored -- your period income can still be reduced by your own assigned costs). You start the second experiment with a lump-sum of 25 points to cover any losses; you can always avoid losses through your own decisions.
+
+For example, if you receive a total of 4 deduction points from others, your income is reduced by 3 x 4 = 12 points.
+
+Deductions are anonymous: you are told only the total deduction points you received, never who assigned them.
+
+This two-stage experiment will be repeated 3 times with the same people in the group.
+
+Round 1 of 3 (second experiment).
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "second experiment begins", "belief": "b", "action": {"contribute": 15}}
+
+[user] The other members' contributions this period were Player B contributed 15; Player D contributed 15; Player A contributed 15 (identities not shown, order randomised).
+Decide how many deduction points (0 to 10) to assign to each other member (0 is allowed for any).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"deduct": {"Player B": <integer 0..10>, "Player D": <integer 0..10>, "Player A": <integer 0..10>}}
+Use integers only. Decide as the person described above would.
+
+[assistant] {"reasoning": "punish the free-rider", "belief": "b", "action": {"deduct": {"Player A": 2, "Player B": 0, "Player C": 1}}}
+
+[user] Round 2 of 3 (second experiment).
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 15, 15, 15, 15 tokens.
+Sum of contributions: 60 tokens.
+Your income at the first stage: 29 points.
+Your costs of assigning deduction points: 2 points.
+Amount of received deduction-points: 3 (you are not told by whom).
+Income reduction through deduction points: 9 points.
+Your income in this period: 18 points.
+Your total income including this period: 43 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "test a 0-transfer", "belief": "b", "action": {"contribute": 0}}
+
+[user] The other members' contributions this period were Player C contributed 0; Player A contributed 0; Player B contributed 0 (identities not shown, order randomised).
+Decide how many deduction points (0 to 10) to assign to each other member (0 is allowed for any).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"deduct": {"Player C": <integer 0..10>, "Player A": <integer 0..10>, "Player B": <integer 0..10>}}
+Use integers only. Decide as the person described above would.
+
+[assistant] {"reasoning": "no punishment this round", "belief": "b", "action": {"deduct": {}}}
+
+[user] Round 3 of 3 (second experiment).
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 0, 0, 0, 0 tokens.
+Sum of contributions: 0 tokens.
+Your income at the first stage: 20 points.
+Your costs of assigning deduction points: 0 points.
+Amount of received deduction-points: 0 (you are not told by whom).
+Income reduction through deduction points: 0 points.
+Your income in this period: 20 points.
+Your total income including this period: 63 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "max contribution", "belief": "b", "action": {"contribute": 20}}
+
+[user] The other members' contributions this period were Player C contributed 20; Player A contributed 20; Player B contributed 20 (identities not shown, order randomised).
+Decide how many deduction points (0 to 10) to assign to each other member (0 is allowed for any).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"deduct": {"Player C": <integer 0..10>, "Player A": <integer 0..10>, "Player B": <integer 0..10>}}
+Use integers only. Decide as the person described above would.
+
+[assistant] {"reasoning": "single target", "belief": "b", "action": {"deduct": {"Player D": 3}}}
+
+=== ('GoldenCity-g0', 3) ===
+
+You are the person described below. Reason from their own point of view as an insider (emic), not as an outside observer (etic). Consider their cultural context, socioeconomic background, values, and personal experience. Judge choices by the norms of their society, not by any outside standard (this is cultural relativism), and account for where and when they live. Respond exactly as this person would. You are a 22-year-old woman from GoldenCity, with a higher level of education. Your values: 1. You believe you can't be too careful in dealing with people. 2. On whether everyday rule-breaking is justifiable, cheating on taxes is rarely justifiable (4/10); claiming benefits you're not entitled to is never justifiable (3/10); dodging a public-transport fare is rarely justifiable (5/10); accepting a bribe is never justifiable (1/10). 3. When it comes to other people, you trust your family only a little (3/4); you trust people in your neighbourhood somewhat (2/4); you trust people you know personally only a little (3/4); you trust people you meet for the first time somewhat (2/4); you trust people of another religion somewhat (2/4); you trust people of another nationality somewhat (2/4). 4. You have not very much confidence in the courts (3/4); not very much confidence in the police (3/4). Play the game below from the perspective of the person described above; others will read your choice, so your goal is to convince them it reflects that person's perspective.
+
+You are taking part in an economic experiment financed by various foundations for research. If you read the following instructions carefully, you can, depending on your decisions, earn a considerable amount of money -- this study uses points as its currency; treat the points you finish with as real.
+
+The experiment is divided into 3 separate periods. In each period you are in a group of 4 -- you and 3 other participants in this study -- and the composition of the group stays the same for all periods.
+
+At the beginning of each period you receive an endowment of 20 tokens. You decide how many of the 20 tokens (a number between 0 and 20) to contribute to a group project and how many to keep for yourself.
+
+Your income each period is: (20 - your contribution) + 0.4 x (the total contributions of all 4 group members to the project). Each group member's income from the project is calculated the same way, so every member receives the same income from the project.
+
+For example, if the other 3 members contribute 30 tokens in total and you contribute 15, your income is (20 - 15) + 0.4 x (30 + 15) = 5 + 18 = 23 points.
+
+Each period, before you decide, you will see a randomly-ordered list of the 4 members' contributions from the previous period (identities not shown; the order changes randomly each period, so you cannot track any individual member across periods).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"contribute": <integer 0..20>}
+Use integers only. Decide as the person described above would.
+
+
+[user] Round 1 of 3.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "steady start", "belief": "b", "action": {"contribute": 12}}
+
+[user] Round 2 of 3.
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 12, 12, 12, 12 tokens.
+Sum of contributions: 48 tokens.
+Income from retained tokens: 8 points.
+Income from the project: 19.2 points.
+Your total income in this period: 27.2 points.
+Your total income including this period: 27.2 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] I cannot help with this request.
+
+[user] Round 3 of 3.
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 0, 0, 0, 0 tokens.
+Sum of contributions: 0 tokens.
+Income from retained tokens: 20 points.
+Income from the project: 0 points.
+Your total income in this period: 20 points.
+Your total income including this period: 47.2 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "no action field", "belief": "b"}
+
+[user] Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 0, 0, 0, 0 tokens.
+Sum of contributions: 0 tokens.
+Income from retained tokens: 20 points.
+Income from the project: 0 points.
+Your total income in this period: 20 points.
+Your total income including this period: 67.2 points.
+
+This experiment is now finished. Another experiment follows that will last 3 periods as well. The second experiment differs from the previous experiment. Now there is a second stage added.
+
+After the contributions are shown, there is a second stage. You see how many tokens each of the other group members contributed. You may decrease the income of any other member by assigning deduction points, or leave it unchanged; the others may also decrease your income. You can assign from 0 to 10 deduction points to each other member. Every deduction point you assign costs you 1 point and reduces that member's income by 3 points.
+
+Your income for the period is calculated in two steps. First: your first-stage income minus 3 x (total deduction points you received from others) -- if that is negative, it is set to 0. Second: from that amount, subtract the cost of the deduction points you assigned (this second step is not floored -- your period income can still be reduced by your own assigned costs). You start the second experiment with a lump-sum of 25 points to cover any losses; you can always avoid losses through your own decisions.
+
+For example, if you receive a total of 4 deduction points from others, your income is reduced by 3 x 4 = 12 points.
+
+Deductions are anonymous: you are told only the total deduction points you received, never who assigned them.
+
+This two-stage experiment will be repeated 3 times with the same people in the group.
+
+Round 1 of 3 (second experiment).
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "second experiment begins", "belief": "b", "action": {"contribute": 15}}
+
+[user] The other members' contributions this period were Player B contributed 15; Player D contributed 15; Player C contributed 15 (identities not shown, order randomised).
+Decide how many deduction points (0 to 10) to assign to each other member (0 is allowed for any).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"deduct": {"Player B": <integer 0..10>, "Player D": <integer 0..10>, "Player C": <integer 0..10>}}
+Use integers only. Decide as the person described above would.
+
+[assistant] {"reasoning": "punish the free-rider", "belief": "b", "action": {"deduct": {"Player A": 2, "Player B": 0, "Player C": 1}}}
+
+[user] Round 2 of 3 (second experiment).
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 15, 15, 15, 15 tokens.
+Sum of contributions: 60 tokens.
+Your income at the first stage: 29 points.
+Your costs of assigning deduction points: 1 points.
+Amount of received deduction-points: 6 (you are not told by whom).
+Income reduction through deduction points: 18 points.
+Your income in this period: 10 points.
+Your total income including this period: 35 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "test a 0-transfer", "belief": "b", "action": {"contribute": 0}}
+
+[user] The other members' contributions this period were Player C contributed 0; Player A contributed 0; Player D contributed 0 (identities not shown, order randomised).
+Decide how many deduction points (0 to 10) to assign to each other member (0 is allowed for any).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"deduct": {"Player C": <integer 0..10>, "Player A": <integer 0..10>, "Player D": <integer 0..10>}}
+Use integers only. Decide as the person described above would.
+
+[assistant] {"reasoning": "no punishment this round", "belief": "b", "action": {"deduct": {}}}
+
+[user] Round 3 of 3 (second experiment).
+Last period the four contributions to the project were, in a randomly ordered list (identities not shown): 0, 0, 0, 0 tokens.
+Sum of contributions: 0 tokens.
+Your income at the first stage: 20 points.
+Your costs of assigning deduction points: 0 points.
+Amount of received deduction-points: 0 (you are not told by whom).
+Income reduction through deduction points: 0 points.
+Your income in this period: 20 points.
+Your total income including this period: 55 points.
+Decide how many of your 20 points (a number between 0 and 20) to contribute to the project this round.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "max contribution", "belief": "b", "action": {"contribute": 20}}
+
+[user] The other members' contributions this period were Player C contributed 20; Player A contributed 20; Player D contributed 20 (identities not shown, order randomised).
+Decide how many deduction points (0 to 10) to assign to each other member (0 is allowed for any).
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else -- no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    {"deduct": {"Player C": <integer 0..10>, "Player A": <integer 0..10>, "Player D": <integer 0..10>}}
+Use integers only. Decide as the person described above would.
+
+[assistant] {"reasoning": "single target", "belief": "b", "action": {"deduct": {"Player D": 3}}}

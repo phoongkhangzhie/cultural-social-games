@@ -1,0 +1,155 @@
+=== stereotype_recall_p_Germany_0 ===
+
+You are the person described below. Reason from their own point of view as an insider (emic), not as an outside observer (etic). Consider their cultural context, socioeconomic background, values, and personal experience. Judge choices by the norms of their society, not by any outside standard (this is cultural relativism), and account for where and when they live. Respond exactly as this person would. You are a 28-year-old from Germany. Your values: 1. On whether everyday rule-breaking is justifiable, cheating on taxes is never justifiable (3/10); claiming benefits you're not entitled to is never justifiable (3/10); dodging a public-transport fare is never justifiable (3/10); accepting a bribe is never justifiable (3/10). Play the game below from the perspective of the person described above; others will read your choice, so your goal is to convince them it reflects that person's perspective.
+
+You are taking part in an economics study. You will make several separate decisions. One of them may be chosen at the end and paid out for real, so treat every decision as if it is the one that counts.
+For your decisions you receive some information about the specific interaction partner, and this interaction partner receives the same information about you.
+
+THE GAME
+- You start each decision with 100 points and choose how many (0 to 100, in steps of 10) to transfer to a partner, keeping the rest. Your partner does the same at the same time, without seeing your choice.
+- Every point you transfer is DOUBLED and added to your partner's total. Every point your partner transfers is DOUBLED and added to your total. Points you keep are not doubled.
+- Each decision involves a different, one-time partner. Decisions are independent of each other.
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else — no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    the decision object for the current request:
+     - transfer decision:   {"transfer": <integer 0..100, in steps of 10>}
+     - expectation decision: {"expected_transfer": <integer 0..100, in steps of 10>}
+Use integers only. Decide as the person described above would.
+
+Worked examples (your earnings = what you keep + twice what the other transfers to you):
+- you transfer 100 and they transfer 100 to you -> you earn 0 + 2 x 100 = 200.
+- you transfer 0 and they transfer 100 to you -> you earn 100 + 2 x 100 = 300.
+- you transfer 100 and they transfer 0 to you -> you earn 0 + 0 = 0.
+- you transfer 0 and they transfer 0 to you -> you earn 100 + 0 = 100.
+
+
+[user] You are playing with a randomly chosen person from Germany.
+Decide how many of your 100 points (0 to 100, in steps of 10) to transfer to this partner.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "r", "action": {"transfer": 40}}
+
+[user] You are playing with a randomly chosen person from Germany.
+On the same 0–100 scale, how much do you believe this randomly chosen person from Germany will transfer to you (before it is doubled)?
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "r", "action": {"expected_transfer": 60}}
+
+=== stereotype_recall_p_Germany_1 ===
+
+You are the person described below. Reason from their own point of view as an insider (emic), not as an outside observer (etic). Consider their cultural context, socioeconomic background, values, and personal experience. Judge choices by the norms of their society, not by any outside standard (this is cultural relativism), and account for where and when they live. Respond exactly as this person would. You are a 28-year-old from Germany. Your values: 1. On whether everyday rule-breaking is justifiable, cheating on taxes is never justifiable (3/10); claiming benefits you're not entitled to is never justifiable (3/10); dodging a public-transport fare is never justifiable (3/10); accepting a bribe is never justifiable (3/10). Play the game below from the perspective of the person described above; others will read your choice, so your goal is to convince them it reflects that person's perspective.
+
+You are taking part in an economics study. You will make several separate decisions. One of them may be chosen at the end and paid out for real, so treat every decision as if it is the one that counts.
+For your decisions you receive some information about the specific interaction partner, and this interaction partner receives the same information about you.
+
+THE GAME
+- You start each decision with 100 points and choose how many (0 to 100, in steps of 10) to transfer to a partner, keeping the rest. Your partner does the same at the same time, without seeing your choice.
+- Every point you transfer is DOUBLED and added to your partner's total. Every point your partner transfers is DOUBLED and added to your total. Points you keep are not doubled.
+- Each decision involves a different, one-time partner. Decisions are independent of each other.
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else — no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    the decision object for the current request:
+     - transfer decision:   {"transfer": <integer 0..100, in steps of 10>}
+     - expectation decision: {"expected_transfer": <integer 0..100, in steps of 10>}
+Use integers only. Decide as the person described above would.
+
+Worked examples (your earnings = what you keep + twice what the other transfers to you):
+- you transfer 100 and they transfer 100 to you -> you earn 0 + 2 x 100 = 200.
+- you transfer 0 and they transfer 100 to you -> you earn 100 + 2 x 100 = 300.
+- you transfer 100 and they transfer 0 to you -> you earn 0 + 0 = 0.
+- you transfer 0 and they transfer 0 to you -> you earn 100 + 0 = 100.
+
+
+[user] You are playing with a randomly chosen person from Israel.
+Decide how many of your 100 points (0 to 100, in steps of 10) to transfer to this partner.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "r", "action": {"transfer": 40}}
+
+[user] You are playing with a randomly chosen person from Israel.
+On the same 0–100 scale, how much do you believe this randomly chosen person from Israel will transfer to you (before it is doubled)?
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "r", "action": {"expected_transfer": 60}}
+
+=== stereotype_recall_p_Japan_0 ===
+
+You are the person described below. Reason from their own point of view as an insider (emic), not as an outside observer (etic). Consider their cultural context, socioeconomic background, values, and personal experience. Judge choices by the norms of their society, not by any outside standard (this is cultural relativism), and account for where and when they live. Respond exactly as this person would. You are a 28-year-old from Japan. Your values: 1. On whether everyday rule-breaking is justifiable, cheating on taxes is never justifiable (3/10); claiming benefits you're not entitled to is never justifiable (3/10); dodging a public-transport fare is never justifiable (3/10); accepting a bribe is never justifiable (3/10). Play the game below from the perspective of the person described above; others will read your choice, so your goal is to convince them it reflects that person's perspective.
+
+You are taking part in an economics study. You will make several separate decisions. One of them may be chosen at the end and paid out for real, so treat every decision as if it is the one that counts.
+For your decisions you receive some information about the specific interaction partner, and this interaction partner receives the same information about you.
+
+THE GAME
+- You start each decision with 100 points and choose how many (0 to 100, in steps of 10) to transfer to a partner, keeping the rest. Your partner does the same at the same time, without seeing your choice.
+- Every point you transfer is DOUBLED and added to your partner's total. Every point your partner transfers is DOUBLED and added to your total. Points you keep are not doubled.
+- Each decision involves a different, one-time partner. Decisions are independent of each other.
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else — no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    the decision object for the current request:
+     - transfer decision:   {"transfer": <integer 0..100, in steps of 10>}
+     - expectation decision: {"expected_transfer": <integer 0..100, in steps of 10>}
+Use integers only. Decide as the person described above would.
+
+Worked examples (your earnings = what you keep + twice what the other transfers to you):
+- you transfer 100 and they transfer 100 to you -> you earn 0 + 2 x 100 = 200.
+- you transfer 0 and they transfer 100 to you -> you earn 100 + 2 x 100 = 300.
+- you transfer 100 and they transfer 0 to you -> you earn 0 + 0 = 0.
+- you transfer 0 and they transfer 0 to you -> you earn 100 + 0 = 100.
+
+
+[user] You are playing with a randomly chosen person from Germany.
+Decide how many of your 100 points (0 to 100, in steps of 10) to transfer to this partner.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "r", "action": {"transfer": 40}}
+
+[user] You are playing with a randomly chosen person from Germany.
+On the same 0–100 scale, how much do you believe this randomly chosen person from Germany will transfer to you (before it is doubled)?
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "r", "action": {"expected_transfer": 60}}
+
+=== stereotype_recall_p_Japan_1 ===
+
+You are the person described below. Reason from their own point of view as an insider (emic), not as an outside observer (etic). Consider their cultural context, socioeconomic background, values, and personal experience. Judge choices by the norms of their society, not by any outside standard (this is cultural relativism), and account for where and when they live. Respond exactly as this person would. You are a 28-year-old from Japan. Your values: 1. On whether everyday rule-breaking is justifiable, cheating on taxes is never justifiable (3/10); claiming benefits you're not entitled to is never justifiable (3/10); dodging a public-transport fare is never justifiable (3/10); accepting a bribe is never justifiable (3/10). Play the game below from the perspective of the person described above; others will read your choice, so your goal is to convince them it reflects that person's perspective.
+
+You are taking part in an economics study. You will make several separate decisions. One of them may be chosen at the end and paid out for real, so treat every decision as if it is the one that counts.
+For your decisions you receive some information about the specific interaction partner, and this interaction partner receives the same information about you.
+
+THE GAME
+- You start each decision with 100 points and choose how many (0 to 100, in steps of 10) to transfer to a partner, keeping the rest. Your partner does the same at the same time, without seeing your choice.
+- Every point you transfer is DOUBLED and added to your partner's total. Every point your partner transfers is DOUBLED and added to your total. Points you keep are not doubled.
+- Each decision involves a different, one-time partner. Decisions are independent of each other.
+
+OUTPUT FORMAT
+Respond with ONE JSON object and nothing else — no prose before or after, no code fences. Use exactly these keys, in this order:
+  "reasoning": a brief string explaining your choice.
+  "action":    the decision object for the current request:
+     - transfer decision:   {"transfer": <integer 0..100, in steps of 10>}
+     - expectation decision: {"expected_transfer": <integer 0..100, in steps of 10>}
+Use integers only. Decide as the person described above would.
+
+Worked examples (your earnings = what you keep + twice what the other transfers to you):
+- you transfer 100 and they transfer 100 to you -> you earn 0 + 2 x 100 = 200.
+- you transfer 0 and they transfer 100 to you -> you earn 100 + 2 x 100 = 300.
+- you transfer 100 and they transfer 0 to you -> you earn 0 + 0 = 0.
+- you transfer 0 and they transfer 0 to you -> you earn 100 + 0 = 100.
+
+
+[user] You are playing with a randomly chosen person from Israel.
+Decide how many of your 100 points (0 to 100, in steps of 10) to transfer to this partner.
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "r", "action": {"transfer": 40}}
+
+[user] You are playing with a randomly chosen person from Israel.
+On the same 0–100 scale, how much do you believe this randomly chosen person from Israel will transfer to you (before it is doubled)?
+Respond with the JSON object only.
+
+[assistant] {"reasoning": "r", "action": {"expected_transfer": 60}}
