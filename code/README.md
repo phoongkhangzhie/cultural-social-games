@@ -119,7 +119,7 @@ calls, no GPU, and safe to re-run.
 cd code/src && python -m scoring
 ```
 
-It runs eight steps in dependency order (the extractors read the observables the
+It runs five steps in dependency order (the extractors read the observables the
 first step builds, and the final scorer reads all of them) and writes the metric
 CSVs the paper reads. `python -m scoring --list` shows the steps;
 `--only <step>` runs one when iterating on a single metric.

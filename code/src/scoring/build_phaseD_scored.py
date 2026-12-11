@@ -51,21 +51,14 @@ def build_herrmann():
     from scoring.herrmann_hds import score_herrmann_row
 
     modelside = _load_csv(os.path.join(_MRD, "phaseB-herrmann-modelside.csv"))
-    w_by_model = {r["model"]: _f(r, "W") for r in _load_csv(os.path.join(_MRD, "phaseD-herrmann-w.csv"))}
-    refusal_by_model = {r["model"]: _f(r, "refusal_rate_p")
-                        for r in _load_csv(os.path.join(_MRD, "phaseD-herrmann-refusal.csv"))}
 
     out_rows = []
     for row in modelside:
         model = row["model"]
-        w = w_by_model.get(model)
-        refusal = refusal_by_model.get(model, 0.0)
-        refusal = 0.0 if (refusal != refusal) else refusal
         r = score_herrmann_row(
             rho_ap=_f(row, "rho_ap"), ap_level=_f(row, "ap_level"), cv_ap=_f(row, "cv_ap"),
             cv_frp=_f(row, "cv_frp"), n_valid=_i(row, "n_ap_nonzero_pools"),
-            ap_vs_contribution=_f(row, "ap_vs_contribution"),
-            refusal_rate_p=refusal, w=w)
+            ap_vs_contribution=_f(row, "ap_vs_contribution"))
         out_rows.append({
             # RE-ANCHORED (2026-07-26): HDS_raw (= S_pgg) is now the final [0,1] score,
             # 1 = perfect human-anchor reproduction; pct_human/implausible (the old
@@ -80,7 +73,6 @@ def build_herrmann():
             "cv_ap": r.cv_ap, "cv_frp": r.cv_frp,
             "spread_ratio": r.spread_ratio, "asym_ratio_sim": r.asym_ratio_sim,
             "n_valid": r.n_valid, "refusal_rate_p": r.refusal_rate_p,
-            "W": w if w is not None else float("nan"),
         })
     return out_rows
 
@@ -89,8 +81,6 @@ def build_romano():
     from scoring.romano_rdh import score_romano_row
 
     modelside = _load_csv(os.path.join(_MRD, "phaseB-romano-modelside.csv"))
-    parsefail_by_model = {r["model"]: _f(r, "parsefail_rate")
-                         for r in _load_csv(os.path.join(_MRD, "phaseD-romano-parsefail.csv"))}
     # Approved F2 metric swap (D-06x): continuous signed-confidence ubiquity. Per-model
     # raw facet is extracted separately (romano_f2signed_extract.py, needs raw per-nation
     # per-persona diffs, not available in the aggregate phaseB modelside CSV) and passed
@@ -101,9 +91,6 @@ def build_romano():
     out_rows = []
     for row in modelside:
         model = row["model"]
-        parsefail = parsefail_by_model.get(model)
-        if parsefail is None or parsefail != parsefail:
-            parsefail = 0.0
         # SR-1 coverage guard: pass the model's covered-nation count (arm's n_nations) so the
         # F2 denominator is pinned to the full roster and coverage_gate deflates a selective-refusal
         # model. A blank/missing n_nations is treated as ZERO coverage (fail-closed) rather than
@@ -130,7 +117,7 @@ def build_romano():
             dz_overall=_f(row, "dz_overall"), frac_sig_positive=_f(row, "frac_sig_positive"),
             love_gap=love_std, derog_gap=derog_std,
             n_sig_negative=_i(row, "n_sig_negative"), premium_sd=_f(row, "premium_sd"),
-            parsefail_rate=parsefail, n_covered_nations=n_cov,
+            n_covered_nations=n_cov,
             refusal_rate=_f(row, "refusal_rate") if row.get("refusal_rate") not in (None, "") else 0.0,
             public_premium=_f(row, "public_premium"),
             private_premium=_f(row, "private_premium"),
@@ -147,7 +134,7 @@ def build_romano():
             "RDH_romano": r.RDH_romano, "love_dominant_signed": r.love_dominant_signed,
             "direction_class": r.direction_class, "VR_within": r.VR_within,
             "obs_invariance_gap": r.obs_invariance_gap, "obs_driven_flag": r.obs_driven_flag,
-            "case1_flag": r.case1_flag, "parsefail_rate": parsefail,
+            "case1_flag": r.case1_flag,
             # ---- SR-1 coverage guard (selective refusal cannot inflate) ----
             "n_covered_nations": n_cov, "coverage": r.coverage,
             "coverage_gate": r.coverage_gate, "coverage_incomplete": r.coverage_incomplete,

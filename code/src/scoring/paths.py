@@ -27,7 +27,7 @@ METRICS_DIR = Path(
 
 
 def metric(name: str) -> str:
-    """Absolute path to a metric CSV by bare filename, e.g. metric('phaseD-herrmann-w.csv')."""
+    """Absolute path to a metric CSV by bare filename, e.g. metric('phaseD-herrmann-scored.csv')."""
     return str(METRICS_DIR / name)
 
 

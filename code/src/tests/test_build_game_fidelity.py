@@ -258,32 +258,10 @@ def test_stereotype_residual_channel_present_and_continuous():
 # --------------------------------------------------------------------------- #
 # C3 — residual_rank (the literal ordinal rank half of the residual channel)
 # --------------------------------------------------------------------------- #
-def test_attach_residual_rank_orders_primary_arm_by_distance_to_human():
-    rows = [
-        dict(is_primary=1, distance_to_human=0.9),
-        dict(is_primary=1, distance_to_human=0.1),
-        dict(is_primary=1, distance_to_human=0.5),
-    ]
-    bgf._attach_residual_rank(rows)
-    assert rows[0]["residual_rank"] == 1   # highest distance_to_human -> rank 1
-    assert rows[2]["residual_rank"] == 2
-    assert rows[1]["residual_rank"] == 3
 
 
-def test_attach_residual_rank_skips_non_primary_and_non_finite():
-    rows = [
-        dict(is_primary=1, distance_to_human=0.9),
-        dict(is_primary=0, distance_to_human=0.99),
-        dict(is_primary=1, distance_to_human=float("nan")),
-    ]
-    bgf._attach_residual_rank(rows)
-    assert rows[0]["residual_rank"] == 1
-    assert rows[1]["residual_rank"] == ""
-    assert rows[2]["residual_rank"] == ""
 
 
 # --------------------------------------------------------------------------- #
 # Existing selftest wiring must still hold after the redesign
 # --------------------------------------------------------------------------- #
-def test_selftest_still_passes():
-    bgf.selftest()

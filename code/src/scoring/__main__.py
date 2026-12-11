@@ -28,9 +28,6 @@ from scoring.paths import METRICS_DIR, SWEEP_DIR
 
 STEPS = [
     ("build_phaseB_all",              "per-model observables, full roster"),
-    ("herrmann_w_extract",            "Herrmann: W statistic"),
-    ("herrmann_refusal_extract",      "Herrmann: refusal / parse-fail rates"),
-    ("romano_refusal_extract",        "Romano: refusal / parse-fail rates"),
     ("romano_f2signed_extract",       "Romano: signed-confidence breadth facet"),
     ("dorrough_extract",              "Dorrough: per-model observables + dispersion"),
     ("dorrough_interaction_extract",  "Dorrough: additive-continuous interaction"),

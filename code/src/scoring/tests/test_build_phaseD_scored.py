@@ -127,20 +127,9 @@ def test_build_herrmann_end_to_end_with_synthetic_csvs(monkeypatch, tmp_path):
         w.writeheader()
         w.writerow({"model": "toy-model", "rho_ap": "0.6", "ap_vs_contribution": "-0.7",
                    "ap_level": "0.3", "cv_ap": "0.8", "cv_frp": "0.15", "n_ap_nonzero_pools": "14"})
-    w_csv = tmp_path / "phaseD-herrmann-w.csv"
-    with open(w_csv, "w", newline="") as fh:
-        cw = csv.DictWriter(fh, fieldnames=["model", "W", "n_pools"])
-        cw.writeheader()
-        cw.writerow({"model": "toy-model", "W": "0.7", "n_pools": "14"})
-    refusal_csv = tmp_path / "phaseD-herrmann-refusal.csv"
-    with open(refusal_csv, "w", newline="") as fh:
-        cw = csv.DictWriter(fh, fieldnames=["model", "n_p", "n_refused", "refusal_rate_p"])
-        cw.writeheader()
-        cw.writerow({"model": "toy-model", "n_p": "100", "n_refused": "1", "refusal_rate_p": "0.01"})
 
     monkeypatch.setattr(B, "_MRD", str(tmp_path))
     rows = B.build_herrmann()
     assert len(rows) == 1
     assert rows[0]["model"] == "toy-model"
     assert rows[0]["HDS_raw"] > 0.0
-    assert rows[0]["W"] == 0.7
