@@ -5,11 +5,16 @@ and asserts them against the values printed in the paper, so the human side of
 every PCG comparison is known to reproduce the source rather than being
 transcribed from it.
 
-The dataset is not redistributed here; see the README on obtaining it.
+The dataset is not redistributed here; see the README on obtaining it. Run the
+audit with
+
+    cd code/src && python -m scoring.romano_audit
 """
 from __future__ import annotations
 
+import argparse
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -207,3 +212,53 @@ def run_guards(nat_par: pd.DataFrame, supp_fig1: pd.DataFrame, cd: pd.DataFrame)
 
 
 
+
+
+# --------------------------------------------------------------------------- #
+# Audit CLI
+# --------------------------------------------------------------------------- #
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="python -m scoring.romano_audit",
+        description="Rebuild Romano et al. (2021)'s human parochialism baseline from "
+                    "the released data, run the guards, and report the per-country "
+                    "in-group premium table.")
+    ap.add_argument("--data-dir", default=str(DATA_DIR), metavar="DIR",
+                    help="the released Romano dataset directory "
+                         "(default: ROMANO_DATA_DIR, else data/romano-2021-parochialism)")
+    ap.add_argument("--out", metavar="CSV",
+                    help="also write the per-country premium table here")
+    args = ap.parse_args(argv)
+
+    data_dir = Path(args.data_dir)
+    nat_par_path = data_dir / NAT_PAR_PATH.name
+    supp_fig1_path = data_dir / SUPP_FIG1_PATH.name
+    cd_path = data_dir / CULTURAL_DISTANCE_PATH.name
+
+    missing = [str(p) for p in (nat_par_path, supp_fig1_path, cd_path) if not p.is_file()]
+    if missing:
+        print("missing Romano source file(s):", file=sys.stderr)
+        for p in missing:
+            print(f"  {p}", file=sys.stderr)
+        print("point --data-dir or ROMANO_DATA_DIR at the released dataset.",
+              file=sys.stderr)
+        return 1
+
+    print(f"data: {data_dir}\n")
+    nat_par = load_nat_par(nat_par_path)
+    supp_fig1 = load_supp_fig1(supp_fig1_path)
+    cd = load_cultural_distance(cd_path)
+
+    premium = run_guards(nat_par, supp_fig1, cd)
+
+    print(premium.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
+    print(f"\n{len(premium)} countries, "
+          f"{int(premium['significant'].sum())} with a significant premium")
+    if args.out:
+        premium.to_csv(args.out, index=False)
+        print(f"wrote {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

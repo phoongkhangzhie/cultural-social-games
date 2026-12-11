@@ -4,11 +4,16 @@ Loads the released dataset, reconstructs the stereotype and expectation
 statistics, and asserts them against the values printed in the paper, so the
 human side of every CSG comparison is known to reproduce the source.
 
-The dataset is not redistributed here; see the README on obtaining it.
+The dataset is not redistributed here; see the README on obtaining it. Run the
+audit with
+
+    cd code/src && python -m scoring.dorrough_audit
 """
 from __future__ import annotations
 
+import argparse
 import os
+import sys
 from pathlib import Path
 
 from scoring.paths import REPO
@@ -18,7 +23,7 @@ import pandas as pd
 from scipy import stats
 
 DATA_DIR = Path(os.environ.get(
-    "DORROUGH_DATA_DIR",
+    "CSB_DORROUGH_DIR",
     str(REPO / "data" / "dorrough-glockner-2016-cooperation"),
 ))
 EXPERIMENT1_PATH = DATA_DIR / "experiment1_for_analysis.xls"
@@ -206,3 +211,44 @@ def run_guards(df: pd.DataFrame) -> pd.DataFrame:
 
 
 
+# --------------------------------------------------------------------------- #
+# Audit CLI
+# --------------------------------------------------------------------------- #
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="python -m scoring.dorrough_audit",
+        description="Rebuild Dorrough & Glockner (2016)'s human cooperation-stereotype "
+                    "baseline from the released Study 1 data, run the guards, and "
+                    "report the per-nation expectation/behaviour table.")
+    ap.add_argument("--data-dir", default=str(DATA_DIR), metavar="DIR",
+                    help="the released Dorrough dataset directory (default: "
+                         "CSB_DORROUGH_DIR, else data/dorrough-glockner-2016-cooperation)")
+    ap.add_argument("--out", metavar="CSV",
+                    help="also write the per-nation table here")
+    args = ap.parse_args(argv)
+
+    path = Path(args.data_dir) / EXPERIMENT1_PATH.name
+    if not path.is_file():
+        print(f"missing Dorrough source file: {path}\n"
+              f"point --data-dir or CSB_DORROUGH_DIR at the released dataset.",
+              file=sys.stderr)
+        return 1
+
+    print(f"data: {path}\n")
+    df = load(path)
+    table = run_guards(df)
+
+    print(table.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
+    dy = dyad_accuracy(df)
+    print(f"\nconsensus ICC(C,1): {consensus_icc(df):.4f}")
+    print(f"dyad accuracy     : r_raw={dy['r_raw']:.4f} (p={dy['p_raw']:.4f}), "
+          f"r_partial={dy['r_partial']:.4f} (p={dy['p_partial']:.4f}), "
+          f"{dy['n_cells']} cells")
+    if args.out:
+        table.to_csv(args.out, index=False)
+        print(f"wrote {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

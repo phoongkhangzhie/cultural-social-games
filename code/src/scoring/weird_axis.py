@@ -7,18 +7,24 @@ Two independently built axes, both measured from a US reference group:
     IW      distance along the Inglehart-Welzel value dimensions
 
 The per-country values are frozen alongside this module so the gradient is
-reproducible without refitting, and the module regenerates them on demand.
+reproducible without refitting. Recompute them from the frozen persona roster
+and diff the result against the committed table with
+
+    cd code/src && python -m scoring.weird_axis
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import math
 import os
+import sys
 from dataclasses import dataclass
 from typing import Optional
 
 from personas.codebook import ITEMS, IW_ITEMS
 from personas.respondent import Respondent
+from scoring.paths import REPO
 
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 FROZEN_AXIS_CSV = os.path.join(_THIS_DIR, "data", "weird_axis_frozen.csv")
@@ -236,3 +242,145 @@ def load_frozen_weird_axis(path: Optional[str] = None) -> list[dict]:
                                                   if raw["published_american_scale_cfst"] else None),
             })
     return rows
+
+
+# --------------------------------------------------------------------------- #
+# Regeneration CLI
+# --------------------------------------------------------------------------- #
+# The US reference group per game, as the frozen artifact's provenance records it.
+US_REFERENCE = {
+    "herrmann": "Boston",
+    "parochialism": "United States",
+    "stereotype_recall": "United States",
+}
+
+AXIS_COLUMNS = ["game", "country", "cfst_from_us", "cfst_paper_literal_s1",
+                "iw_dist_from_us", "n_items", "n_personas",
+                "published_american_scale_cfst"]
+
+
+def default_personas_frozen() -> str:
+    """The frozen persona roster the axis is computed over, overridable with
+    `CSB_PERSONAS_FROZEN`."""
+    return os.environ.get("CSB_PERSONAS_FROZEN") or os.path.join(
+        str(REPO), "data", "personas-frozen.jsonl")
+
+
+def regenerate_weird_axis(personas_frozen_path: str,
+                          games: Optional[list[str]] = None) -> list[dict]:
+    """Recompute the per-(game, country) axis rows from the frozen persona
+    roster, in the committed table's column shape.
+
+    `published_american_scale_cfst` is carried over from the committed table
+    (an external scale, joined by hand, never recomputed here), and
+    `iw_dist_from_us` is left empty (the module no longer computes it).
+    """
+    from personas.tests._frozen_personas_loader import load_frozen_personas_by_game
+
+    by_game = load_frozen_personas_by_game(personas_frozen_path)
+    published = {(r["game"], r["country"]): r["published_american_scale_cfst"]
+                 for r in load_frozen_weird_axis()}
+
+    wanted = games or [g for g in US_REFERENCE if g in by_game]
+    out = []
+    for game in wanted:
+        if game not in by_game:
+            raise KeyError(f"game {game!r} has no personas in {personas_frozen_path}")
+        for row in weird_axis_table(by_game[game], US_REFERENCE[game]):
+            pub = published.get((game, row.nation))
+            out.append({
+                "game": game, "country": row.nation,
+                "cfst_from_us": "" if row.cfst is None else repr(row.cfst),
+                "cfst_paper_literal_s1": ("" if row.cfst_literal is None
+                                          else repr(row.cfst_literal)),
+                "iw_dist_from_us": "",
+                "n_items": row.n_items, "n_personas": row.n_personas,
+                "published_american_scale_cfst": "" if pub is None else pub,
+            })
+    out.sort(key=lambda r: (list(US_REFERENCE).index(r["game"]), r["country"]))
+    return out
+
+
+def compare_to_frozen(rows: list[dict], tol: float = 1e-9) -> tuple[float, list[str]]:
+    """Largest absolute CFst difference between the recomputed rows and the
+    committed table, plus one line per row that differs beyond `tol` or whose
+    counts differ."""
+    frozen = {(r["game"], r["country"]): r for r in load_frozen_weird_axis()}
+    max_diff, drift = 0.0, []
+    for row in rows:
+        key = (row["game"], row["country"])
+        ref = frozen.get(key)
+        if ref is None:
+            drift.append(f"{key[0]}/{key[1]}: absent from the committed table")
+            continue
+        for col, ref_col in (("cfst_from_us", "cfst_from_us"),
+                             ("cfst_paper_literal_s1", "cfst_paper_literal_s1")):
+            got = float(row[col]) if row[col] != "" else None
+            want = ref[ref_col]
+            if got is None or want is None:
+                if got is not want:
+                    drift.append(f"{key[0]}/{key[1]} {col}: got {got}, committed {want}")
+                continue
+            diff = abs(got - want)
+            max_diff = max(max_diff, diff)
+            if diff > tol:
+                drift.append(f"{key[0]}/{key[1]} {col}: got {got!r}, committed {want!r} "
+                             f"(diff {diff:.3g})")
+        for col in ("n_items", "n_personas"):
+            if row[col] != ref[col]:
+                drift.append(f"{key[0]}/{key[1]} {col}: got {row[col]}, committed {ref[col]}")
+    return max_diff, drift
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="python -m scoring.weird_axis",
+        description="Regenerate the per-country CFst cultural-distance-from-US axis "
+                    "from the frozen persona roster and compare it to the committed "
+                    f"table ({os.path.basename(FROZEN_AXIS_CSV)}).")
+    ap.add_argument("--personas-frozen", default=default_personas_frozen(),
+                    metavar="PATH", help="frozen persona roster "
+                    "(default: data/personas-frozen.jsonl, or CSB_PERSONAS_FROZEN)")
+    ap.add_argument("--game", action="append", choices=sorted(US_REFERENCE),
+                    help="restrict to this game; repeatable (default: every game "
+                         "present in the roster)")
+    ap.add_argument("--out", metavar="CSV",
+                    help="write the regenerated table here (default: print it)")
+    ap.add_argument("--check", action="store_true",
+                    help="exit non-zero when a value differs from the committed table")
+    args = ap.parse_args(argv)
+
+    if not os.path.isfile(args.personas_frozen):
+        print(f"no frozen persona roster at {args.personas_frozen}\n"
+              f"point --personas-frozen or CSB_PERSONAS_FROZEN at it.", file=sys.stderr)
+        return 1
+
+    rows = regenerate_weird_axis(args.personas_frozen, args.game)
+    print(f"personas: {args.personas_frozen}")
+    print(f"rows    : {len(rows)}\n")
+
+    if args.out:
+        with open(args.out, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=AXIS_COLUMNS)
+            w.writeheader()
+            w.writerows(rows)
+        print(f"wrote {args.out}")
+    else:
+        w = csv.DictWriter(sys.stdout, fieldnames=AXIS_COLUMNS)
+        w.writeheader()
+        w.writerows(rows)
+        print()
+
+    max_diff, drift = compare_to_frozen(rows)
+    print(f"max |recomputed - committed| CFst: {max_diff:.3g}")
+    for line in drift:
+        print(f"  drift  {line}")
+    if drift:
+        print(f"{len(drift)} row(s) differ from {FROZEN_AXIS_CSV}")
+        return 1 if args.check else 0
+    print(f"every row reproduces {os.path.basename(FROZEN_AXIS_CSV)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

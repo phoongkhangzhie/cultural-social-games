@@ -34,6 +34,7 @@ redirected with an environment variable:
 | `CSB_IVS_DIR` | Integrated Values Survey (WVS + EVS) |
 | `CSB_HERRMANN_DIR` | Herrmann, Thöni & Gächter (2008) |
 | `ROMANO_DATA_DIR` | Romano et al. (2021) |
+| `CSB_DORROUGH_DIR` | Dorrough & Glöckner (2016) |
 | `CSB_ENGEL_DIR` | Engel (2011) dictator meta-analysis |
 | `CSB_SWEEP_DIR` | banked run records (default `results/`) |
 | `CSB_METRICS_DIR` | metric CSVs, read and written (default `metrics/`) |
@@ -173,8 +174,29 @@ gradient of fidelity against cultural distance from the US.
 cd code/src && python -m scoring --analysis
 ```
 
-`python -m scoring --list` shows both phases; `--only <step>` runs one step when
+`python -m scoring --list` shows every step; `--only <step>` runs one step when
 iterating on a single metric.
+
+### Regenerating the human-side anchors
+
+Three modules rebuild the human anchors the scorers carry as frozen constants.
+They read a published dataset or the frozen persona roster rather than the banked
+records, so they sit outside both phases above and run on their own:
+
+```bash
+cd code/src
+python -m scoring.weird_axis        # the CFst cultural-distance axis, diffed against the frozen table
+python -m scoring.romano_audit      # the Romano in-group premium per country
+python -m scoring.dorrough_audit    # the Dorrough expectation and behaviour anchors
+```
+
+Each takes `--help`. `weird_axis` reads the roster named by `--personas-frozen`
+(or `CSB_PERSONAS_FROZEN`, default `data/personas-frozen.jsonl`), writes the
+regenerated table with `--out` and exits non-zero under `--check` if any value
+differs from `scoring/data/weird_axis_frozen.csv`. The two audits take
+`--data-dir` (or the dataset variables above), run their guards against the
+published values, and write their table with `--out`. They are also reachable as
+`python -m scoring --only <step>`.
 
 Paths resolve from the repo root, so a clone works from any directory and under
 any name. Override either root when the data lives elsewhere:

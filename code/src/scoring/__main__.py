@@ -18,6 +18,12 @@ scores: the random baseline and which models clear it, split-half reliability
 and bootstrap CIs, the Glass's Delta / lnVR distributional comparison, and the
 WEIRD cultural-distance gradient.
 
+A third group, the provenance tools, rebuilds the human-side anchors the scorers
+carry as frozen constants: each one reads a published dataset or the frozen
+persona roster, not the banked records, and is reached only through
+--only <step>, so neither the score pipeline nor --analysis recomputes a frozen
+artifact.
+
 Inputs and outputs resolve through `scoring.paths` (override with CSB_SWEEP_DIR /
 CSB_METRICS_DIR). Use --only to run a single step when iterating on one metric,
 and --list to see the steps without running them.
@@ -55,6 +61,16 @@ ANALYSIS_STEPS = [
 ]
 
 
+# Rebuild the human-side anchors from their sources. Each reads a published
+# dataset or the frozen persona roster and prints what it reproduces; each takes
+# its own flags, so it is run directly or through --only.
+PROVENANCE_STEPS = [
+    ("weird_axis",     "regenerate the CFst cultural-distance axis and diff it against the frozen table"),
+    ("romano_audit",   "rebuild the Romano in-group premium from the released data"),
+    ("dorrough_audit", "rebuild the Dorrough expectation anchors from the released data"),
+]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m scoring", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -71,14 +87,28 @@ def main(argv=None) -> int:
         print("\nanalysis (--analysis):")
         for name, blurb in ANALYSIS_STEPS:
             print(f"  {name:32} {blurb}")
+        print("\nprovenance (--only STEP, never part of a pipeline run):")
+        for name, blurb in PROVENANCE_STEPS:
+            print(f"  {name:32} {blurb}")
         return 0
 
     steps = STEPS + (ANALYSIS_STEPS if args.analysis else [])
+    provenance = {name for name, _b in PROVENANCE_STEPS}
     if args.only:
-        steps = [s for s in STEPS + ANALYSIS_STEPS if s[0] == args.only]
+        steps = [s for s in STEPS + ANALYSIS_STEPS + PROVENANCE_STEPS if s[0] == args.only]
         if not steps:
             print(f"unknown step {args.only!r}; use --list", file=sys.stderr)
             return 2
+
+    if all(name in provenance for name, _b in steps):
+        for name, blurb in steps:
+            print(f"{name} -- {blurb}", flush=True)
+            sys.argv = [name]
+            try:
+                runpy.run_module(f"scoring.{name}", run_name="__main__")
+            except SystemExit as exc:
+                return int(exc.code or 0)
+        return 0
 
     if not SWEEP_DIR.exists():
         print(f"no banked records at {SWEEP_DIR}\n"
