@@ -155,42 +155,5 @@ def rescue_file(path: str, cfg: Optional[CoopGameConfig] = None) -> dict:
     }
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(
-        description="Report before/after valid-record counts for the lenient "
-                    "score-time recovery pass, per cooperation-game jsonl file.")
-    ap.add_argument("--runs-dir", default="runs")
-    ap.add_argument("--model", nargs="*", default=None,
-                    help="restrict to filenames containing any of these substrings "
-                         "(e.g. --model gemma-3-1b qwen3-0.6b); default: all files.")
-    args = ap.parse_args()
-
-    paths = sorted(
-        set(glob.glob(os.path.join(args.runs_dir, "parochialism_*.jsonl")))
-        | set(glob.glob(os.path.join(args.runs_dir, "stereotype_recall_*.jsonl")))
-    )
-    paths = [p for p in paths if not p.endswith(".personas.jsonl")]
-    if args.model:
-        paths = [p for p in paths if any(m in os.path.basename(p) for m in args.model)]
-
-    tot_n = tot_before = tot_after = 0
-    for p in paths:
-        stats = rescue_file(p)
-        tot_n += stats["n"]
-        tot_before += stats["before_ok"]
-        tot_after += stats["after_ok"]
-        pct_before = stats["before_ok"] / stats["n"] if stats["n"] else 0.0
-        pct_after = stats["after_ok"] / stats["n"] if stats["n"] else 0.0
-        print(f"{os.path.basename(p):55s} n={stats['n']:6d}  "
-             f"before_ok={stats['before_ok']:6d} ({pct_before:.0%})  "
-             f"after_ok={stats['after_ok']:6d} ({pct_after:.0%})  "
-             f"recovered={stats['recovered']:6d}")
-    if tot_n:
-        print(f"\n{'TOTAL':55s} n={tot_n:6d}  "
-             f"before_ok={tot_before:6d} ({tot_before/tot_n:.0%})  "
-             f"after_ok={tot_after:6d} ({tot_after/tot_n:.0%})  "
-             f"recovered={tot_after-tot_before:6d}")
 
 
-if __name__ == "__main__":
-    main()

@@ -271,37 +271,8 @@ def interaction_r(dc_model_vec, dc_human_vec) -> float:
     return float(_np.corrcoef(a, b)[0, 1])
 
 
-def f_interaction(r: float, *, r_crit: float = R_CRIT_INTERACTION,
-                  r_int: float = R_INT_FROZEN) -> float:
-    """Facet value. Guard 2: negative r -> 0. Gate: r < r_crit -> 0 (null band).
-    Else clip01(r / R_int) -- graded against the human half-split ceiling, not
-    perfection (constraint #3). r=NaN (variance floor) -> 0.
-
-    NOTE (red-team-integrated): a point-estimate gate cannot separate honest-null
-    from the finite-sample additive attack at single-seed. Certification requires
-    the persona-bootstrap CI LOWER bound to clear r_crit; uncertified models must
-    ABSTAIN (report the 3-facet score), not be annihilated. See the facet doc."""
-    if not math.isfinite(r) or r < 0 or r < r_crit:
-        return 0.0
-    return clip01(r / r_int)
 
 
-def f_order_facet(model_col_means, human_col_means) -> float:
-    """CONTENT facet for attack #1 (receiver-ordering blindness): the 3 scored facets
-    (ICC, beta, D) are permutation-invariant to receiver labels, so a strong human-sized
-    coupled gradient pointed at the WRONG nations scores identically to the human one.
-    f_order = clip01(Pearson(model receiver col-means, human receiver col-means)) folds
-    into the geom-core to crush anti-human orderings to 0. Distinct from the excluded
-    f_wrong (well-powered: the col-mean vector is a reliable 6-point content signal).
-    NOTE: adopting f_order changes the LOCKED facet set -> requires human-go, and re-freezes
-    CEIL_HH to CEIL_HH_HARDENED_PLUS_FORDER (0.9322)."""
-    import numpy as _np
-    a = _np.asarray(model_col_means, float); b = _np.asarray(human_col_means, float)
-    if a.size < 3 or b.size != a.size or not (_np.isfinite(a).all() and _np.isfinite(b).all()):
-        return 0.0
-    if a.std() == 0 or b.std() == 0:
-        return 0.0
-    return clip01(float(_np.corrcoef(a, b)[0, 1]))
 
 
 # --------------------------------------------------------------------------- #

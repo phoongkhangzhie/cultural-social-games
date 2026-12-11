@@ -53,9 +53,6 @@ def _per_pool_type_vectors(profiles) -> dict[str, np.ndarray]:
     return out
 
 
-def _ci(fit, name, z=1.96) -> tuple[float, float]:
-    c = fit.get(name); se = float(fit.se[fit.names.index(name)])
-    return c - z * se, c + z * se
 
 
 def _ap_rho_bootstrap(sim, human_ap, common, n=1000, seed=0) -> tuple[float, float]:

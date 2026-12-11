@@ -144,127 +144,18 @@ def pp_by_pool(df: pd.DataFrame) -> pd.Series:
     return p.groupby("city")["punishment"].mean()
 
 
-def type_mix_by_pool(df: pd.DataFrame, seed: int = 0) -> dict[str, dict[str, float]]:
-    """Per-city N/F/AF punisher-type shares from the Bruhin-proxy classification.
-
-    Returns {city: {''N'': float, ''F'': float, ''AF'': float}} where the three
-    shares sum to 1.0. Uses fit_type_mixture internally; inherits its caveat that
-    the proxy over-assigns AF relative to Bruhin's decision-level mixture.
-
-    The per-pool distribution is what matters for R4 (cross-pool heterogeneity
-    in punisher composition); the global proportions are already reported in validate().
-    """
-    mix = fit_type_mixture(df, seed=seed)
-    profiles = mix["profiles"]
-    result: dict[str, dict[str, float]] = {}
-    for city, g in profiles.groupby("city"):
-        vc = g["type"].value_counts(normalize=True)
-        result[str(city)] = {t: float(vc.get(t, 0.0)) for t in ("N", "F", "AF")}
-    return result
 
 
-def pool_profile(df: pd.DataFrame, seed: int = 0) -> dict[str, dict[str, float]]:
-    """Assemble the per-culture behavioral profile vector for each city.
-
-    Each city''s profile contains:
-      c_N     : mean N-condition contribution (baseline cooperation level)
-      c_P     : mean P-condition contribution (cooperation under punishment threat)
-      delta   : c_P − c_N (treatment lift; can be negative)
-      ap_rate : mean antisocial punishment rate (punishment on non-negative deviations)
-      pp_rate : mean prosocial punishment rate (punishment on negative deviations)
-      pi_N    : share of Never-punishers
-      pi_F    : share of Free-rider-only punishers
-      pi_AF   : share of Anti-social+Free-rider punishers
-
-    DELIBERATELY EXCLUDED: rule-of-law (ruleoflaw) and civic — these are society-level
-    Tobit predictors, not within-pool behavioral outcomes. Including them would conflate
-    the structural predictor with the behavioral target and make the profile fidelity
-    sensitive to the survey-predictor assignment rather than LLM behavior.
-
-    Pools with missing N or P data are silently excluded (caller should check coverage).
-    """
-    cN_s = pool_contribution(df, "N")
-    cP_s = pool_contribution(df, "P")
-    ap_s = ap_by_pool(df)
-    pp_s = pp_by_pool(df)
-    type_s = type_mix_by_pool(df, seed=seed)
-
-    common = sorted(set(cN_s.index) & set(cP_s.index) & set(ap_s.index)
-                    & set(pp_s.index) & set(type_s.keys()))
-    result: dict[str, dict[str, float]] = {}
-    for city in common:
-        cn = float(cN_s[city])
-        cp = float(cP_s[city])
-        result[city] = {
-            "c_N":    cn,
-            "c_P":    cp,
-            "delta":  cp - cn,
-            "ap_rate": float(ap_s[city]),
-            "pp_rate": float(pp_s[city]),
-            "pi_N":   type_s[city]["N"],
-            "pi_F":   type_s[city]["F"],
-            "pi_AF":  type_s[city]["AF"],
-        }
-    return result
 
 
-def spans(df: pd.DataFrame) -> dict[str, float]:
-    """Cross-pool span (max-min of pool means) per condition."""
-    cP, cN = pool_contribution(df, "P"), pool_contribution(df, "N")
-    return {"P": cP.max() - cP.min(), "N": cN.max() - cN.min()}
 
 
-def normalized_cooperation(df: pd.DataFrame) -> dict[str, float]:
-    """Most/least cooperative pool as % of endowment, and their ratio (P)."""
-    cP = pool_contribution(df, "P")
-    return {"max_pct": 100 * cP.max() / 20, "min_pct": 100 * cP.min() / 20,
-            "ratio": cP.max() / cP.min()}
 
 
-def correlations(df: pd.DataFrame) -> dict[str, float]:
-    """The §5 cross-society Spearman correlations (n=16 pools)."""
-    ap = ap_by_pool(df)
-    cP = pool_contribution(df, "P").reindex(ap.index)
-    cN = pool_contribution(df, "N").reindex(ap.index)
-    rel_increase = (cP - cN) / cN                       # relative, per ARTICLE.do L412
-    c1P = (_subject_periods(df).query("p == 'P-experiment' and period == 1")
-           .groupby("city")["contribution"].mean().reindex(ap.index))
-    return {
-        "ap_vs_contribution": spearmanr(ap, cP).statistic,
-        "ap_vs_relative_increase": spearmanr(ap, rel_increase).statistic,
-        "period1_vs_ap": spearmanr(c1P, ap).statistic,
-    }
 
 
-def kruskal_pools(df: pd.DataFrame, condition: str) -> tuple[float, float, int]:
-    """Kruskal-Wallis of contribution across pools; unit = matching group mean."""
-    cond = {"P": "P-experiment", "N": "N-experiment"}[condition]
-    sp = _subject_periods(df)
-    unit = (sp[sp["p"] == cond]
-            .groupby(["city", "mgroupid"], observed=True)["contribution"].mean()
-            .reset_index())
-    groups = [g.values for _, g in unit.groupby("city", observed=True)["contribution"]]
-    h, p = kruskal(*groups)
-    return h, p, len(groups)
 
 
-def wilcoxon_pn(df: pd.DataFrame) -> tuple[int, int]:
-    """Per-pool Wilcoxon signed-rank of P vs N cooperation; count significant pools.
-
-    Paired by subject, collapsed to matching-group means, two-sided normal-approx
-    (matches Stata ``signrank``). Returns (n_significant, n_pools).
-    """
-    sp = _subject_periods(df)[["p", "subjectid", "period", "city", "mgroupid", "contribution"]]
-    n = sp[sp["p"] == "N-experiment"].rename(columns={"contribution": "cN"})
-    p = sp[sp["p"] == "P-experiment"].rename(columns={"contribution": "cP"})
-    paired = p.merge(n[["subjectid", "period", "cN"]], on=["subjectid", "period"])
-    unit = paired.groupby(["city", "mgroupid"])[["cN", "cP"]].mean().reset_index()
-
-    n_sig = 0
-    for _, g in unit.groupby("city"):
-        _, pval = wilcoxon(g["cN"], g["cP"], mode="approx", correction=False)
-        n_sig += pval < 0.05
-    return n_sig, unit["city"].nunique()
 
 
 # --------------------------------------------------------------------------- #
@@ -404,138 +295,19 @@ def _numerical_hessian(theta, X, y, low, high, eps=1e-5):
 # --------------------------------------------------------------------------- #
 # Table 1: cooperation ~ punishment, OLS at the group level (cluster-robust)
 # --------------------------------------------------------------------------- #
-def table1(df: pd.DataFrame) -> TobitFit:
-    """OLS of later cooperation on period-1 contribution and the two punishment
-    types, one observation per partner-group, clustered on ``mgroupid``
-    (ARTICLE.do L260-274). Reuses TobitFit purely as a coef/se container.
-    """
-    p = df[df["p"] == "P-experiment"]
-    sp = _subject_periods(p)
-    g = pd.DataFrame({
-        "c1": sp[sp["period"] == 1].groupby("groupid")["contribution"].mean(),
-        "c2to10": sp[sp["period"] >= 2].groupby("groupid")["contribution"].mean(),
-        "punnegdev": p.groupby("groupid")["punnegdev"].mean(),
-        "punnonnegdev": p.groupby("groupid")["punnonnegdev"].mean(),
-        "mgroupid": p.groupby("groupid")["mgroupid"].first(),
-    }).dropna()
-
-    names = ["_cons", "c1", "punnegdev", "punnonnegdev"]
-    X = np.column_stack([np.ones(len(g))] + [g[c].to_numpy(float) for c in names[1:]])
-    coef, se = _ols_cluster(g["c2to10"].to_numpy(float), X, g["mgroupid"].to_numpy())
-    return TobitFit(names, coef, se, n=len(g), n_clusters=g["mgroupid"].nunique())
 
 
-def _ols_cluster(y, X, clusters):
-    """OLS with cluster-robust SEs (Stata ``reg, cluster()`` small-sample factor)."""
-    xtx_inv = np.linalg.inv(X.T @ X)
-    beta = xtx_inv @ X.T @ y
-    resid = y - X @ beta
-
-    meat = np.zeros((X.shape[1],) * 2)
-    for c in np.unique(clusters):
-        xe = X[clusters == c].T @ resid[clusters == c]
-        meat += np.outer(xe, xe)
-
-    n, k = X.shape
-    g_n = len(np.unique(clusters))
-    correction = (g_n / (g_n - 1)) * ((n - 1) / (n - k))
-    cov = correction * xtx_inv @ meat @ xtx_inv
-    return beta, np.sqrt(np.diag(cov))
 
 
 # --------------------------------------------------------------------------- #
 # Split-half noise floor (decision-register item 45) — sets the gate threshold
 # --------------------------------------------------------------------------- #
-def _random_halves(units: pd.DataFrame, rng) -> tuple[set, set]:
-    """Split matching groups into two halves, balanced within each pool."""
-    half_a = set()
-    for _, g in units.groupby("city"):
-        half_a.update(g["mgroupid"].sample(frac=0.5, random_state=rng.integers(2**31)))
-    return half_a, set(units["mgroupid"]) - half_a
 
 
-def split_half_ordering(df: pd.DataFrame, n_splits: int = 500, seed: int = 0) -> dict:
-    """Test-retest reliability of the AP pool-ordering across random mgroupid splits.
-
-    For each split, AP is recomputed on each half and the two 16-pool orderings
-    are Spearman-correlated. This is the human noise floor: the simulation cannot
-    be expected to match the human ordering better than the human data matches
-    itself. ``ceiling`` is the maximum sim↔human Spearman a *perfectly reliable*
-    simulation could reach, = sqrt(full-length reliability) (attenuation bound).
-    """
-    asoc = df[(df["p"] == "P-experiment") & (~df["negdev"])][["city", "mgroupid", "punishment"]]
-    units = asoc[["city", "mgroupid"]].drop_duplicates()
-    rng = np.random.default_rng(seed)
-
-    rhos = []
-    for _ in range(n_splits):
-        a, b = _random_halves(units, rng)
-        ap_a = asoc[asoc["mgroupid"].isin(a)].groupby("city")["punishment"].mean()
-        ap_b = asoc[asoc["mgroupid"].isin(b)].groupby("city")["punishment"].mean()
-        idx = ap_a.index.intersection(ap_b.index)
-        rhos.append(spearmanr(ap_a[idx], ap_b[idx]).statistic)
-
-    rhos = np.array(rhos)
-    reliability = 2 * rhos.mean() / (1 + rhos.mean())          # Spearman-Brown
-    return {
-        "spearman_median": float(np.median(rhos)),
-        "spearman_p05": float(np.percentile(rhos, 5)),
-        "spearman_p95": float(np.percentile(rhos, 95)),
-        "reliability_full": float(reliability),
-        "ceiling": float(np.sqrt(reliability)),
-    }
 
 
-def split_half_slope(df: pd.DataFrame, predictor: str = "civic",
-                     n_splits: int = 50, seed: int = 0) -> dict:
-    """Stability of the antisocial-punishment slope on half-samples.
-
-    Reports the distribution of the Tobit slope estimated on random halves (a
-    subsampling spread), to inform the pre-registered TOST equivalence margin.
-    The complementary-half *correlation* is deliberately not reported — it is
-    mechanically negative for complementary partitions of a fixed sample.
-    """
-    units = df[(df["p"] == "P-experiment") & (~df["negdev"])][["city", "mgroupid"]].drop_duplicates()
-    rng = np.random.default_rng(seed)
-
-    slopes = []
-    for _ in range(n_splits):
-        for half in _random_halves(units, rng):
-            slopes.append(tobit(df[df["mgroupid"].isin(half)], [predictor]).get(predictor))
-
-    slopes = np.array(slopes)
-    full = tobit(df, [predictor])
-    return {
-        "half_mean": float(slopes.mean()),
-        "half_sd": float(slopes.std()),
-        "half_p05": float(np.percentile(slopes, 5)),
-        "half_p95": float(np.percentile(slopes, 95)),
-        "full_slope": full.get(predictor),
-        "full_se": float(full.se[full.names.index(predictor)]),
-    }
 
 
-def same_country_floor(df: pd.DataFrame, pair=("Zurich", "St. Gallen")) -> dict:
-    """Within-country AP gap: the floor on what country-level values can explain.
-
-    The two Swiss pools share country-level civic and rule-of-law scores, so any
-    AP difference between them is, by construction, unexplainable by a country-
-    level predictor — an empirical lower bound on irreducible residual variation.
-    """
-    ap = ap_by_pool(df)
-    civic = df.groupby("city")["civic"].first()
-    rol = df.groupby("city")["ruleoflaw"].first()
-    gap = abs(ap[pair[0]] - ap[pair[1]])
-    ap_range = ap.max() - ap.min()
-    return {
-        "pair": pair,
-        "ap": {c: float(ap[c]) for c in pair},
-        "predictors_identical": bool(civic[pair[0]] == civic[pair[1]]
-                                     and rol[pair[0]] == rol[pair[1]]),
-        "ap_gap": float(gap),
-        "ap_range": float(ap_range),
-        "gap_pct_of_range": float(100 * gap / ap_range),
-    }
 
 
 # --------------------------------------------------------------------------- #
@@ -631,91 +403,7 @@ def _gaussian_mixture_em(x, k=3, iters=200, seed=0):
 # --------------------------------------------------------------------------- #
 # Guards: published figures, asserted so the pipeline fails loudly if it drifts
 # --------------------------------------------------------------------------- #
-def run_guards(df: pd.DataFrame) -> None:
-    """Assert the audit-verified numbers; raise AssertionError on any drift."""
-    def close(label, got, want, tol):
-        assert abs(got - want) <= tol, f"{label}: got {got:.4f}, expected {want} (±{tol})"
-        print(f"  ok  {label:<34} {got:.3f}  (paper {want})")
-
-    print("Descriptive / correlation guards")
-    ap = ap_by_pool(df)
-    close("AP min (Boston)", ap.iloc[0], 0.081, 0.01)
-    close("AP max (Muscat)", ap.iloc[-1], 1.199, 0.01)
-    cP = pool_contribution(df, "P")
-    close("contribution P min", cP.min(), 5.70, 0.05)
-    close("contribution P max", cP.max(), 17.98, 0.05)
-    s = spans(df)
-    close("span P", s["P"], 12.3, 0.1)
-    close("span N", s["N"], 6.6, 0.1)
-    nrm = normalized_cooperation(df)
-    close("normalized ratio", nrm["ratio"], 3.1, 0.1)
-    civ = df.groupby("city")["civic"].first()
-    close("civic mean", civ.mean(), 8.53, 0.01)
-    cor = correlations(df)
-    close("rho AP~contribution", cor["ap_vs_contribution"], -0.90, 0.01)
-    close("rho AP~rel.increase", cor["ap_vs_relative_increase"], -0.76, 0.01)
-    close("rho period1~AP", cor["period1_vs_ap"], -0.78, 0.01)
-
-    print("Nonparametric test guards (unit = mgroupid)")
-    for cond, want in [("P", 113.1), ("N", 46.5)]:
-        h, _, _ = kruskal_pools(df, cond)
-        close(f"Kruskal-Wallis {cond}", h, want, 0.2)
-    n_sig, _ = wilcoxon_pn(df)
-    assert n_sig == 11, f"Wilcoxon P>N: got {n_sig}/16, expected 11/16"
-    print(f"  ok  {'Wilcoxon P>N significant':<34} {n_sig}/16  (paper 11/16)")
-
-    print("Table 2 interval-regression guards (antisocial punishment)")
-    close("Tobit civic (alone)", tobit(df, ["civic"]).get("civic"), -1.09, 0.02)
-    close("Tobit ruleoflaw (alone)", tobit(df, ["ruleoflaw"]).get("ruleoflaw"), -0.64, 0.02)
-    fit_both = tobit(df, ["ruleoflaw", "civic"])
-    close("Tobit civic (with RoL)", fit_both.get("civic"), -0.74, 0.02)
-    assert fit_both.n == 19850, f"antisocial N: got {fit_both.n}, expected 19850"
-    print(f"  ok  {'antisocial dyad N':<34} {fit_both.n}  (paper 19850)")
-
-    print("Table 1 guards (cooperation ~ punishment, group-level OLS)")
-    t1 = table1(df)
-    close("OLS period-1 contribution", t1.get("c1"), 0.78, 0.02)
-    close("OLS free-riding punishment", t1.get("punnegdev"), 0.52, 0.02)
-    close("OLS antisocial punishment", t1.get("punnonnegdev"), -2.25, 0.02)
-    assert t1.n == 273, f"Table 1 N groups: got {t1.n}, expected 273"
-    print(f"  ok  {'group N (contrib variation)':<34} {t1.n}  (paper 273)")
-    print("All guards passed.\n")
 
 
-def main() -> None:
-    df = load()
-    print(f"Loaded {len(df):,} dyad-rows | {df['subjectid'].nunique()} subjects "
-          f"| {df['city'].nunique()} pools\n")
-    run_guards(df)
-
-    print("AP ordering (human validation target):")
-    for city, val in ap_by_pool(df).items():
-        print(f"  {city:<18} {val:.3f}")
-
-    print("\nTable 2 — antisocial punishment, predictors + RoL:")
-    print(tobit(df, ["ruleoflaw", "civic"]).summary().loc[["ruleoflaw", "civic"]])
-
-    print("\nSplit-half noise floor (item 45 — sets the gate threshold):")
-    order = split_half_ordering(df)
-    print(f"  AP ordering: split-half Spearman median {order['spearman_median']:.3f} "
-          f"(5-95% [{order['spearman_p05']:.2f}, {order['spearman_p95']:.2f}])")
-    print(f"    full-length reliability {order['reliability_full']:.3f} "
-          f"-> sim~human ordering ceiling ~{order['ceiling']:.3f} (can't gate above this)")
-    slope = split_half_slope(df)
-    print(f"  slope (civic): half-sample mean {slope['half_mean']:.3f}, SD {slope['half_sd']:.3f} "
-          f"(full {slope['full_slope']:.3f}, cluster-SE {slope['full_se']:.3f})")
-    floor = same_country_floor(df)
-    print(f"  Zurich/St.Gallen (identical predictors={floor['predictors_identical']}): "
-          f"AP gap {floor['ap_gap']:.3f} = {floor['gap_pct_of_range']:.1f}% of range "
-          f"-> country-level values can explain ~{100 - floor['gap_pct_of_range']:.0f}% of the AP spread")
-
-    print("\nPunisher-type mixture (proxy for Bruhin 2020; structure only):")
-    mix = fit_type_mixture(df)
-    for t in ["N", "F", "AF"]:
-        print(f"  {t:<3} {mix['proportions'][t]*100:5.1f}%")
-    print(f"  Bruhin target: N 17.7%  F 52.0%  AF 30.3%")
-    print(f"  per-pool rho(pi_AF, AP) = {mix['af_vs_ap_rho']:+.3f}  (must be > 0)")
 
 
-if __name__ == "__main__":
-    main()

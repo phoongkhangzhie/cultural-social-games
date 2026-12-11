@@ -233,21 +233,5 @@ def run_guards(nat_par: pd.DataFrame, supp_fig1: pd.DataFrame, cd: pd.DataFrame)
     return premium
 
 
-def main() -> None:
-    nat_par = load_nat_par()
-    supp_fig1 = load_supp_fig1()
-    cd = load_cultural_distance()
-    print(f"Loaded {nat_par['id'].nunique()} respondents across "
-          f"{nat_par['Country'].nunique()} nations\n")
-    premium = run_guards(nat_par, supp_fig1, cd)
-
-    print("Project parochialism-nation Romano anchors:")
-    from personas.codebook import parochialism_nations
-    for nation in parochialism_nations():
-        status = anchor_status(nation)
-        val = romano_anchor_premium(nation, premium)
-        print(f"  {nation:<16} {status:<12} premium={val}")
 
 
-if __name__ == "__main__":
-    main()

@@ -223,27 +223,8 @@ def _redraw_value(records, rng, draw):
     return records
 
 
-def build_cache(herr, paro, ster) -> dict:
-    """Same shape null_defense.extract_model returns; reuses its _extract_* verbatim."""
-    return {
-        "herrmann": nd._extract_herrmann(herr),
-        "romano": nd._extract_romano(paro),
-        "dorrough": nd._extract_dorrough(ster),
-    }
 
 
-def score_random(cache: dict) -> dict:
-    """Single-seed full points + persona bootstrap CI (kept for callers/tests)."""
-    full = {
-        "herrmann": nd.herrmann_full(cache["herrmann"]),
-        "romano": nd.romano_full(cache["romano"]),
-        "dorrough": nd.dorrough_full(cache["dorrough"]),
-    }
-    ci = {}
-    for game, _col in nd.GAMES:
-        boots = nd.bootstrap_scores("random-uniform", cache, game, B=N_BOOT, seed=BOOT_SEED)
-        ci[game] = nd._ci(boots)
-    return {"full": full, "ci": ci}
 
 
 def _pooled_ci(pool, seed_points):

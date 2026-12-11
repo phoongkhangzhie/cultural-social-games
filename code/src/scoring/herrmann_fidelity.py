@@ -123,19 +123,6 @@ def _clip01(x: float) -> float:
     return max(0.0, min(1.0, x))
 
 
-def geom_mean_facets(*facets: float) -> float:
-    """Geometric mean of the given facets (conjunctive AND). Any non-finite facet -> nan;
-    any facet <= 0 -> 0.0 (a floored/hollow facet correctly zeroes the product). Used for the
-    Pass-2 item-9 hfs_no_asym sensitivity column (geom-mean of f_ap, f_coop, f_lvl WITHOUT f_asym),
-    so the #1 rank's dependence on f_asym is visible."""
-    if not facets or any(not math.isfinite(v) for v in facets):
-        return float("nan")
-    if any(v <= 0 for v in facets):
-        return 0.0
-    prod = 1.0
-    for v in facets:
-        prod *= v
-    return prod ** (1.0 / len(facets))
 
 
 def _sym_logratio(x: float, anchor: float) -> float:

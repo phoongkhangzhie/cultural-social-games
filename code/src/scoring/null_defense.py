@@ -407,8 +407,6 @@ def score_dorrough(sel_personas: dict, endow: float, w_B: int = 1000, w_seed: in
 # =============================================================================== #
 # resample helpers
 # =============================================================================== #
-def _subset_herrmann(pools: dict, sel_idx: dict) -> dict:
-    return {city: [pools[city][i] for i in idxs] for city, idxs in sel_idx.items()}
 
 
 def herrmann_full(cache_h: dict) -> float:

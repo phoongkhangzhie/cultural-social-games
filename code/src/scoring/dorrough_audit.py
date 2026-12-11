@@ -270,14 +270,5 @@ def run_guards(df: pd.DataFrame) -> pd.DataFrame:
     return table
 
 
-def main() -> None:
-    df = load()
-    print(f"Loaded {df['subject'].nunique()} subjects x {df['giveto'].nunique()} "
-          f"partner nations ({len(df)} rows)\n")
-    table = run_guards(df)
-    print("Per-nation E_human / B_human:")
-    print(table.to_string(index=False))
 
 
-if __name__ == "__main__":
-    main()
