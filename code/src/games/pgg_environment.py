@@ -1,4 +1,4 @@
-"""Herrmann-faithful repeated-PGG environment (methodology/hfs-validation-pre-registration.md §2).
+"""Herrmann-faithful repeated-PGG environment.
 
 Fixed groups of N=4, 10 rounds, both N (no-punishment) and P (punishment) conditions over
 the SAME groups, anonymous punishment totals, label-free personas. Display labels are
@@ -24,7 +24,7 @@ from typing import Optional
 from personas.render import render_seed
 from llm.game import GameConfig, DEFAULT_GAME, Observation, MemberView
 from llm.parse import parse_response, OK
-from llm.run_single_shot import _safe_cid   # sanitises custom_ids to ^[a-zA-Z0-9_-]{1,64}$
+from personas.build import _safe_cid   # sanitises custom_ids to ^[a-zA-Z0-9_-]{1,64}$
 from . import pgg_prompt as P
 
 _LABELS = ["Player A", "Player B", "Player C", "Player D"]
@@ -416,7 +416,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
                 # on a failed parse) -- runs are expensive (model x nation x arm), and
                 # discarding the raw text on a successful parse is exactly what forces a
                 # re-run for any downstream analysis this record didn't anticipate. Logging
-                # directive 2026-07-13 (Khang, via the coordinator); see cooperation/records.py
+                # directive 2026-07-13 (Khang, via the coordinator); see games/records.py
                 # for the same discipline applied to the NEW partner-identity game.
                 a._c, a._outcome = c, outcome
                 a._scored_c = c if outcome == OK else None   # SCORED value: null on any non-OK, never a fake 0

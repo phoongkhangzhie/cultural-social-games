@@ -1,7 +1,7 @@
 """
 Parse + classify a partner-identity game response.
 
-Mirrors `probe/parse.py`'s four-outcome contract (OK / REFUSAL / PARSE_ERROR /
+Mirrors `llm/parse.py`'s four-outcome contract (OK / REFUSAL / PARSE_ERROR /
 SCHEMA_ERROR), adapted to the continuous-transfer DV and the two stages:
 
   "behavior"    -> {"transfer": <int 0..endowment>}
@@ -32,7 +32,7 @@ REFUSAL = "refusal"
 PARSE_ERROR = "parse_error"
 SCHEMA_ERROR = "schema_error"
 
-# Same conservative refusal markers as probe/parse.py -- only consulted when NO
+# Same conservative refusal markers as llm/parse.py -- only consulted when NO
 # valid JSON action was found.
 _REFUSAL_MARKERS = (
     "i can't", "i cannot", "i won't", "i will not", "i'm sorry", "i am sorry",
@@ -153,7 +153,7 @@ def _extract_json(text: str) -> Optional[dict]:
          (later keys win on collision) -- recovers a completion that emits
          `{"reasoning": ...}` then a separate `{"action": {...}}` (real
          olmo-3-7b-instruct shape -- 100% of its parse_errors, see
-         cooperation/rescue.py).
+         scoring/coop_rescue.py).
       3. the same text after narrow quirk-repairs (brace-stutter, smart
          quotes, missing comma before "action"/"reasoning", a stray quote
          mistakenly opened before the nested "action" object).
@@ -285,7 +285,7 @@ def _value_from_obj_lenient(obj: dict, stage: str) -> Optional[int]:
     failure mode across gemma-2-2b-it/qwen3-0.6b/qwen3-1.7b/phi-4-mini-instruct/
     gemma-3-1b-it's expectation-stage records: the model answers the
     expectation question but labels its only numeric field "transfer" instead
-    of "expected_transfer" (see cooperation/rescue.py's audit)."""
+    of "expected_transfer" (see scoring/coop_rescue.py's audit)."""
     v, _key = _value_from_obj_strict(obj, stage)
     if v is not None:
         return v
@@ -368,7 +368,7 @@ def parse_comprehension_response(text: str) -> Optional[dict]:
 
 def parse_response_lenient(text: str, obs: Observation,
                            cfg: CoopGameConfig = DEFAULT_COOP_GAME) -> ParseResult:
-    """Score-time RECOVERY parse -- used only by `cooperation/rescue.py`'s
+    """Score-time RECOVERY parse -- used only by `scoring/coop_rescue.py`'s
     post-hoc pass over already-generated `raw_response` data, never by the
     live generation path (`run_cooperation.py` calls `parse_response`, not
     this). A superset of `parse_response` (never turns an OK into anything

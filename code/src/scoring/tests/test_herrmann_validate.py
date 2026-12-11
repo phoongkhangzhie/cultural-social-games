@@ -13,7 +13,7 @@ import pytest
 from scoring import herrmann_audit as H
 from llm.game import DEFAULT_GAME, GameConfig
 from llm.client import ModelResponse
-from llm.run_single_shot import build_personas
+from personas.build import build_personas
 from games import pgg_prompt as P
 from games.pgg_environment import run_herrmann, _LABELS
 from scoring.herrmann_rows import to_dyad_rows
@@ -211,7 +211,7 @@ def test_environment_renders_personas_label_free(monkeypatch):
 
 
 # --------------------------------------------------------------------------- #
-# Country-label factorial (experiments/value-seeding-order-label-factorial.md):
+# Country-label factorial:
 # include_label/label threading through build_fixed_groups/run_herrmann, and the
 # empty-frozenset-not-coerced-to-None guard for cell 1 (no-values).
 # --------------------------------------------------------------------------- #

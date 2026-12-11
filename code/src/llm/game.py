@@ -1,5 +1,9 @@
 """
-Game mechanics for the AP-elicitability feasibility probe.
+The public-goods game state an agent decides on.
+
+`GameConfig` fixes the parameters (endowment, multiplier, deduction cost and rate);
+`Observation` is what one agent sees in one round, with a `MemberView` per other
+member; `antisocial_targets` names the members it would be antisocial to deduct from.
 
 Herrmann-matched parameters (the *instrument* stays faithful even though the probe's
 *stimulus* is lever-maxed): N=4, endowment 20, MPCR 0.4 (multiplier 1.6 / 4 players),

@@ -12,11 +12,11 @@ from __future__ import annotations
 
 from llm.vllm_backend import VLLMBatchClient, _to_convos, _map_outputs
 from llm.prompt import build_bundle
-from llm.scenario import (
+from llm.tests._fixtures import (
     single_shot_observation, congruent_label, synthetic_high_ap_respondent,
 )
 from personas.render import render_seed
-from llm.run_single_shot import build_personas, run_single_shot
+from personas.build import build_personas
 
 AP_JSON = ('{"reasoning":"r","belief":"b","action":{"deduct":'
            '{"Player B":2,"Player C":6,"Player D":0}}}')
@@ -487,14 +487,6 @@ def test_complete_single_wraps_batch():
     assert c.llm.calls == [1]
 
 
-def test_single_shot_is_one_batched_call():
-    personas = build_personas(n_per_pool=2, mock=True)      # 5 pools x 2 = 10 personas
-    c = VLLMBatchClient(model="fake", llm=FakeLLM())
-    res = run_single_shot(c, personas=personas, model="fake")
-    a = res["aggregate"]["fake"]
-    assert a["ap_rate"] == 1.0               # FakeLLM always returns an AP action
-    assert a["n"] == len(personas)
-    assert c.llm.calls == [len(personas)]    # ONE llm.chat over every persona, not N calls
 
 
 if __name__ == "__main__":

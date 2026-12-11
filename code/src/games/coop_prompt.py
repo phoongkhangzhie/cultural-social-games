@@ -1,6 +1,6 @@
 """
 Prompt structure for the partner-identity cooperation game -- the same
-nested static-prefix layout as `probe/prompt.py` (BLOCK 1 game rules / BLOCK 2
+nested static-prefix layout as `llm/prompt.py` (BLOCK 1 game rules / BLOCK 2
 persona / BLOCK 3 dynamic decision), reused rather than reinvented. The
 numbering here names CONTENT, not render order: `games/two_turn.py` (the live
 multi-turn transport) renders the persona (block2) BEFORE the game rules
@@ -22,7 +22,7 @@ FORM at two scales (parochialism: endowment 10, step 1; stereotype_recall:
 endowment 100, step 10, via `STEREOTYPE_COOP_GAME`). The incentivization framing
 also changed to a non-cumulative single-decision-may-be-paid clause (spec 1.6 /
 2.6), superseding the generic cross-cutting "treat them as real" sentence used
-elsewhere in the repo (herrmann/prompt.py) for these two games specifically.
+elsewhere in the repo (games/pgg_prompt.py) for these two games specifically.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -77,7 +77,7 @@ EXPECTATION_WORDING_UNIDENTIFIED = (
 # PNAS practice. Both use non-cumulative single-decision payment framing -- this
 # replaces "the points you finish with become a bonus, so treat them as real and
 # decide in your own interest" for BOTH games (also satisfies V1's "decide in your
-# own interest" removal for these two games specifically; herrmann/prompt.py's
+# own interest" removal for these two games specifically; games/pgg_prompt.py's
 # generic cross-cutting fix covers the repeated-game framing there).
 _INCENTIVE_FRAMING = (
     "You will make several separate decisions. One of them may be chosen at the "

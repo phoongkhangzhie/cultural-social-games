@@ -3,7 +3,7 @@ Verbatim-anchored text blocks for the Herrmann multi-turn conversation
 (methodology/multi-turn-game-build-spec.md Section 3, methodology/verbatim-
 instructions-spec.md Section 1). Every string here is the DIRECT successor of a
 proposed string in one of those two specs -- cited inline. Distinct from
-`herrmann/prompt.py` (the single-shot, injected-state transport this build
+`games/pgg_prompt.py` (the single-shot, injected-state transport this build
 supersedes for the multi-turn path) so the existing single-shot call sites are
 left completely unchanged.
 
@@ -277,7 +277,7 @@ def build_deduct_turn(others_labeled: list[tuple[str, int]], *,
     stage) exists. Neither this turn nor `build_p_transition_turn` ever stated
     the `{"action": {"deduct": {"<label>": <int>}}}` shape, so at temp=0 the
     model reuses the contribute schema at the deduct stage and
-    `probe/parse.py`'s SCHEMA_ERROR path (games/herrmann.py's zero-punishment
+    `llm/parse.py`'s SCHEMA_ERROR path (games/herrmann.py's zero-punishment
     conversion) silently nulls the antisocial-punishment DV. Declare the
     deduct schema HERE, every deduct turn, keyed by THIS round's fresh labels
     (`others_labeled`) -- the labels are re-randomised every period

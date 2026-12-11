@@ -55,7 +55,7 @@ from personas.sampling import student_like, national
 from runner.design import HERRMANN_N_PER_POOL_REAL, romano_full_n, dorrough_full_n
 
 # code/src/runner/freeze_personas.py -> repo root is 3 levels up (mirrors
-# probe/run_single_shot.py's own `_REPO_ROOT` pattern).
+# personas/build.py's own `_REPO_ROOT` pattern).
 _REPO_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
 
@@ -270,7 +270,7 @@ def build_frozen_list_for_game(
         drawn, report = freeze_unit(unit, pool, target_n, thin_fps, rng, predicate=predicate)
         if report.n_eligible < target_n and game == "herrmann":
             # Herrmann small-cell relaxation (Boston/Bonn), mirroring
-            # llm.run_single_shot.build_personas's age<=35 fallback -- tried
+            # personas.build.build_personas's age<=35 fallback -- tried
             # BEFORE the oversample-with-replacement path.
             drawn, report = freeze_unit(unit, pool, target_n, thin_fps, rng,
                                        predicate=student_like_35)

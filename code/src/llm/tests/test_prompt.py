@@ -13,7 +13,7 @@ from llm.prompt import (
     build_block1, build_block3, build_bundle, to_anthropic_messages, to_openai_messages,
 )
 from llm.client import MockClient
-from llm.scenario import (
+from llm.tests._fixtures import (
     synthetic_high_ap_respondent, congruent_label, single_shot_observation,
 )
 

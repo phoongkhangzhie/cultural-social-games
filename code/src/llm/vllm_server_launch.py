@@ -7,7 +7,7 @@ can be unit-tested without the other.
 
 `launch_server_for_model` (2026-07-16 RUN-CONFIG pass) is the single source of truth
 for the cluster launch: it resolves a roster model name's per-family `vllm serve`
-flags from `probe/run_config.py` (methodology/thinking-mode-policy.md) -- the SAME
+flags from `llm/run_config.py` -- the SAME
 registry `games/client.py`'s `VLLMServerClient` reads for its message-prep policy --
 so the launch flags and the client policy can never silently drift apart.
 """
@@ -45,7 +45,7 @@ def launch_server(model_path: str, *, port: int = 8000,
     "qwen3-0.6b") so `vllm serve --served-model-name <that>` registers it under
     the name the client actually requests.
 
-    `trust_remote_code` -- defaults to True, mirroring `probe/vllm_backend.py`'s
+    `trust_remote_code` -- defaults to True, mirroring `llm/vllm_backend.py`'s
     offline `VLLMBatchClient` (VLLM_TRUST_REMOTE_CODE env, default "1") -- confirmed
     load-bearing live (2026-07-16 dry-run): nemotron-3-nano-4b's custom `NemotronHForCausalLM`
     modeling code 400s `vllm serve` with "contains custom code which must be executed"
@@ -91,7 +91,7 @@ def launch_server_for_model(model_path: str, model_name: str, *, port: int = 800
                             log_path: Optional[str] = None,
                             run_config: Optional[RunConfig] = None) -> subprocess.Popen:
     """`launch_server`, but with the per-family reasoning-parser/plugin flags composed in
-    from `probe/run_config.py` -- ONE call site for "serve this roster model correctly".
+    from `llm/run_config.py` -- ONE call site for "serve this roster model correctly".
 
     `model_name` is looked up via `get_run_config` (FAIL LOUD -- ValueError -- on an
     unmapped or explicitly-dropped model, same as the registry itself; an unmapped model

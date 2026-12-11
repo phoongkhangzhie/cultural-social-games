@@ -21,12 +21,12 @@ default for the missing keys -- an incomplete table in an expensive sweep is a
 forgotten row, not a "use some default" case).
 
   * Herrmann: 14 pools (`personas.codebook.simulated_pools()`), N=4 fixed partners,
-    n_rounds=10 (`methodology/game-design-herrmann-fidelity.md`); n_per_pool config
+    n_rounds=10; n_per_pool config
     table (uniform default: 68 = 17 groups x 4, oversampled where the eligible stratum
     is smaller -- Boston/Bonn; `methodology/oversampling-hfs-landscape.md`).
     `build_herrmann_personas_full` calls `build_personas` PER POOL (its own
     `n_per_pool` is a single scalar applied uniformly across all pools passed to it --
-    `probe/run_single_shot.py:57` -- so a per-pool table needs one call per pool,
+    `personas/build.py:57` -- so a per-pool table needs one call per pool,
     concatenated) then `HerrmannGame(..., n_rounds=10)` chunks each pool's sampled
     respondents into groups of 4 internally.
   * Parochialism (Romano): self AND partner (out-nation) rosters are BOTH the Romano-16
@@ -59,7 +59,7 @@ from games.coop_design import (
     romano16_available_nations,
 )
 from games.coop_game import STEREOTYPE_COOP_GAME
-from llm.run_single_shot import build_personas
+from personas.build import build_personas
 
 NTable = Union[int, dict]
 
@@ -138,7 +138,7 @@ def build_herrmann_personas_full(*, wvs: str, evs: str, seed: int,
                                  include_label: bool = True):
     """[(persona_id, pool, Respondent), ...] across ALL pools, honoring a PER-POOL N
     table (`build_personas`'s own `n_per_pool` is a single scalar shared across every
-    pool it's given -- probe/run_single_shot.py:57 -- so a non-uniform table needs one
+    pool it's given -- personas/build.py:57 -- so a non-uniform table needs one
     call per pool, concatenated here).
 
     Reproducibility fix (2026-07-16, faithfulness-panel pass 3, BLOCKING): `seed` is
@@ -220,7 +220,7 @@ def build_paro_sample_full(*, wvs: str, evs: str, seed: int,
         drawn, report = sample_personas(resp_by_nation[n], n_target,
                                         predicate=national, rng=rng)
         if report.n_available < n_target:
-            # small-cell fallback (same discipline as probe/run_single_shot.py's Herrmann
+            # small-cell fallback (same discipline as personas/build.py's Herrmann
             # oversampling): fill with replacement rather than silently under-drawing.
             drawn, report = sample_personas(resp_by_nation[n], n_target,
                                             predicate=national, rng=rng, oversample=True)
@@ -231,7 +231,7 @@ def build_paro_sample_full(*, wvs: str, evs: str, seed: int,
             # `personas.render.render_seed`'s own docstring) -- Romano's
             # ingroup construct ("a partner from the same nation as you", main
             # p.6) and the out-nation "countries other than your own" framing
-            # (`cooperation/prompt.py`'s `_partner_clause`) are only a coherent
+            # (`games/coop_prompt.py`'s `_partner_clause`) are only a coherent
             # referent if the persona is actually TOLD its own nationality.
             # include_label=False (the pre-fix default) made "your own nation"
             # an unrealizable referent -- the persona never learned it.
@@ -444,8 +444,7 @@ def romano_full_n(*, nations: Optional[list[str]] = None) -> dict[str, int]:
     longer trades off per-seed sample size against seed count; it only varies
     WHICH respondents are drawn (the persona-subsample RNG) -- n_seeds seeds =
     n_seeds independent full samples, not n_seeds fractional slices pooling to
-    ~real_N. See methodology/seed-repetition-pre-reg.md Section 4 (rewritten).
-
+    ~real_N.
     Default `nations` = the FULL 40 IVS-seedable nations (`parochialism_nations()`,
     exactly `personas.codebook.PAROCHIALISM_SOURCES`'s 40 keys -- Panama and South
     Africa are absent from that registry, no IVS source; sums to 17,599 of Romano's

@@ -10,7 +10,7 @@ explicit RULING) -- the persona must be told its own nationality (the
 congruent self-nation cue, `personas.render.render_seed(include_label=True,
 label=None)`) for Romano's ingroup ("a partner from the same nation as you",
 main p.6) and out-nation ("countries other than your own",
-`cooperation/prompt.py`) referents to be coherent. This is a REAL behavior
+`games/coop_prompt.py`) referents to be coherent. This is a REAL behavior
 default (not just logging metadata) at the call site that actually builds
 block2 (`runner.design.build_paro_sample_full`) -- this class's own
 `include_label=True` default only keeps the LOGGED record metadata honest

@@ -132,7 +132,7 @@ def test_non_gemma_run_config_keeps_system_role():
 
 def test_content_with_reasoning_fallback_folds_when_text_empty():
     # gemma-4 family: content_with_reasoning_fallback -- empty text falls back
-    # to reasoning_content (mirrors probe/vllm_backend.py::_map_outputs and
+    # to reasoning_content (mirrors llm/vllm_backend.py::_map_outputs and
     # VLLMServerClient._parse's identical fold-in).
     llm = FakeLLM(reply="", reasoning_content='{"action": {"deduct": 1}}')
     cfg = RunConfig(family="gemma4", system_fold=True,
@@ -224,7 +224,7 @@ def test_conversation_batch_no_reasoner_is_byte_identical():
 # ---- gpt-oss harmony extraction in conversation-mode (2026-07-21, D-088) --- #
 # `complete_conversation_batch` calls `self._map_one` directly (NOT
 # `llm.vllm_backend._map_outputs`) -- it needs its OWN gpt-oss special-case,
-# mirroring the one in `probe/vllm_backend.py`. `GptOssReasoningParser.
+# mirroring the one in `llm/vllm_backend.py`. `GptOssReasoningParser.
 # extract_reasoning` unconditionally raises `NotImplementedError` in real
 # vLLM 0.19.0; a fake reasoner that does the same proves `_map_one` never
 # calls it for this family (it crashed on EVERY completion before this fix --
@@ -566,7 +566,7 @@ def test_falcon_h1r_bumps_max_tokens_in_complete_single():
 
 # ---- reasoning-parser PLUGIN extraction + threading (2026-07-19; nemotron3nano
 # no longer uses this mechanism as of 2026-07-21/D-088 -- switched to vLLM's
-# BUILT-IN "nemotron_v3" name, see probe/run_config.py's nemotron3nano notes)
+# BUILT-IN "nemotron_v3" name, see llm/run_config.py's nemotron3nano notes)
 # ---------------------------------------------------------------------------- #
 # The plugin-file mechanism itself (`_reasoning_parser_plugin_from_serve_flags`
 # + `VLLMOfflineClient` threading it into `VLLMBatchClient`) stays generically
@@ -664,7 +664,7 @@ def test_offline_client_threads_reasoning_parser_plugin_to_batch_client(monkeypa
 
 # ---- max_num_batched_tokens (2026-07-26, gemma-4-31b-it OFFLINE follow-up fix) --------- #
 # The SERVER fix (9eea4e7) added `--max-num-batched-tokens 4096` to gemma-4-31b-it's
-# `serve_flags` ONLY (probe/run_config.py's `_MODEL_SERVE_FLAG_OVERRIDES`); the offline
+# `serve_flags` ONLY (llm/run_config.py's `_MODEL_SERVE_FLAG_OVERRIDES`); the offline
 # `vllm.LLM(...)` engine never received the equivalent constructor kwarg, so gemma-4-31b-it
 # on `--backend offline` still hit the SAME `max_tokens_per_mm_item (2496) >
 # max_num_batched_tokens (2048)` scheduler-config wall. `_max_num_batched_tokens_from_serve_

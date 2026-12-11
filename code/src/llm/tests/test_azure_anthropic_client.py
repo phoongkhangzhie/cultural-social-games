@@ -1,4 +1,4 @@
-"""Hermetic tests for AzureAnthropicClient (probe/client.py) -- no live key, no network.
+"""Hermetic tests for AzureAnthropicClient (llm/client.py) -- no live key, no network.
 
 Claude models served through the SAME Azure resource as AzureOpenAIClient, via
 Anthropic's native Messages API passthrough (Khang, 2026-07-15). Covers:

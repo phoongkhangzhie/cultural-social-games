@@ -3,7 +3,7 @@ Per-family RUN-CONFIG registry for the corrected 3-game served-vLLM open-weight
 re-run (`methodology/thinking-mode-policy.md` is the source of truth this module
 encodes -- read that file first if a mapping below looks surprising).
 
-Lives in `probe/`, not `games/`, on purpose: both `probe/vllm_server_launch.py` (the
+Lives in `probe/`, not `games/`, on purpose: both `llm/vllm_server_launch.py` (the
 `vllm serve` command, this same layer) and `games/client.py` (message-prep, one layer up)
 need it -- `probe/` has no dependency on `games/`, so this keeps the registry a shared,
 dependency-direction-neutral single source of truth instead of inverting the existing
@@ -23,7 +23,7 @@ One place mapping each of the 48-model roster to its serving + message-prep poli
                            families -- no native system role).
   * `output_channel`    -- "content" (default) | "content_with_reasoning_fallback" (Group-C
                            gemma-4 risk: the answer may land in `reasoning_content` instead of
-                           `content`; mirror `probe/vllm_backend.py::_map_outputs`'s existing
+                           `content`; mirror `llm/vllm_backend.py::_map_outputs`'s existing
                            fold-in) | "final" (gpt-oss harmony: `content` IS the final channel
                            once `--reasoning-parser openai_gptoss` is set at launch -- NEVER
                            fall back to `reasoning_content`, an empty final answer is a real
@@ -341,7 +341,7 @@ def resolve_family(model_name: str) -> str:
             return family
     raise ValueError(
         f"no RUN-CONFIG family pattern matches model {model_name!r} -- add it to "
-        f"probe/run_config.py (_FAMILY_PATTERNS + ROSTER + _FAMILY_CONFIGS) before running "
+        f"llm/run_config.py (_FAMILY_PATTERNS + ROSTER + _FAMILY_CONFIGS) before running "
         f"it. Refusing to silently default (methodology/thinking-mode-policy.md has no entry "
         f"to fall back on).")
 

@@ -1,5 +1,5 @@
 """
-In-context worked-example text (methodology/multi-turn-game-build-spec.md Section 6),
+In-context worked-example text,
 appended to `games.coop_prompt.build_block1` -- this REPLACES the separate
 comprehension-check GATE (PASS 1 in `run_cooperation.py`'s single-shot driver) for
 the multi-turn transport: the correct answer is SHOWN in the rules block instead of

@@ -1,4 +1,4 @@
-"""Herrmann-faithful prompts for the repeated PGG (methodology/hfs-validation-pre-registration.md §2).
+"""Herrmann-faithful prompts for the repeated PGG.
 
 Differs from `llm.prompt` deliberately: FIXED partners with STABLE labels (not
 re-randomised), punishment feedback is an ANONYMOUS TOTAL (no per-punisher amounts),

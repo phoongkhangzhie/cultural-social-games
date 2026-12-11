@@ -24,7 +24,7 @@ turned out to have TWO distinct real root causes, NOT one:
      phi-4-mini-instruct, and a large fraction of gemma-3-1b-it's errors.
      This is NOT a markdown-fence/formatting bug (extraction already
      succeeds); it required `parse_response_lenient`'s explicit,
-     narrowly-scoped key-fallback (see cooperation/parse.py's docstring for
+     narrowly-scoped key-fallback (see games/coop_parse.py's docstring for
      why this is a deliberate, separate relaxation of the anti-conflation
      guard `parse_response` keeps).
 

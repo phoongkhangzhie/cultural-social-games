@@ -2,7 +2,7 @@
 The Client seam for multi-turn games (methodology/games-engine-architecture.md
 Section 2.4, migration Step 1).
 
-`VLLMServerClient` MOVED VERBATIM from `probe/vllm_server_client.py`
+`VLLMServerClient` MOVED VERBATIM from `games/client.py`
 (migration Step 1; the shim there has since been removed, migration Step 6 --
 `games.client` is the only import path now). New here: the `Client` Protocol
 (Section 2.4) both this client and `games/tests/scripted_client.py::ScriptedClient`
@@ -11,7 +11,7 @@ satisfy structurally.
 Real-time HTTP client for a vLLM OpenAI-compatible SERVER (`vllm serve <model>`
 / `python -m vllm.entrypoints.openai.api_server`) -- build-spec Section 1: the
 multi-turn transport talks to a running SERVER over HTTP, not the offline
-in-process `VLLMBatchClient` engine (`probe/vllm_backend.py`) and not the
+in-process `VLLMBatchClient` engine (`llm/vllm_backend.py`) and not the
 OpenAI/Azure BATCH API (a self-hosted vLLM server has no `/v1/batches`
 endpoint).
 
@@ -119,14 +119,14 @@ class VLLMServerClient:
     def _parse(self, resp) -> ModelResponse:
         choice = resp.choices[0]
         text = choice.message.content or ""
-        # output_channel policy (methodology/thinking-mode-policy.md):
+        # output_channel policy:
         #   "content"/"final" -- content IS the answer; NEVER fall back to reasoning_content
         #   even if empty -- an empty final answer is a real failure to surface (this matters
         #   most for gpt-oss's harmony final channel: silently substituting the analysis text
         #   would mislabel chain-of-thought as the model's actual decision).
         #   "content_with_reasoning_fallback" -- Group-C risk (gemma-4): the answer can land
         #   in reasoning_content instead of content under a reasoning-parser; mirrors the
-        #   existing fold-in in probe/vllm_backend.py::_map_outputs.
+        #   existing fold-in in llm/vllm_backend.py::_map_outputs.
         if not text and self.run_config.output_channel == "content_with_reasoning_fallback":
             reasoning = getattr(choice.message, "reasoning_content", None)
             if reasoning:
@@ -214,7 +214,7 @@ def _max_num_batched_tokens_from_serve_flags(cfg: RunConfig) -> "int | None":
     `vllm.LLM(...)` takes the same knob as a constructor kwarg
     (`max_num_batched_tokens=`), so this is the OFFLINE-path counterpart to
     `_reasoning_parser_from_serve_flags`: ONE source of truth
-    (`probe/run_config.py`'s `_MODEL_SERVE_FLAG_OVERRIDES`, keyed by exact
+    (`llm/run_config.py`'s `_MODEL_SERVE_FLAG_OVERRIDES`, keyed by exact
     model name -- currently only gemma-4-31b-it) feeds BOTH transports,
     instead of a second per-backend mapping that could silently drift.
     `None` for every model whose `serve_flags` carries no such flag (every
@@ -270,7 +270,7 @@ class VLLMOfflineClient:
     subprocess, `wait_ready`'s readiness timeout, port allocation, and the
     ~422K localhost POSTs per game for the multi-turn games' transport seam.
 
-    Wraps `VLLMBatchClient` (`probe/vllm_backend.py`) for the actual engine
+    Wraps `VLLMBatchClient` (`llm/vllm_backend.py`) for the actual engine
     construction (tensor-parallel/dtype/max-model-len/guided-decoding knobs
     all already live there -- reuse, not a second `vllm.LLM(...)` builder),
     and applies the SAME RUN-CONFIG transforms `VLLMServerClient` applies

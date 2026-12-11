@@ -1,12 +1,12 @@
 """
 `games.records.herrmann_record` -- proves the NEW factored builder produces a
-byte-identical dict to the inline literal `herrmann/conversation_driver.py`'s
+byte-identical dict to the inline literal `games/herrmann.py`'s
 `_emit` still builds today (games/records.py's own docstring: not yet wired in,
 migration Step 2 rewires `_emit` to call this). Comparing the two independently
 is the guard that a future rewiring can't silently drift the schema.
 
 Also covers `games.records.build_decision_record` (moved verbatim from
-`cooperation/records.py`) via the existing `cooperation/tests/test_records.py`
+`games/records.py`) via the existing `cooperation/tests/test_records.py`
 suite -- that test module imports `cooperation.records`, which is now a shim
 onto `games.records`, so it already exercises this path; no duplicate test
 needed here.
@@ -19,7 +19,7 @@ from games.records import herrmann_record
 def _inline_emit_dict(*, cond, city, gid, agent_persona_id, rnd, c_tr, d_tr,
                       received_total, deducts_by_target, convo, model, seed,
                       seed_wave=None, seed_item_set=None, seed_block2_sha256=None):
-    """Verbatim copy of herrmann/conversation_driver.py's `_emit` body -- kept
+    """Verbatim copy of games/herrmann.py's `_emit` body -- kept
     as a literal duplicate (not imported) so this test independently proves
     `herrmann_record` matches the CURRENT inline shape, rather than trivially
     passing because both call the same code.

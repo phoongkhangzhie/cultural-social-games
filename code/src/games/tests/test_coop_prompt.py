@@ -201,7 +201,7 @@ def test_v10_expectation_item_coherent_because_doubling_defined_upstream():
 
 
 # --------------------------------------------------------------------------- #
-# Deep-reaudit (methodology/game-setup-deep-reaudit-2026-07-16.md) items 6-10
+# Deep-reaudit items 6-10
 # --------------------------------------------------------------------------- #
 def test_d3_observability_clause_repeated_on_expectation_screen():
     """D3 -- the observability clause was previously rendered on the BEHAVIOR

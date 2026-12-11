@@ -1,8 +1,8 @@
 """
 Conversation engine for multi-turn games
-(methodology/games-engine-architecture.md Section 2.1).
+.
 
-MOVED VERBATIM from `probe/conversation.py` (migration Step 1; the shim there
+MOVED VERBATIM from `games/engine.py` (migration Step 1; the shim there
 has since been removed, migration Step 6 -- `games.engine` is the only import
 path now): `Message`, `TurnRecord`, `Conversation`, the two provider-payload
 seams, and `step_batch` are unchanged in behavior. One addition new to this

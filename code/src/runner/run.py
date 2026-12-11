@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Production full-design-scale driver for the corrected 3-game sweep
-(methodology/corrected-game-protocols-spec.md, methodology/multi-turn-game-build-spec.md).
+.
 
 Scales `smoke_multiturn.run_smoke`'s PROVEN server-mode path (real vLLM SERVER via
 `launch_server_for_model`, `VLLMServerClient`, the `games.engine.Runner` + `Game` ABC path,
@@ -94,7 +94,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))  # run as a sc
 
 from llm.vllm_server_launch import launch_server_for_model, wait_ready, shutdown_server
 from llm.run_config import get_run_config
-from llm.run_single_shot import build_personas
+from personas.build import build_personas
 from llm.game import DEFAULT_GAME
 
 from games.client import VLLMServerClient
@@ -220,7 +220,7 @@ def _force_exit_offline_backstop() -> None:
     EngineCore process not reliably exiting), not a deterministic bug in this
     codebase's own game loop -- `games/engine.py::Runner.run` already
     terminates deterministically via `StopIteration`, and
-    `VLLMOfflineClient.close()` / `shutdown_vllm` (`probe/vllm_backend.py`)
+    `VLLMOfflineClient.close()` / `shutdown_vllm` (`llm/vllm_backend.py`)
     were only ever designed for GPU-memory RELEASE between models sharing one
     process, never a guaranteed full-process teardown -- so a stuck
     background process is left to Python's normal interpreter shutdown, which
@@ -376,7 +376,7 @@ def resolve_n_tables(args) -> tuple:
 # block3 for the worst-case-legitimate Observation (out_nation, public
 # observability, the FULL named 8-country Romano Outgroup-1 set --
 # `games.coop_design.ROMANO_OUTGROUP_1` -- the longest partner-clause
-# variant `cooperation/prompt.py` renders), tokenized with 5 real HF chat
+# variant `games/coop_prompt.py` renders), tokenized with 5 real HF chat
 # templates (gemma-3-1b-it/gemma-2-2b-it -- system-FOLDED, matching
 # `llm.run_config.PROBE_CONFIGS`'s gemma family `system_fold=True`;
 # qwen3-1.7b/qwen2.5-72b-instruct/llama-3.1-70b-instruct -- passthrough),

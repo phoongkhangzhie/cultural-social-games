@@ -111,7 +111,7 @@ class _ReasoningRequestStub:
         self.chat_template_kwargs = chat_template_kwargs
 
 
-# gpt-oss's harmony reasoning-parser name (probe/run_config.py's "gptoss" family serve_flags).
+# gpt-oss's harmony reasoning-parser name (llm/run_config.py's "gptoss" family serve_flags).
 _GPTOSS_PARSER_NAME = "openai_gptoss"
 
 
@@ -331,7 +331,7 @@ class VLLMBatchClient:
         if max_num_batched_tokens:
             # Opt-in knob (2026-07-26, gemma-4-31b-it offline follow-up fix):
             # the OFFLINE counterpart to `vllm serve --max-num-batched-tokens`
-            # (probe/run_config.py's `_MODEL_SERVE_FLAG_OVERRIDES`, threaded
+            # (llm/run_config.py's `_MODEL_SERVE_FLAG_OVERRIDES`, threaded
             # here by `games.client.VLLMOfflineClient` via
             # `_max_num_batched_tokens_from_serve_flags`). `vllm.LLM(...)`
             # accepts the same kwarg name as the server CLI flag (mirrored,
@@ -437,7 +437,7 @@ class VLLMBatchClient:
         call has no other effect than running that side effect exactly once,
         before `LLM(reasoning_parser=...)` looks the name up.
 
-        `plugin_ref` is CWD-relative (matches `probe/run_config.py`'s
+        `plugin_ref` is CWD-relative (matches `llm/run_config.py`'s
         `serve_flags` convention, e.g. "nano_v3_reasoning_parser.py" --
         `run_full_model.sbatch` stages the plugin file into CWD for BOTH the
         server and offline backends). Resolution order: CWD first (matches

@@ -6,8 +6,8 @@ string ("The model `X` does not exist"), even though the server is healthy.
 
 `launch_server_for_model` tests below cover the RUN-CONFIG wiring (2026-07-16):
 `vllm serve` gets the per-family reasoning-parser/plugin flags from
-`probe/run_config.py`, so the cluster launch and the client's message-prep
-policy share ONE source of truth (methodology/thinking-mode-policy.md)."""
+`llm/run_config.py`, so the cluster launch and the client's message-prep
+policy share ONE source of truth."""
 from __future__ import annotations
 import pytest
 from unittest.mock import patch
@@ -46,7 +46,7 @@ def test_launch_server_includes_trust_remote_code_by_default():
     """Regression: live dry-run bug (2026-07-16) -- nemotron-3-nano-4b's `vllm serve`
     crashed with 'contains custom code which must be executed ... pass
     trust_remote_code=True', because this SERVER launch path had no such default at
-    all -- unlike `probe/vllm_backend.py`'s offline `VLLMBatchClient`, which already
+    all -- unlike `llm/vllm_backend.py`'s offline `VLLMBatchClient`, which already
     defaults trust_remote_code=True (VLLM_TRUST_REMOTE_CODE env, default "1"). Mirror
     that existing, already-relied-upon default here so the two vLLM entry points
     don't silently diverge on a family (nemotron-3-nano, Nemotron-H arch) that
@@ -104,7 +104,7 @@ def test_launch_server_for_model_gpt_oss_emits_reasoning_parser_openai_gptoss():
 def test_launch_server_for_model_nemotron_emits_builtin_parser_no_plugin():
     # D-088 root-cause fix (2026-07-21): switched to vLLM's BUILT-IN
     # "nemotron_v3" reasoning-parser name -- no plugin file/flag needed
-    # (probe/run_config.py's nemotron3nano notes have the full writeup).
+    # (llm/run_config.py's nemotron3nano notes have the full writeup).
     with patch("subprocess.Popen") as mock_popen:
         launch_server_for_model("/models/nemotron-3-nano-4b", "nemotron-3-nano-4b", port=8123)
         args = mock_popen.call_args[0][0]

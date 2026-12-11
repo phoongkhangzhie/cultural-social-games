@@ -2,7 +2,7 @@
 """Per-model Herrmann punish-decision refusal rate (`refusal_rate_p`, spec §1/§7/§10).
 
 The refusal-EXCLUSION itself is already implemented at the dyad-construction layer
-(`herrmann/to_herrmann.py`'s `punish_refused` -> NaN, never coerced to 0 -- confirmed by
+(`scoring/herrmann_rows.py`'s `punish_refused` -> NaN, never coerced to 0 -- confirmed by
 reading the module this session). What was missing is the per-model REPORTED rate; this
 extracts it directly from records (one streaming pass, `condition=="P"` agent-period rows),
 matching `to_herrmann.py`'s own definition exactly: refused iff `deduct_outcome is not None

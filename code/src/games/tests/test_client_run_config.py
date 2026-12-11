@@ -198,7 +198,7 @@ def test_gpt_oss_never_falls_back_to_reasoning_content_even_if_final_is_empty(mo
 
 def test_gemma4_risky_falls_back_to_reasoning_content_when_final_is_empty(monkeypatch):
     """gemma-4's output_channel='content_with_reasoning_fallback' is the OPPOSITE of
-    gpt-oss's 'final': mirrors probe/vllm_backend.py's existing fold-in for a reasoning
+    gpt-oss's 'final': mirrors llm/vllm_backend.py's existing fold-in for a reasoning
     model whose answer lands in reasoning_content instead of content."""
     import openai
 

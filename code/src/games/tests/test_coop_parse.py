@@ -166,7 +166,7 @@ def test_default_step_one_never_snaps():
 # --------------------------------------------------------------------------- #
 # Score-time recovery pass (2026-07-15, parse-error audit): the raw_response is
 # ALWAYS captured (records.py), so a parse failure is recoverable from stored
-# data WITHOUT a re-run -- see cooperation/rescue.py's docstring for the full
+# data WITHOUT a re-run -- see scoring/coop_rescue.py's docstring for the full
 # audit. Two DISTINCT, real failure modes found in production data:
 #
 #   (1) multiple top-level JSON objects concatenated in one completion
@@ -185,10 +185,10 @@ def test_default_step_one_never_snaps():
 #       deliberately enforces for `parse_response` -- so it is NOT folded into
 #       `parse_response`/`_extract_json`. It lives in a separate, explicitly-named
 #       `parse_response_lenient`, used ONLY by the score-time rescue pass
-#       (cooperation/rescue.py), and ONLY triggers when the action object has
+#       (scoring/coop_rescue.py), and ONLY triggers when the action object has
 #       EXACTLY ONE int-castable candidate value (never on a genuinely ambiguous
 #       action dict) -- checked to be true 0% ambiguous-collision on the real
-#       corpus (cooperation/rescue.py `_value_from_obj_lenient`).
+#       corpus (scoring/coop_rescue.py `_value_from_obj_lenient`).
 # --------------------------------------------------------------------------- #
 from games.coop_parse import _extract_json, parse_response_lenient  # noqa: E402
 

@@ -24,8 +24,7 @@ Provenance notes pinned from the ``.do`` source
   clustered on ``mgroupid``.
 
 Cross-checked against the published paper: every figure in GUARDS reproduces
-(coefficients to 3 d.p., N exact). See methodology/herrmann-metrics-reference.md §11 for the log.
-"""
+(coefficients to 3 d.p., N exact)."""
 from __future__ import annotations
 
 import os

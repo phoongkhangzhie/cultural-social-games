@@ -3,12 +3,12 @@ The scorer-compatible record builders (methodology/games-engine-architecture.md
 Section 3) -- the sole home for both scorer-facing record schemas.
 
 `build_decision_record`/`RunManifest`/`git_commit`/`dataset_hash` MOVED VERBATIM
-from `cooperation/records.py` (migration Step 1; the shim there has since been
+from `games/records.py` (migration Step 1; the shim there has since been
 removed, migration Step 6 -- `games.records` is the only import path now) --
 this is the Romano/Dorrough schema (Section 3.2).
 
 `herrmann_record` factors the inline dict literal the retired
-`herrmann/conversation_driver.py`'s `_emit` used to build (Section 3.1) into a
+`games/herrmann.py`'s `_emit` used to build (Section 3.1) into a
 named, independently-testable builder -- proven byte-identical to that inline
 shape by `games/tests/test_records.py`, and wired into `games/herrmann.py`'s
 `HerrmannGame.plan()` (migration Step 2).
@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Optional
 
 if TYPE_CHECKING:
     # Deferred (TYPE_CHECKING-only, `from __future__ import annotations` makes
-    # every annotation a string at runtime): `cooperation/__init__.py` imports
+    # every annotation a string at runtime): `games/` imports
     # `cooperation.records`, which imports FROM `games.records` -- an eager
     # top-level `from games.coop_game import Observation` here would import
     # `cooperation` (running its `__init__.py`) WHILE `games.records` is still
@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 
 
 # --------------------------------------------------------------------------- #
-# Herrmann record (Section 3.1) -- factored from herrmann/conversation_driver.py's _emit
+# Herrmann record (Section 3.1) -- factored from games/herrmann.py's _emit
 # --------------------------------------------------------------------------- #
 def herrmann_record(
     *,
@@ -110,7 +110,7 @@ def herrmann_record(
 
 
 # --------------------------------------------------------------------------- #
-# Romano/Dorrough per-decision record -- MOVED VERBATIM from cooperation/records.py
+# Romano/Dorrough per-decision record -- MOVED VERBATIM from games/records.py
 # (Section 3.2). Built COMPREHENSIVE from the start (Khang's logging directive,
 # 2026-07-13, via the coordinator): runs are expensive (model x nation x arm) and
 # expand fast, so the log must support ANY downstream analysis WITHOUT a re-run.
@@ -201,7 +201,7 @@ def build_decision_record(
 
 
 # --------------------------------------------------------------------------- #
-# Run-level provenance manifest -- MOVED VERBATIM from cooperation/records.py
+# Run-level provenance manifest -- MOVED VERBATIM from games/records.py
 # --------------------------------------------------------------------------- #
 def git_commit() -> Optional[str]:
     """Best-effort current commit SHA; None outside a git checkout (never raises)."""

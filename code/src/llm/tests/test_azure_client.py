@@ -1,4 +1,4 @@
-"""Hermetic tests for AzureOpenAIClient (probe/client.py) -- no live key, no network.
+"""Hermetic tests for AzureOpenAIClient (llm/client.py) -- no live key, no network.
 
 Covers the BATCH path (Khang's 2026-07-15 priority: cheaper, higher-throughput, reuses
 OpenAIClient.complete_batch nearly unchanged) and the SYNC fallback (--no-batch / smoke

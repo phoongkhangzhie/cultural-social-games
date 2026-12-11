@@ -7,7 +7,7 @@ normalization convention (two-sided -> one-sided) and the pool-coverage rule
 gate + `(n_valid/14)**2` attenuation). The 3-facet-product combination and facet
 definitions are otherwise unchanged from the design doc (which itself replaced the
 discarded Phase-C 5-facet grouped-geomean form -- see that doc's red-team §5/§6).
-ADDITIVE to `herrmann/fidelity.py` (the shipped 4-facet HFS) -- this is the panel-
+ADDITIVE to `scoring/herrmann_fidelity.py` (the shipped 4-facet HFS) -- this is the panel-
 redesign scorer, not the production landscape scorer.
 
 RE-ANCHORED (2026-07-26, D-06x metric re-anchor): every split-half-ceiling divisor is

@@ -152,23 +152,47 @@ cd code && uv run python -m pytest -m "not slow" -q
 Hermetic: no API key and no GPU. The `slow` marker deselects the full regeneration and
 integration suite. Keep it green and add tests with new behaviour.
 
+## How a game is put together
+
+Every game implements one interface, `Game` in `games/base.py`, with four methods:
+`build_conversations()`, `plan()`, `records()`, and `seed_manifest()`. The runner
+drives that interface and never needs to know which game it is running.
+
+Underneath, each game separates its *mechanics* from its *adapter*:
+
+| game | mechanics | adapter |
+|---|---|---|
+| PGGP | `pgg_environment.py` — fixed groups, 10 periods, N and P conditions, per-round relabelling | `herrmann.py` |
+| PCG | `two_turn.py` + `coop_game.py` — the shared two-turn act-then-expect engine and its payoff configs | `parochialism.py` |
+| CSG | the same two-turn engine, different payoff config | `stereotype.py` |
+
+PCG and CSG share one engine because both are two-turn games, so their adapters are
+only a few dozen lines each: they fix the game name and the payoff config, and
+everything else is inherited.
+
 ## Layout
 
 ```
 src/
   personas/    1. generate cultural personas from IVS respondents
+                  load_ivs.py, sampling.py   draw respondents
+                  render.py, codebook.py     render them into prompt text
+                  build.py                   assemble the per-pool persona sets
   games/       2. define and play the three games
-                  engine.py, client.py, records.py   shared transport
-                  pgg_*.py                           Herrmann PGG
-                  coop_*.py                          Romano PCG, Dorrough CSG
+                  base.py, engine.py, client.py, records.py   shared contract + transport
+                  pgg_environment.py, herrmann.py             PGGP mechanics + adapter
+                  two_turn.py, coop_game.py                   shared two-turn engine
+                  parochialism.py, stereotype.py              PCG and CSG adapters
   scoring/     3. score fidelity against the human experiments
-                  herrmann_*.py / romano_*.py / dorrough_*.py
+                  __main__.py                 the whole pipeline, in order
+                  herrmann_*/romano_*/dorrough_*  per-game observables and scorers
                   game_fidelity.py, herrmann_audit.py
-                  ceilings_*.py, null_defense.py, random_baseline.py
-  runner/      the compute-agnostic harness that drives all three
+                  null_defense.py, random_baseline.py, beats_chance.py
+                  lnvr_lncvr_tables.py, smd_vr_tables.py, weird_*.py
+  runner/      the compute-agnostic harness that drives stages 1 and 2
                   run.py      THE entry point
                   freeze.py   persona freezing
                   design.py, merge.py, reparse.py, provenance.py
-  llm/         model interface: API clients, vLLM backend, run configs, roster
+  llm/         model interface: prompt assembly, parsing, clients, vLLM backends
   text_repair.py
 ```

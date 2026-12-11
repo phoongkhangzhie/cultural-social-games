@@ -1,5 +1,5 @@
 """
-Model-client layer for the feasibility probe.
+Model clients: one `ModelClient` interface over Anthropic, OpenAI, and a mock.
 
 One interface, swappable backends:
   * MockClient      — deterministic, offline; exercises the parse/score path with no key.

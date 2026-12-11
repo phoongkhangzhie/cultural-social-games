@@ -1,8 +1,8 @@
 """
 Shared, game-agnostic JSON-extraction repair primitives -- pure text-level
 functions, no game/stage semantics -- factored out (2026-07-17, corrected-
-3-game-sweep parse-hardening) so `probe/parse.py` (Herrmann) and
-`cooperation/parse.py` (parochialism/stereotype_recall) reuse ONE
+3-game-sweep parse-hardening) so `llm/parse.py` (Herrmann) and
+`games/coop_parse.py` (parochialism/stereotype_recall) reuse ONE
 implementation of each repair instead of maintaining near-duplicate copies
 (charter §6, reuse over create). Every repair here targets a SPECIFIC,
 grounded decode artifact seen in a real parse-failure scan over live

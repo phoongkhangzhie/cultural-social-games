@@ -14,7 +14,7 @@ import json
 import random
 
 from llm.client import ModelResponse
-from llm.run_single_shot import build_personas
+from personas.build import build_personas
 from games.pgg_environment import run_herrmann, _LABELS
 
 

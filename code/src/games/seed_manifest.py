@@ -14,7 +14,7 @@ fabricated to fill out the schema. In particular:
 
   * `respondent_key` -- the upstream survey respondent id, IF the loader ever
     populates one. Traced through `personas/load_ivs.py` and
-    `probe/run_single_shot.py` (2026-07-16): `_rows_to_respondents` /
+    `personas/build.py` (2026-07-16): `_rows_to_respondents` /
     `_rows_to_respondents_by_key` both call `normalize_from_row(row, ...)`
     WITHOUT a `respondent_id=` kwarg, and `build_personas` only synthesises a
     per-run label (`f"{pool}-{i}"`) for its OWN `persona_id`, never round-

@@ -52,7 +52,7 @@ def test_swapped_label_for_mechanism_control():
     assert "Greece" not in seed
 
 
-# 2b. country-label factorial (experiments/value-seeding-order-label-factorial.md) ------
+# 2b. country-label factorial ------
 def test_cell1_label_only_renders_no_value_clauses():
     """Cell 1: label + demographics, NO value clauses (items=frozenset(), not None).
 

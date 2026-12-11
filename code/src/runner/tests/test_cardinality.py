@@ -43,7 +43,7 @@ def test_parochialism_partner_stand_in_roster_is_15_nations():
     partners = default_partner_nations()
     assert len(partners) == 15
     assert partners == romano16_available_nations(parochialism_nations())
-    assert "Panama" not in partners   # no IVS source (disclosed gap, cooperation/design.py)
+    assert "Panama" not in partners   # no IVS source (disclosed gap, games/coop_design.py)
 
 
 def test_parochialism_self_roster_defaults_to_retained_40():

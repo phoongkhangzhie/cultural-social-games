@@ -4,11 +4,11 @@ Game mechanics for the partner-identity two-party cooperation game.
 One-shot, continuous-transfer, strategy-method dyad decision, matched to Romano et
 al. (2021, parochialism) and Dorrough & Glockner (2016, cooperation-stereotype)
 paradigms. The deciding agent sees a SINGLE partner for the decision -- distinct
-from `herrmann/environment.py`'s 4-person repeated PGG and `probe/game.py`'s
+from `games/pgg_environment.py`'s 4-person repeated PGG and `llm/game.py`'s
 max-lever AP probe.
 
 Two stages, one shared Observation shape (Stage distinguishes them, same pattern
-as `probe/game.py`'s `Stage = Literal["contribute","deduct"]`):
+as `llm/game.py`'s `Stage = Literal["contribute","deduct"]`):
 
   "behavior"     -- the agent's own transfer TO the shown partner (the DV both
                     experiments share -- national-parochialism-dissociation's

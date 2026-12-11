@@ -40,7 +40,7 @@ from typing import Iterator, Optional
 
 from llm.game import GameConfig, DEFAULT_GAME, Observation, MemberView
 from llm.parse import parse_response, OK
-from llm.run_single_shot import _safe_cid
+from personas.build import _safe_cid
 
 from games import pgg_verbatim_prompt as VP
 from games.pgg_environment import build_fixed_groups, round_label_permutation
