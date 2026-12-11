@@ -55,8 +55,8 @@ def _income_split(contribs: list[int], idx: int, cfg: GameConfig) -> tuple[float
 def _mk_convo(gid: str, agent, cfg: GameConfig, n_rounds: int) -> Conversation:
     convo = Conversation(
         convo_id=_safe_cid("herrmann", gid, "p", str(agent.idx)),
-        # Persona block FIRST, then game rules/output-format (
-        # prompt-block-reorder): the emic/relativism framing introduces the
+        # Persona block FIRST, then game rules and output format: the
+        # emic/relativism framing introduces the
         # persona, so the persona must lead the system prefix -- the game
         # instructions follow it, matching the new "Play the game below..."
         # trailer (personas.render.PERSPECTIVE_CLOSER) which now points
@@ -165,7 +165,7 @@ class HerrmannGame(Game):
         # universal-default scope addition, ruling): a values-seeded
         # persona should know which society it's from, and a constant seeding
         # recipe across all three games (Herrmann, Romano, Dorrough -- the
-        # latter two already default True per R-D1/D2-completion) removes a
+        # latter two already default True per the dedup fix/D2-completion) removes a
         # cross-game confound (persona construction is the controlled
         # variable). `include_label=True, label=None` -> `render_seed` renders
         # the respondent's own congruent society as an identity line in the

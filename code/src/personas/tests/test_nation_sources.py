@@ -6,7 +6,7 @@ These tests pin the AUDITED registry contents (codebook.DORROUGH6_SOURCES /
 PAROCHIALISM_SOURCES) so a silent edit to the frozen wave/nation lists is caught --
 the same role test_pipeline.py plays for POOL_SOURCES. They do NOT touch the real
 .dta files (hermetic; the audit that produced these numbers is recorded in the
-codebook.py comments + DEVLOG.md, not re-run here).
+codebook.py comments + the development log, not re-run here).
 """
 from personas.codebook import (
     DORROUGH6_SOURCES, dorrough6_nations, dorrough6_partner_nations,

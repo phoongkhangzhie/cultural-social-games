@@ -291,7 +291,7 @@ class TestCombinedRecordsFileDiscovery:
     models (e.g. osim-4b-mid -- the flagship case that motivated 's
     parser fix in the first place) have ONLY this combined layout -- the old
     discovery silently found ZERO rows for them (green-and-empty, exactly the
-    failure mode the charter's "surface, never silently drop" guards
+    failure mode the project's "surface, never silently drop" guards
     against). This class is the regression guard."""
 
     def test_discover_combined_files_finds_gz_and_plain(self, tmp_path):

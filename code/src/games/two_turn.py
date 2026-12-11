@@ -61,7 +61,7 @@ class TwoTurnGame(Game):
         self.seed_item_set = seed_item_set
         self.temperature = temperature
         self.max_tokens = max_tokens
-        # R-D1 metadata-accuracy fix (romano-construct), extended
+        # the dedup fix metadata-accuracy fix, extended
         # to Dorrough (faithfulness-panel pass 3, D2-completion +
         # universal-default scope addition): the actual render_seed(include_
         # label=...) value the CALLER used to build `block2_by_pid`

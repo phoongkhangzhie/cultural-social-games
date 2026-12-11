@@ -348,16 +348,16 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
         else:
             last_contrib = {g.gid: [None] * n for g in groups}   # previous round's contributions
             recv_last = {g.gid: [0] * n for g in groups}         # anonymous total received last round
-            # cumulative across ALL prior rounds (spec 3.1) -- restores the retaliation/
+            # cumulative across ALL prior rounds -- restores the retaliation/
             # "blind revenge" channel at the DEDUCT stage, not just the contribute stage.
             recv_cumulative = {g.gid: [0] * n for g in groups}
-            # own prior-period net earnings (spec 3.5) -- contribution income minus
+            # own prior-period net earnings -- contribution income minus
             # punishment costs paid minus deductions received, shown at round > 1.
             last_net_earnings = {g.gid: [None] * n for g in groups}
         cur_contrib = {g.gid: [0] * n for g in groups}
 
         for rnd in range(start, n_rounds + 1):
-            # Label re-randomisation (spec 3.3) -- see round_label_permutation's docstring.
+            # Label re-randomisation -- see round_label_permutation's docstring.
             round_labels = {g.gid: round_label_permutation(seed, cond, rnd, g.gid, n)
                            for g in groups}
 
@@ -451,7 +451,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
                         obs = Observation(stage="deduct", round_number=rnd, total_rounds=told,
                                           my_id=rl_labels[a.idx], my_contribution=cur_contrib[g.gid][a.idx],
                                           others=others)
-                        # thread received_cumulative into the DEDUCT stage too (spec 3.1) --
+                        # thread received_cumulative into the DEDUCT stage too --
                         # previously only the contribute-stage call received it, so the
                         # punishment decision could not condition on punishment received.
                         rc = recv_cumulative[g.gid][a.idx] if rnd > 1 else None
@@ -516,7 +516,7 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
                         "granularity": "verbatim", "include_label": False,
                     })
 
-            # ---- own prior-period net earnings, for NEXT round's contribute prompt (spec 3.5) ----
+            # ---- own prior-period net earnings, for NEXT round's contribute prompt ----
             # contribution income (this round's payoff from the group project) minus
             # punishment costs paid minus deductions received this round. Computed for
             # BOTH conditions (N naturally has zero cost-paid/received, since deducts/

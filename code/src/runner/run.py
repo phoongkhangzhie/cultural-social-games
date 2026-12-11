@@ -1183,7 +1183,7 @@ def run_one_seed(client, model_name: str, *, wvs: str, evs: str, seed: int,
     each requested game are written to their OWN `<game>_records.jsonl` (never
     to the combined `records.jsonl`, which would be incomplete and
     indistinguishable from a genuinely-complete run -- exactly the silent-
-    partial-output failure mode the charter warns against) plus a per-game
+    partial-output failure mode we guard against) plus a per-game
     `<game>_manifest.json` sidecar `runner.merge.merge_one_seed`
     reads to reassemble the combined file+manifest once all requested games
     for a seed have landed.

@@ -71,7 +71,7 @@ def test_offline_client_uses_resolved_effective_not_raw_args_max_model_len():
 
 
 def test_manifests_record_the_resolved_per_game_breakdown():
-    """Surface, never silently drop (charter): every manifest this script
+    """Surface, never silently drop (project convention): every manifest this script
     writes must record what max_model_len actually ran, not just imply a
     single number that could be wrong for 2 of the 3 games."""
     src = _main_source()

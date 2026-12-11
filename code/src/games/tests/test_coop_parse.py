@@ -294,7 +294,7 @@ def test_lenient_clamps_and_snaps_via_key_fallback_path_too():
 # offline schema_error reparse hardening -- real raw_response
 # samples captured from a schema_error scan over the banked seed-0 sweep
 # checkpoints (`results/sweep-seed0-CLEAN/<model>/seed_0/records.jsonl(.gz)`)
-# -- see DEVLOG.md for the scan + recovery-rate table. Each fixture is
+# for the scan + recovery-rate table. Each fixture is
 # byte-for-byte the model's raw completion (only re-indented for readability).
 # --------------------------------------------------------------------------- #
 class TestRecoverStrayQuoteBeforeActionObject:

@@ -38,7 +38,7 @@ def extract_dispersion(records: list[dict], endowment: float | None = None) -> d
     """Returns dict with f_disp (D_m), W_m (expectation-channel), W_m_transfer, endow,
     icc_chk (recomputed 5x6 ICC, for cross-validation against the observables stage's f_shared_icc),
     and sender_diff_mean/sender_diff_min -- the g_sender operands (mean-over-receivers
-    LOCKED; min-over-receivers HARDENED per panel-dorrough-metric-HARDENED.md sec 1/3).
+    LOCKED; min-over-receivers HARDENED per the published specification).
     Both are computed from the SAME cell-mean matrix as icc_chk/d_m (same-code-on-
     cell-means discipline, matching game_fidelity.score_stereotype_arm's
     `_M.std(axis=0, ddof=1)` construction).
@@ -49,7 +49,7 @@ def extract_dispersion(records: list[dict], endowment: float | None = None) -> d
     additive shift with zero receiver-specific content) -- min-over-receivers only
     diverges from mean-over-receivers when there IS genuine per-receiver
     differentiation in how much senders disagree. See ceilings_dorrough.g_sender_hardened.
-    docstring + dorrough-additive-component.md sec 6b."""
+    docstring + the published specification"""
     exp_cells: dict[tuple, list] = defaultdict(list)     # (sender, receiver) -> [expectation values]
     beh_cells: dict[tuple, list] = defaultdict(list)     # (sender, receiver) -> [transfer values]
     endow = endowment

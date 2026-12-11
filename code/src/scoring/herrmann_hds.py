@@ -66,7 +66,7 @@ def asym_ratio(cv_ap: float, cv_frp: float) -> float:
 
 # --------------------------------------------------------------------------------- #
 # Frozen anchors -- reproduced from raw HerrmannThoeniGaechterDATA.dta this session
-# (see panel-herrmann-metric-HARDENED.md §1/§3 and panel-herrmann-metric-design.md §1).
+# (see the published specification).
 # No hand-entered values; every anchor below reproduces to the digit from raw via
 # herrmann_audit + personas.codebook.simulated_pools() (frozen-14, Muscat+Riyadh
 # dropped). No repo files modified to obtain these; committed here as pinned constants.
@@ -75,7 +75,7 @@ def asym_ratio(cv_ap: float, cv_frp: float) -> float:
 # F_AP_CEIL is RETIRED from scoring (re-anchor) -- kept only as a frozen
 # historical constant (`ceilings_herrmann.py`, the script that computed it, still imports
 # it to reproduce the OLD ceiling-derivation pipeline for provenance). Read from the
-# committed frozen JSON (single source of truth -- HARDENED §5 item 3 flagged THREE
+# committed frozen JSON (single source of truth -- item 3 flagged THREE
 # constants in flight: 0.8777 in run_all.py/panel doc, 0.878 in the old herrmann_hds.py,
 # 0.87799 in the committed human_anchors_frozen14.json. Pin 0.87799 and READ it from the
 # JSON rather than hard-coding a literal, with a literal fallback (matching the JSON to
@@ -97,15 +97,14 @@ def _load_f_ap_ceil() -> float:
 HUMAN_AP_LEVEL = 0.289291          # frozen-14 AP level, human_anchors_frozen14.json
 HUMAN_CV_AP = 0.906620             # frozen-14 CV(AP) ddof=1, human_anchors_frozen14.json
 FROZEN_POOLS_N = 14
-COVERAGE_MIN = 13                  # HARDENED §1.3 -- retires AP_ORDER_MIN_POOLS=3
+COVERAGE_MIN = 13                  # pools that must be scorable for a run to count
 
 
-# ---- DIAGNOSTIC-ONLY anchors (never enter the graded product -- design doc §2.4) ----
+# ---- DIAGNOSTIC-ONLY anchors (never enter the graded product --) ----
 RHO_APC_H = -0.881319           # coupling rho(AP, cP), frozen-14 -- REVERSED-sign diagnostic
 HUMAN_ASYM_RATIO = 5.951579     # CV(AP)/CV(FRP) anchor, frozen-14 -- diagnostic only
 CASE1_CV_CUT = 0.4533           # = 0.5 * rounded HUMAN_CV_AP; between-culture qualitative-only flag
-W_LO = 0.5                      # provisional within-culture compression cut (design doc §4; W
-                                 # leg unextracted for the corrected roster -- HARDENED R4/R5)
+W_LO = 0.5                      # provisional within-culture compression cut
 POOL_PCT_OK_MIN = 0.80
 REFUSAL_UNSCOREABLE = 0.05
 
@@ -131,7 +130,7 @@ class HDSResult:
     null_type: str | None = None        # one of CENSORED / LOW-COVERAGE / REVERSED, only when HDS_raw==0
     case1_flag: bool = False
     unscoreable: bool = False           # refusal_rate_p > REFUSAL_UNSCOREABLE (flag, not a floor)
-    coverage_gate_fail: bool = False    # n_valid < COVERAGE_MIN (HARDENED §1.3, flag not a floor)
+    coverage_gate_fail: bool = False    # n_valid < COVERAGE_MIN; a flag, not a floor
     # ---- reported context ----
     cv_ap: float = float("nan")
     cv_frp: float = float("nan")
@@ -159,7 +158,7 @@ def score_herrmann_row(
     `f_lvl` (AP level match), each vs the frozen human anchors, times the outcome-blind
     pool-coverage attenuation `(n_valid / 14) ** 2`. `n_valid` is the count of frozen-14
     pools that organically pass the caller's per-pool coverage gate -- this function
-    trusts the count it is handed and never searches for a best subset (HARDENED §1.3).
+    trusts the count it is handed and never searches for a best subset ().
     `ap_vs_contribution` (the AP-cooperation coupling) is accepted ONLY for the
     diagnostic `f_coop` + `REVERSED` flag -- it never enters `HDS_raw`.
     """
@@ -174,7 +173,7 @@ def score_herrmann_row(
     # f_lvl: floor guard, symmetric log-ratio vs the human AP-level anchor.
     r.f_lvl = _sym_logratio(ap_level, HUMAN_AP_LEVEL) if (ap_level is not None and ap_level > 0) else 0.0
 
-    # f_spread: TOP-LEVEL multiplicand (design doc §2.2/A1) -- near-zero cross-society
+    # f_spread: TOP-LEVEL multiplicand () -- near-zero cross-society
     # spread hard-floors HDS_raw; this is the near-flat-null floor's load-bearing facet.
     _cv_ap = cv_ap if cv_ap is not None else float("nan")
     if math.isfinite(_cv_ap):
@@ -192,7 +191,7 @@ def score_herrmann_row(
     r.reversed_flag = (math.isfinite(rho_ap) and rho_ap < 0) or (
         math.isfinite(ap_vs_contribution) and ap_vs_contribution > 0)
 
-    # ---- Coverage (HARDENED §1.3, now REPORT-ONLY, second re-anchor pass):
+    # ---- Coverage (, now REPORT-ONLY, second re-anchor pass):
     # outcome-blind frozen-14, >=13/14 gate. `coverage_factor` is still reported
     # (diagnostic) but NO LONGER multiplies HDS_raw -- see module docstring.
     r.coverage_gate_fail = n_valid < COVERAGE_MIN

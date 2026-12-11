@@ -17,7 +17,7 @@ from scoring import herrmann_audit as H
 from .herrmann_rows import to_dyad_rows
 
 # Pre-registered gate thresholds, RECOMPUTED on the FROZEN 14 simulated pools
-# (herrmann_audit on the human .dta restricted to those cities; see spec §9):
+# (herrmann_audit on the human .dta restricted to those cities; see):
 #   AP split-half median 0.631, reliability 0.771 -> attenuation ceiling 0.878;
 #   n=14 null-critical Spearman (p<.05) = 0.532.
 # PASS = the n=14 significance floor (0.50 was a 16-pool number, below this floor now).
@@ -100,7 +100,7 @@ class GateResult:
     civic_sim: float = float("nan")
     civic_human_ci: tuple = (float("nan"), float("nan"))
     # STANDARDIZED slopes beta = b * sd(pred)/sd(AP) — scale-invariant; THIS is the gate
-    # (spec #45 / §9 methods correction: raw coefs aren't comparable when the sim AP is more
+    # ( methods correction: raw coefs aren't comparable when the sim AP is more
     # dispersed than human — e.g. a raw -12 collapses to -3.4 standardized).
     rol_sim_std: float = float("nan")
     rol_human_ci_std: tuple = (float("nan"), float("nan"))
@@ -151,7 +151,7 @@ class GateResult:
         return self.type_af_ap_rho > 0 and self.type_mae <= TYPE_MAE_MAX
     @property
     def headline_pass(self) -> bool:
-        """Spec §5: licensed iff AP ordering PASS and rule-of-law slope PASS."""
+        """licensed iff AP ordering PASS and rule-of-law slope PASS."""
         return self.ap_pass and self.rol_pass
 
     def report(self) -> str:
@@ -174,7 +174,7 @@ class GateResult:
 
 def validate(records: Iterable[Mapping], *, predictors: Optional[Mapping] = None,
              pools: Optional[list] = None, human_df=None, bootstrap: int = 1000) -> GateResult:
-    """Compute all spec-§5 gates for a simulated run."""
+    """Compute all gates for a simulated run."""
     human = human_df if human_df is not None else H.load()
     sim = H.add_derived(to_dyad_rows(records, predictors))
 

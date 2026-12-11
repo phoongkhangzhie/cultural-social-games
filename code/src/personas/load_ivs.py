@@ -74,7 +74,7 @@ KNACK_KEEFER = ["just_taxes", "just_benefits", "just_fare"]
 # WVS6/WVS7 and EVS2017/EVS2018 added for the national-parochialism-
 # dissociation (target WVS7) and stereotype-recall-expectation-behavior (target
 # WVS6) pre-registrations -- verified against the .dta files the same way WVS5/
-# EVS2008 were (see codebook.py SOURCE_ITEMS comments + DEVLOG.md for the audit).
+# EVS2008 were (see codebook.py SOURCE_ITEMS comments + the development log for the audit).
 # --------------------------------------------------------------------------- #
 SOURCE_SPEC: dict[str, tuple[str, str, frozenset]] = {
     "WVS1":     ("wvs", "S002VS", frozenset({1})),
@@ -171,7 +171,7 @@ def load_nation_respondents(wvs_path: str, evs_path: str,
 def _apply_education_band(r: Respondent, row: dict) -> None:
     """r.education -> band, IN PLACE.
 
-    persona-implementation-spec.md sec 2 / availability-map Correction 2:
+    the published specification / availability-map Correction 2:
     `IVS_VARS["education"]` now points directly at X025R (not raw X025), so
     `r.education` already carries the X025R code (1/2/3) by the time this
     runs -- decode via EDU_BAND_R only. (X025 the 8-category code is 0% in

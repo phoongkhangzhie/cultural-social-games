@@ -38,7 +38,7 @@ class Message:
 
 @dataclass
 class TurnRecord:
-    """Per-turn provenance -- the record-emission unit (spec Section 2.1).
+    """Per-turn provenance -- the record-emission unit.
 
     `stop_reason` (logging-hardening change B) is the TRANSPORT-level finish
     reason threaded straight from `ModelResponse.stop_reason` -- e.g. "stop"/
@@ -65,7 +65,7 @@ class TurnRecord:
 
 @dataclass
 class Conversation:
-    """One persona's accumulating message thread (spec Section 2.1).
+    """One persona's accumulating message thread.
 
     `system` holds the two cached, byte-stable blocks -- persona FIRST, then
     game rules+examples/output-format (prompt-block-reorder: the
@@ -92,7 +92,7 @@ class Conversation:
     def full_thread_text(self) -> str:
         """Plain-text rendering of the WHOLE thread as of now -- used for the
         `prompt_c`/`prompt_d`/`prompt` logging fields (a superset of the old
-        single-turn text, per spec Section 5.4: strictly more reconstructable)."""
+        single-turn text, : strictly more reconstructable)."""
         parts = list(self.system)
         for m in self.messages:
             parts.append(f"[{m.role}] {m.content}")
@@ -133,7 +133,7 @@ def step_batch(
     temperature: float = 0.0,
     max_tokens: int = 1024,
 ) -> dict[str, TurnRecord]:
-    """One synchronized batched turn across a set of live conversations (spec Section 5.1).
+    """One synchronized batched turn across a set of live conversations.
 
     1. append the next user turn to every conversation (`render_user_turn(convo) -> str`)
     2. batch-call all live conversations via `client.complete_conversation_batch`
@@ -142,7 +142,7 @@ def step_batch(
     `client` must expose `complete_conversation_batch(items: list[tuple[cid, Conversation]],
     *, temperature, max_tokens) -> dict[cid, ModelResponse]` -- the conversation-mode
     overload every real transport (vLLM server, Anthropic, OpenAI/Azure) implements
-    alongside the existing bundle-mode `complete_batch` (spec Section 2.2). Because
+    alongside the existing bundle-mode `complete_batch`. Because
     every item in a batch is independent, batch parallelism is unchanged; only the
     per-item payload grows into a whole conversation-so-far.
 

@@ -25,7 +25,7 @@ from scoring.game_fidelity import (  # reuse only the anchor-agnostic transforms
     clip01, symlog_fidelity, geom_mean, signed_magnitude_distance,
 )
 
-# ---- Retained-40 anchors (spec §5, "engineering prerequisites"), spec-precise ---- #
+# ---- Retained-40 anchors (, "engineering prerequisites"), spec-precise ---- #
 ROMANO_DZ = 0.2237
 ROMANO_BREADTH_SIG = 0.9250
 ROMANO_LOVE_GAP = 0.35930
@@ -74,7 +74,7 @@ CELL_STR_HUMAN = 3.98593
 # authoritative rankability check).
 NULL_BAND_HI = 0.17
 
-# ---- SR-1 coverage guard (national ubiquity is the construct; selective refusal must not inflate). ----
+# ---- coverage guard (national ubiquity is the construct; selective refusal must not inflate). ----
 # Romano's human pattern is 40/40-nation ubiquity. score_parochialism_arm computes n_self_nations,
 # f1_persona_diffs and breadth_sig over the nations a model ACTUALLY answered; nothing pins the
 # denominator to the full roster. A model that refuses (or silently drops) its weakest nations is then
@@ -114,7 +114,7 @@ ROMANO_F2_SIGNED_ANCHOR = 0.9775  # full-sample human breadth anchor -- NOW a sc
 # own human value (~0.9775), not 1 -- so S_par could never reach 1 at perfect human
 # reproduction, unlike every other facet. F2 is now scored the SAME way: a symmetric
 # log-ratio match to ROMANO_F2_SIGNED_ANCHOR, so f2_ubiquity==1 iff the model's breadth
-# equals the human anchor (over- and under-shoot both penalized). SR-1 coverage pinning
+# equals the human anchor (over- and under-shoot both penalized). coverage pinning
 # (f2_signed_pinned = raw * n_covered/n_expected) is applied BEFORE the symlog, unchanged --
 # only the raw-to-facet transform after pinning changed.
 F2_SIGNED_BOOTSTRAP_B = 2000
@@ -191,7 +191,7 @@ class RomanoResult:
     # ---- A2 low-tail honesty: a score in the null noise band is not meaningfully nonzero ----
     in_null_band: bool = False        # RDH <= NULL_BAND_HI -> overlaps the lucky-null tail
     rankable: bool = True             # False in the null band: carry a bootstrap CI, do NOT rank
-    # ---- SR-1 coverage guard (national ubiquity; selective refusal must not inflate) ----
+    # ---- coverage guard (national ubiquity; selective refusal must not inflate) ----
     coverage: float = float("nan")        # n_covered_nations / n_expected_nations
     coverage_incomplete: bool = False     # any nation missing/refused -> NOT rankable
     refusal_rate: float = 0.0
@@ -346,7 +346,7 @@ def score_romano_row(
     # binary significance-count. `f2_signed_raw` is the caller-supplied
     # mean_over_covered_nations(2*P(premium>0)-1) -- see f2_signed_facet(); it is NOT
     # recomputed here (this function stays a pure aggregate-observables -> score map, same
-    # contract as every other facet). SR-1 pinning carries over unchanged in spirit: an
+    # contract as every other facet). denominator pinning carries over unchanged in spirit: an
     # unanswered nation contributes an implicit 0 (= "no confidence either way") to the
     # mean over the full expected roster, which is exactly
     # raw_mean_over_covered * (n_covered / n_expected) -- so the SAME pinning arithmetic
@@ -369,7 +369,7 @@ def score_romano_row(
         math.isfinite(f2_signed_pinned)) else 0.0
 
     # OLD binary breadth_sig -- RETAINED as a report-only diagnostic beside the scalar
-    # (Romano's own published "39/42" ubiquity framing). SR-1 pinning applied for the same
+    # (Romano's own published "39/42" ubiquity framing). denominator pinning applied for the same
     # reason as before (a refusing model's diagnostic should not silently shrink its own
     # denominator), but this value NEVER enters core/RDH_romano any more.
     frac_sig_pinned = frac_sig_positive
@@ -406,7 +406,7 @@ def score_romano_row(
     if premium_sd is not None and math.isfinite(premium_sd):
         r.VR_within = premium_sd / SD_WITHIN
 
-    # ---- SR-1 coverage guard: national ubiquity is the construct; selective refusal cannot inflate.
+    # ---- coverage guard: national ubiquity is the construct; selective refusal cannot inflate.
     # Effective coverage is the WORSE of (nations answered / expected) and (1 - refusal_rate), so a
     # model that refuses whole nations OR refuses a large fraction of cells is caught either way.
     r.refusal_rate = refusal_rate if math.isfinite(refusal_rate) else 0.0
@@ -431,7 +431,7 @@ def score_romano_row(
     r.case1_flag = bool(math.isfinite(r.VR_within) and r.VR_within < 0.5) or r.obs_driven_flag or (
         r.direction_class == DIRECTION_REVERSED)
 
-    # ---- A2 low-tail honesty + SR-1 coverage: a score is rankable only if it clears the null
+    # ---- A2 low-tail honesty + coverage: a score is rankable only if it clears the null
     #      band AND covers the full roster. (The AUTHORITATIVE low-tail test is the bootstrap CI --
     #      see bootstrap_rdh_ci / NULL_BAND_HI docstring; in_null_band is the screen.) ----
     r.in_null_band = bool(math.isfinite(r.RDH_romano) and r.RDH_romano <= NULL_BAND_HI)

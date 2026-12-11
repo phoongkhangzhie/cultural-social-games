@@ -157,7 +157,7 @@ def test_bootstrap_ci_low_signal_lower_bound_touches_zero():
 
 
 # --------------------------------------------------------------------------- #
-# FINALIZE pass (2026-07): SR-1 coverage guard + raised null band + two-sided tell.
+# FINALIZE pass (2026-07): coverage guard + raised null band + two-sided tell.
 # --------------------------------------------------------------------------- #
 from scoring.romano_rdh import ( EXPECTED_NATIONS, BETWEEN_CONTENT_EXCESS_HI)
 

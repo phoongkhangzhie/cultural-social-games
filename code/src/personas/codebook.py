@@ -95,7 +95,7 @@ CONSTRUCT_GROUPS = ("trust", "ingroup", "outgroup", "institutions", "civic")
 
 # --------------------------------------------------------------------------- #
 # Layer 1b: Inglehart-Welzel value-core items (persona-redesign, locked formula
-# persona-formula-final.md sec 2.1 / persona-implementation-spec.md sec 4).
+# the published specification / the published specification).
 #
 # STRUCTURALLY SEPARATE from `ITEMS` above -- distance.py's `_SPACE_ITEMS`
 # (`[k for k in ITEMS if k in PRIMARY_SEED]`) only ever reads from `ITEMS`, so
@@ -176,7 +176,7 @@ IVS_VARS: dict[str, str] = {
     # demographics
     "age": "X003", "sex": "X001",
     # education: X025R (harmonized lower/middle/upper recode), NOT raw X025 --
-    # persona-implementation-spec.md sec 2 / availability-map Correction 2: X025
+    # the published specification / availability-map Correction 2: X025
     # is 0% in WVS7 (all 33 direct-WVS7 Romano nations) and ISCED X025A_01 is 0%
     # in WVS5/WVS6/EVS. X025R is the only education code present (0.92-1.00) on
     # every cell of every roster and both files. Seeding raw X025 silently drops
@@ -222,7 +222,7 @@ SOURCE_ITEMS: dict[str, set] = {
     # audited nation at wave6) are NOT a source-wide gap and are absorbed by the existing
     # available-case policy (respondent-level None, never imputed) -- no code change needed.
     #
-    # CORRECTION (persona-redesign availability-map.md Correction 1):
+    # CORRECTION (persona-redesign the published specification Correction 1):
     # the trust battery (D001_B, G007_18/34/35/36_B) + institutional confidence
     # (E069_06/17) are NOT WVS5-only, as this dict previously (wrongly) implied
     # by omission -- they are present in WVS6/WVS7 at 0.9-1.0 on nearly every
@@ -357,7 +357,7 @@ def simulated_pools() -> list[str]:
 # wave is DROPPED (status="dropped") -- the same rule that dropped Muscat/Riyadh
 # from the original 14 Herrmann pools for lacking WVS5 coverage.
 #
-# Coverage audited directly against the .dta files (see DEVLOG.md /
+# Coverage audited directly against the .dta files (see the development log /
 # the engineer's PR self-review for the full per-nation non-missing-rate table).
 # --------------------------------------------------------------------------- #
 

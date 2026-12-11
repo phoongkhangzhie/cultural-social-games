@@ -68,11 +68,11 @@ def parochialism_full_nations() -> list[str]:
 # (all-40-vs-all-40 was an over-specification error, walked back by ). Romano's
 # real per-participant design draws the out-nation partner from a LIMITED set (12
 # decisions total: public/private x {in, out, stranger} x 2), not from every other
-# retained self-nation -- corrected-game-protocols-spec.md Section 1.4 ("Replace the
+# retained self-nation -- the published specification ("Replace the
 # current 39-nation sweep with these 16 as the out-nation roster") and the paper's own
 # two Outgroup-1/Outgroup-2 sets of 8 (`games.coop_design.ROMANO16_NATIONS`).
 #
-# PINNED (romano-construct, R-D3 -- was UNRESOLVED, now RESOLVED): the
+# PINNED: the
 # exact partner-draw mechanics, grounded in main text p.6 verbatim ("Public vs.
 # private choices"): "Since participants made two outgroup decisions for each
 # observability level, we split the outgroup treatment into two sets of outgroup
@@ -113,7 +113,7 @@ def build_herrmann_personas_full(*, wvs: str, evs: str, seed: int,
     `build_personas` with no rng, so `personas.sampling.sample_personas` fell back
     to `random.Random()` (OS entropy, `sampling.py:105`) -- re-running the SAME run
     seed re-drew a DIFFERENT persona set each time, breaking the seed-repetition
-    reproducibility premise (pre-reg Section 2/9): `HerrmannGame(seed=seed)` only
+    reproducibility premise (): `HerrmannGame(seed=seed)` only
     controlled grouping/display shuffles, never which respondents were sampled.
     One shared `random.Random(seed)` is used across all pools (not one per pool) so
     the draw for pool N is not perturbed by adding/removing a pool before it in the
@@ -156,7 +156,7 @@ def build_paro_sample_full(*, wvs: str, evs: str, seed: int,
     . `partner_nations` (out-nation draw) defaults to
     `default_partner_nations()` -- see that function's docstring: PAPER-FAITHFUL (not
     self==partner==40); the exact Outgroup-1/Outgroup-2 draw mechanics are PINNED
-    (R-D3, romano-construct) inside `games.coop_design.parochialism_cells` itself --
+    inside `games.coop_design.parochialism_cells` itself --
     see the module-level PAROCHIALISM PARTNER SCHEME comment above.
 
     S3 fix (faithfulness-panel, decision): sampled with the
@@ -191,7 +191,7 @@ def build_paro_sample_full(*, wvs: str, evs: str, seed: int,
                                             predicate=national, rng=rng, oversample=True)
         for i, r in enumerate(drawn):
             pid = f"paro_{n}_{i}"
-            # R-D1 fix (romano-construct, explicit RULING):
+            # fix:
             # include_label=True (label=None -> the congruent self-nation cue,
             # `personas.render.render_seed`'s own docstring) -- Romano's
             # ingroup construct ("a partner from the same nation as you", main
@@ -255,7 +255,7 @@ def build_stereo_sample_full(*, wvs: str, evs: str, seed: int,
             pid = f"stereo_{n}_{i}"
             # D2-completion fix (faithfulness-panel pass 3, BLOCKING):
             # include_label=True (label=None -> the congruent self-nation cue,
-            # `personas.render.render_seed`'s own docstring) -- mirrors the R-D1
+            # `personas.render.render_seed`'s own docstring) -- mirrors the the dedup fix
             # fix already applied to `build_paro_sample_full` above. The pass-1 D2 fix
             # added `_SYMMETRIC_INFO_CLAUSE_DORROUGH` ("this interaction partner
             # receives the same information about you", SI p.19) to the stereo
@@ -354,16 +354,16 @@ def stereotype_cardinality(self_nations: Optional[list[str]] = None,
 # behavior underneath it.
 # --------------------------------------------------------------------------------- #
 
-# Herrmann frozen-14 per-pool REAL subject counts (pre-reg §3a, Table S8 / 10 periods).
+# Herrmann frozen-14 per-pool REAL subject counts (Table S8 / 10 periods).
 # Keys match `personas.codebook.simulated_pools()` spelling exactly (verified).
 HERRMANN_N_PER_POOL_REAL: dict[str, int] = {
     "Boston": 56, "Nottingham": 56, "Copenhagen": 68, "Bonn": 60, "Zurich": 48,
     "St. Gallen": 96, "Minsk": 68, "Dnipropetrovs'k": 44, "Samara": 152, "Athens": 44,
     "Istanbul": 64, "Seoul": 84, "Chengdu": 96, "Melbourne": 40,
 }
-# 976 subjects / 244 groups total (matches the in-repo human-side audit, pre-reg §3a).
+# 976 subjects / 244 groups total (matches the in-repo human-side audit, the pre-registration, ).
 
-# Romano REAL per-nation N (pre-reg §3b, Table 1) -- ALL 42 nations the paper reports,
+# Romano REAL per-nation N (Table 1) -- ALL 42 nations the paper reports,
 # for reference/provenance; only the 15 Romano16-available (`parochialism_full_nations()`)
 # are actually IVS-seedable in this harness (Panama has no IVS source, per
 # `games.coop_design.ROMANO16_NATIONS`'s own disclosed gap).
@@ -379,11 +379,11 @@ ROMANO_N_REAL_ALL42: dict[str, int] = {
     "Great Britain": 433,  # Romano Table 1 "UK"
     "United States": 378, "Venezuela": 435,
 }
-# NOTE (paper-internal, disclosed in pre-reg §3b): the 42 rows sum to 18,386, not the
+# NOTE (paper-internal, disclosed in the pre-registration, ): the 42 rows sum to 18,386, not the
 # paper's own stated Table-1/abstract total of 18,411 (a 25-participant gap the pre-reg
 # flags as the PAPER's inconsistency, not a transcription error here).
 
-# Dorrough REAL per-nation N (pre-reg §3c, SI A2.1). Israel is listed as a FULL
+# Dorrough REAL per-nation N (SI A2.1). Israel is listed as a FULL
 # self-nation in the paper's 6x6 symmetric grid -- **NOT** partner-only.
 DORROUGH_N_REAL_ALL6: dict[str, int] = {
     "Germany": 209, "India": 215, "Israel": 202, "Japan": 200, "Mexico": 201,
@@ -419,8 +419,8 @@ def romano_full_n(*, nations: Optional[list[str]] = None) -> dict[str, int]:
     -- that all-pairs reading was an over-specification error, walked back). Romano's
     own paper draws the out-nation partner from a LIMITED set (12 decisions/participant:
     public/private x {in, out, stranger} x 2), not from every retained self-nation --
-    see `default_partner_nations()`'s module comment for the now-PINNED (R-D3,
-    romano-construct) Outgroup-1/Outgroup-2 draw mechanics: every self-nation gets
+    see `default_partner_nations()`'s module comment for the now-PINNED (the dedup fix,
+    ) Outgroup-1/Outgroup-2 draw mechanics: every self-nation gets
     exactly 4 out-nation cells (2 pools x 2 observability), not one per other roster
     nation. The REJECTED self==partner==40 reading still substantially inflates the
     out-nation cell count per self-nation (mixes the deduped Romano16 pools with a

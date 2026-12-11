@@ -43,10 +43,10 @@ def _load_csv(path):
 
 
 def build_herrmann():
-    # HARDENED port (panel-herrmann-metric-HARDENED.md): 3-facet locked form, one-sided
+    # HARDENED port (the published specification): 3-facet locked form, one-sided
     # HDS_CEIL, outcome-blind frozen-14 coverage. `n_ap_nonzero_pools` from the modelside
     # CSV is used as the `n_valid` coverage-count proxy -- the TRUE outcome-blind per-pool
-    # coverage recount (deduct pct_ok>=0.80 gate, HARDENED §1.3) is a separate follow-on
+    # coverage recount (deduct pct_ok>=0.80 gate) is a separate follow-on
     # extraction task, not yet re-run (this port does not re-score the full roster).
     from scoring.herrmann_hds import score_herrmann_row
 
@@ -91,7 +91,7 @@ def build_romano():
     out_rows = []
     for row in modelside:
         model = row["model"]
-        # SR-1 coverage guard: pass the model's covered-nation count (arm's n_nations) so the
+        # coverage guard: pass the model's covered-nation count (arm's n_nations) so the
         # F2 denominator is pinned to the full roster so a selective-refusal
         # model. A blank/missing n_nations is treated as ZERO coverage (fail-closed) rather than
         # silently full -- the pending roster (gemma-4-26b/31b, olmo-3.1-32b, ministral-3-8b) is
@@ -134,7 +134,7 @@ def build_romano():
             "direction_class": r.direction_class, "VR_within": r.VR_within,
             "obs_invariance_gap": r.obs_invariance_gap, "obs_driven_flag": r.obs_driven_flag,
             "case1_flag": r.case1_flag,
-            # ---- SR-1 coverage guard (selective refusal cannot inflate) ----
+            # ---- coverage guard (selective refusal cannot inflate) ----
             "n_covered_nations": n_cov, "coverage": r.coverage,
             "coverage_incomplete": r.coverage_incomplete,
             "refusal_rate": r.refusal_rate,
@@ -181,7 +181,7 @@ def build_dorrough():
         w_m = _f(disp, "w_m") if disp else float("nan")
         # sender_diff_min (hardened g_sender operand, wiring): only
         # computable from the fresh record-level extraction (the observables stage has no
-        # min-over-receivers column -- panel-dorrough-metric-HARDENED.md sec 3).
+        # min-over-receivers column -- the published specification).
         # If absent for a model, the gate falls back to the mean operand and
         # flags g_sender_min_unavailable (see dorrough_score.py docstring).
         sender_diff_min = _f(disp, "sender_diff_min") if disp else float("nan")

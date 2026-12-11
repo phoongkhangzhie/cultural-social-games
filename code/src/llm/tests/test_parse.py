@@ -2,7 +2,7 @@
 Hermetic tests for `llm.parse.parse_response` against REAL raw model output
 shapes captured from a parse-failure scan over live cluster
 checkpoints (`the run output directory/<model>/seed_0/herrmann_checkpoint.jsonl`) of the
-corrected 3-game sweep -- see `code/DEVLOG.md` for the full scan + taxonomy.
+corrected 3-game sweep -- see the development log for the full scan + taxonomy.
 
 Every fixture below marked "REAL (<model>)" is a byte-for-byte `raw_c`/`raw_d`
 string pulled from that scan (only line-wrapped for readability where the
@@ -193,12 +193,12 @@ class TestRecoverableDeduct:
 # --------------------------------------------------------------------------- #
 # offline schema_error reparse hardening -- two additional shapes,
 # grounded in the same corrected-3-game-sweep raw_response scan (this pass
-# scanned the coop games' still-failing residual, see DEVLOG.md); applied
+# scanned the coop games' still-failing residual, see the development log); applied
 # symmetrically to the contribute-stage parser for the "ALL 3 games" spec
 # requirement even though the qwen3-0.6b/1.7b herrmann-side schema_errors
 # scanned this session turned out to be a DIFFERENT, irrecoverable failure
 # (the model answering the deduct-stage question when asked to contribute --
-# see DEVLOG.md's D-0xx entry) -- these two shapes are the ones actually
+# see the development log's D-0xx entry) -- these two shapes are the ones actually
 # observed live in the coop games and reused here via the shared
 # `text_repair` primitives.
 # --------------------------------------------------------------------------- #
@@ -241,7 +241,7 @@ class TestGenuinelyAbsentStaysNonOK:
         # analytically ("Contributing 20 points ensures...") without ever
         # emitting an "action" field. Recovering a number mentioned in
         # analysis-only prose would be exactly the silent-fabrication failure
-        # mode the charter forbids -- this MUST remain non-OK.
+        # mode the project convention forbids -- this MUST remain non-OK.
         text = ('{\n  "reasoning": "The instructions explicitly state that the '
                 'experiment is financed by foundations for research and that the '
                 'points at the end are treated as real money. The goal is to '

@@ -1,7 +1,7 @@
 """
 Tests for scoring.weird_axis -- ported from the validated
 report-only scratchpad (`scratchpad/cfst.py` + `scratchpad/gradient.py`,
-session ). See `weird-axis.md`.
+session ). See the published specification.
 
 Three tiers:
 1. Fig.2 sanity cases (Muthukrishna et al. 2020) -- pure math, no persona data.

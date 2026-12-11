@@ -295,7 +295,7 @@ def discover_coop_files(runs_dir: str, game: str, models: Optional[list[str]] = 
     ( correction) silently discovered ZERO parochialism/
     stereotype_recall files against the real `the run output directory` checkpoints,
     which use only the nested layout -- a green-and-empty result, exactly
-    the failure mode the charter's "surface, never silently drop" guards
+    the failure mode the project's "surface, never silently drop" guards
     against."""
     paths = sorted(glob.glob(os.path.join(runs_dir, f"{game}_*.jsonl")))
     paths += sorted(glob.glob(os.path.join(runs_dir, "*", "*", f"{game}_checkpoint.jsonl")))
@@ -317,7 +317,7 @@ def discover_combined_files(runs_dir: str, models: Optional[list[str]] = None) -
     the REAL current `the run output directory`, most models (including osim-4b-mid --
     the flagship case 's parser fix was built against) have ONLY this
     layout; the older per-game discovery globs silently found ZERO rows for
-    them -- a green-and-empty result, exactly what the charter's "surface,
+    them -- a green-and-empty result, exactly what the project's "surface,
     never silently drop" guards against. This is that fix's discovery half."""
     paths = sorted(glob.glob(os.path.join(runs_dir, "*", "*", "records.jsonl.gz")))
     paths += sorted(glob.glob(os.path.join(runs_dir, "*", "*", "records.jsonl")))

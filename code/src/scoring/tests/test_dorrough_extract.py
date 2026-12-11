@@ -61,7 +61,7 @@ def test_sender_diff_min_equals_mean_when_receiver_content_uniform():
     # additive per-sender main-effect construction: shift is IDENTICAL across all
     # 6 receiver columns -> between-sender SD per column is the SAME on every
     # column, so min-over-receivers == mean-over-receivers EXACTLY (the fatal-gap
-    # property confirmed in panel-dorrough-metric-HARDENED.md sec 2).
+    # property confirmed in the published specification).
     col_base = {"Germany": 40, "India": 45, "Israel": 50, "Japan": 55, "Mexico": 35, "United States": 60}
     shift = {"Germany": 2.0, "India": -3.0, "Japan": 5.0, "Mexico": -1.0, "United States": 0.5}
     recs = _full_matrix_records(lambda s, rc, p: col_base[rc] + shift[s], personas_per_cell=1)

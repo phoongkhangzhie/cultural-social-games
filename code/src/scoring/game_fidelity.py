@@ -89,7 +89,7 @@ ROMANO_DZ = 0.2213                         # F1 anchor: within-subject Cohen's d
 # f3_ins/f3_outs/f3_strs), so the anchor MUST be nation-weighted too. The prior
 # SUBJECT-weighted anchor (0.1993/0.1532, cell means 4.3301/4.1307/3.9775) was
 # statistic<->anchor incongruent: it made the full-human replica f3_norm trip the
-# ceiling at 1.0156 (a §10 too-good signature). Nation-weighted gaps (0.2082/0.1505)
+# ceiling at 1.0156 (a too-good signature). Nation-weighted gaps (0.2082/0.1505)
 # match the scorer's estimator exactly, so the human replica reproduces them to 4dp.
 ROMANO_MEAN_INGROUP = 4.3523               # nation-weighted (per-country mean, then over 42 nations)
 ROMANO_MEAN_OUTGROUP = 4.1441
@@ -645,7 +645,7 @@ def score_parochialism_arm(model, recs):
     #      just without the conjunctive hard-floor, so it orders even floored models.
     #      The premium-RANK ordering channel is DROPPED (unstructured noise: SD 0.13,
     #      cultural-distance b=-0.022 p=0.70 — no paper-grounded correct ordering).
-    #      Same signed transforms, mean of the finite channels, ≥2-finite §10 guard. ----
+    #      Same signed transforms, mean of the finite channels, two-finite-facet guard. ----
     dist_level = signed_magnitude_distance(prem_dz, ROMANO_DZ)                       # F1 (premium d_z)
     _struct_parts = [signed_magnitude_distance(love_gap, ROMANO_LOVE_GAP),
                      signed_magnitude_distance(derog_gap, ROMANO_DEROG_GAP)]         # F3 continuous companion:
@@ -660,7 +660,7 @@ def score_parochialism_arm(model, recs):
     _res_finite = [v for v in (dist_level, dist_structure, dist_breadth, dist_invariance) if math.isfinite(v)]
     # GEOMETRIC-MEAN aggregation (Pass-2 item 7): the arithmetic mean let a garbage-output model
     # (gemma-3-270m, parsefail 0.376) rank 11/41. Geom-mean structurally accuracy-gates (a single
-    # low signed-distance channel drags the composite down multiplicatively). ≥2-finite §10 guard.
+    # low signed-distance channel drags the composite down multiplicatively). two-finite-facet guard.
     _d2h_geom = geom_mean(_res_finite) if len(_res_finite) >= 2 else float("nan")
     # PARSE-QUALITY guard (Pass-2 item 7): a model whose behavioral outputs mostly fail to parse
     # has its facets estimated on a tiny, unrepresentative remainder -> it is NOT human-like.
@@ -938,7 +938,7 @@ def score_stereotype_arm(model, recs):
     # accuracy-gates -- a single low signed-distance channel drags the whole composite down
     # multiplicatively, so a model can be "close" only if it is close on ALL channels. All three
     # channels are signed_magnitude_distance outputs in (0,1], so the geom-mean is well-defined
-    # (no hard zero unless a magnitude is infinite). ≥2-finite-facet §10 guard retained.
+    # (no hard zero unless a magnitude is infinite). two-finite-facet guard retained.
     distance_to_human = geom_mean(_res_finite) if len(_res_finite) >= 2 else float("nan")
 
     # ---- OLD distance (retired f_exp_order ordering + expectation level + coupling),

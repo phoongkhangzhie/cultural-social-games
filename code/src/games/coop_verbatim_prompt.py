@@ -11,7 +11,7 @@ from __future__ import annotations
 from .coop_game import CoopGameConfig, DEFAULT_COOP_GAME
 from .coop_prompt import build_block1
 
-# Romano's comprehension-check numbers (verbatim-instructions-spec.md Section 2.2,
+# Romano's comprehension-check numbers (the published specification,
 # SI p.29): give 4, partner gives 3 -> you finish 12 (6 kept + 2x3), partner
 # finishes 15 (7 kept + 2x4). Fixed at these numbers regardless of the running
 # config's scale, matching `games.coop_prompt.COMPREHENSION_CHECK_ANSWER`.
@@ -23,9 +23,9 @@ _ROMANO_EXAMPLE = (
 
 
 def _dorrough_example(cfg: CoopGameConfig) -> str:
-    """Dorrough & Glockner's 4 worked items (verbatim-instructions-spec.md Section
+    """Dorrough & Glockner's 4 worked items (the published specification Section
     3.2, SI p.19-20), rescaled from the paper's dollar/cent framing to this
-    config's own point scale (build-spec OQ-2 default: points scale, for
+    config's own point scale (points scale, for
     coherence with the game's own scale) -- a disclosed F-CURRENCY rescale, not
     an invented example."""
     E = cfg.endowment

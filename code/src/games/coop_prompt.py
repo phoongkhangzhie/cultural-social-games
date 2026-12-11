@@ -81,14 +81,14 @@ _SYMMETRIC_INFO_CLAUSE_DORROUGH = (
     "information about you."
 )
 
-# Public/private observability clause (spec 1.3), rendered on BOTH the
+# Public/private observability clause, rendered on BOTH the
 # behavior AND expectation decision requests for parochialism (Observation.observability
 # is None for stereotype_recall -- not applicable). D3 fix (deep-reaudit
 # item 10): previously only prepended on the BEHAVIOR screen -- the expectation
 # screen silently dropped the same-cell observability context.
 #
-# R-D2 fix (romano-construct BLOCKING, per -
-# instructions-spec.md Section 2.3 and Romano et al. 2021 SI pp.30/34, read this
+# fix (per -
+# the published specification and Romano et al. 2021 SI pp.30/34, read this
 # session): restores the paper's VERBATIM mutual "your AND your partner's
 # decision" framing and the public condition's actual reputational vividness --
 # "under your nickname in a widely distributed blog" (SI p.30: "All participants
@@ -110,7 +110,7 @@ _OBSERVABILITY_CLAUSE = {
              "contribution under your nickname in a widely distributed blog.",
 }
 
-# Romano's comprehension check (spec 1.2): give 4, partner gives 3 -> you earn
+# Romano's comprehension check: give 4, partner gives 3 -> you earn
 # 6+2*3=12, partner earns 7+2*4=15. Fixed at these numbers regardless of the
 # running config's scale (Romano's own check used MU 0..10, matching
 # DEFAULT_COOP_GAME's endowment=10 exactly).
@@ -174,7 +174,7 @@ def build_block1(cfg: CoopGameConfig = DEFAULT_COOP_GAME, *,
 
 
 def build_comprehension_check() -> str:
-    """Romano's comprehension check (spec 1.2), rendered standalone -- issued
+    """Romano's comprehension check, rendered standalone -- issued
     BEFORE any scored decision, gated on a two-attempt allowance (see
     `check_comprehension` for the answer-matching contract)."""
     return COMPREHENSION_CHECK_TEXT

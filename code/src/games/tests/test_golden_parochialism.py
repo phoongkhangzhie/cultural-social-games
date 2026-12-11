@@ -58,7 +58,7 @@ def _build_cells(nations=NATIONS):
     block2_by_pid, cells_by_persona, seed_wave_by_persona = {}, {}, {}
     for n in nations:
         pid = f"p_{n}"
-        # R-D1 fix (romano-construct, RULING): include_label=
+        # fix: include_label=
         # True (label=None -> the congruent self-nation cue) -- matches the real
         # production seeding (`runner.design.build_paro_sample_full`),
         # which this golden fixture must stay byte-faithful to.
@@ -117,7 +117,7 @@ def test_parochialism_golden_is_not_empty():
 
 
 if __name__ == "__main__":
-    # Regeneration path (architecture.md Section 4.5: reviewer-gated, never
+    # Regeneration path (architecture.md : reviewer-gated, never
     # silent). Run explicitly: `python -m games.tests.test_golden_parochialism`.
     os.makedirs(_GOLDEN_DIR, exist_ok=True)
     _records, _convos = _run()

@@ -98,13 +98,13 @@ def build_block3(obs: Observation, cfg: GameConfig = DEFAULT_GAME, *, condition:
                  n_experience_note: Optional[str] = None) -> str:
     """Per-period decision request (never cached).
 
-    `received_cumulative` (spec 3.1) -- the CUMULATIVE total of points
+    `received_cumulative` -- the CUMULATIVE total of points
     deducted from this agent across ALL prior rounds (not just last round) --
     restores the retaliation/"blind revenge" channel at the DEDUCT stage too
     (previously only threaded at the contribute stage). Anonymity is preserved:
     total only, never per-punisher.
 
-    `net_earnings_last` (spec 3.5) -- the agent's own PRIOR-period net earnings
+    `net_earnings_last` -- the agent's own PRIOR-period net earnings
     (contribution income minus punishment costs paid minus deductions received),
     shown at the contribute stage of round > 1 alongside the anonymous deduction
     total. A disclosed, construct-preserving adaptation (the exact Herrmann SOM

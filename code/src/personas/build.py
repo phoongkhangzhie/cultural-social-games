@@ -114,7 +114,7 @@ def _build_real_personas(pools, n_per_pool, wvs_path, evs_path, rng):
         pool_rs = respondents.get(pool, [])
         sample, report = sample_personas(pool_rs, n_per_pool,
                                          predicate=student_like, rng=rng)
-        # Small-cell rule (analysis plan §3): relax age ≤30 → ≤35 if cell < n_per_pool.
+        # Small-cell rule (the analysis plan): relax age ≤30 → ≤35 if cell < n_per_pool.
         if report.n_available < n_per_pool:
             sample35, report35 = sample_personas(pool_rs, n_per_pool,
                                                   predicate=student_like_35, rng=rng)

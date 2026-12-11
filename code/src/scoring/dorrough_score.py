@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 from scoring.game_fidelity import clip01, symlog_fidelity, geom_mean
 
-# ---- Spec-precise anchors (§1, §7) ---- #
+# ---- Human anchors ---- #
 F_SHARED_ICC_H = 0.719338        # 5-rater ICC (drop Israel-as-sender)
 F_COUPLE_BETA_H = 0.785860       # 5-sender like-for-like per-obs slope (n=6150)
 F_DISP_D_H = 0.047839            # receiver-column-mean SD / endow (axis=0, NOT opus's axis=1)
@@ -82,7 +82,7 @@ def score_dorrough_row(
     ceil_hh: float | None = CEIL_HH,
 ) -> DorroughResult:
     """sender_diff_min ( hardening wire-in): the min-over-receivers
-    between-sender operand (panel-dorrough-metric-HARDENED.md sec 1/3). When
+    between-sender operand. When
     supplied and finite, THIS -- not the mean-over-receivers operand -- gates
 
     If sender_diff_min is omitted (legacy caller / extractor not yet wired for
@@ -96,7 +96,7 @@ def score_dorrough_row(
     additive per-sender main-effect attack (M[s,r] = human_col_mean[r] +
     shift_s). For that construction this hardening provides NO additional
     defense over the pre-existing mean gate; see
-    dorrough-additive-component.md sec 6b and the
+    the published specification and the
     regression test test_additive_uniform_shift_attack_NOT_defeated_by_hardened_gate."""
     r = DorroughResult()
 
@@ -212,7 +212,7 @@ def interaction_r(dc_model_vec, dc_human_vec) -> float:
 #          = 0.023900 / (0.050315 + 0.023900) = 0.322040   (SD-share, sender-only
 #            convention -- the interaction's share of the SENDER-driven human
 #            structural SD; the receiver main effect is already scored by f_disp,
-#            see dorrough-additive-component.md sec 1a for the full derivation +
+#            see the published specification for the full derivation +
 #            disclosed sensitivity band [0.106, 0.33]) -- UNCHANGED by the re-anchor
 #   S_ste  = (1 - lambda) * C_core + lambda * f_int * 1[C_core > 0]
 #
@@ -297,7 +297,7 @@ def score_ste(core_hardened: float, r_int: float, w: float, *,
 
 # --------------------------------------------------------------------------- #
 # Inverted-stereotype sign-gate (report-only diagnostic, NEVER enters S_ste).
-# `dorrough-additive-component.md` sec 6 rejected this as a SCORING gate: it fails
+# the published specification sec 6 rejected this as a SCORING gate: it fails
 # GATEABILITY (n=6 nation-level sign, ~50% by chance, no bootstrap certification
 # possible) and is binary, not graded -- "Stays a report-only sign-gate." Exposes
 # whether the model's dyad-accuracy correlation (reality vs stereotype,

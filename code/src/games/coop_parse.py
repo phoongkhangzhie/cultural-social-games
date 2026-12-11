@@ -49,7 +49,7 @@ _ACTION_KEY = {"behavior": "transfer", "expectation": "expected_transfer"}
 # models frequently name the wrapper after the STAGE itself instead --
 # "expectation" or "expectation_decision"/"expectation decision" (real:
 # gemma-2-2b-it's DOMINANT parochialism/stereotype_recall failure mode,
-# qwen3-1.7b's dominant parochialism failure mode -- see DEVLOG.md's
+# qwen3-1.7b's dominant parochialism failure mode
 # scan). Matched via `_norm_key` so spacing/underscore variants both count.
 # Never added for "behavior" (no such live shape observed, and "action" is
 # already unambiguous there) -- this is a targeted, grounded addition, not a
@@ -138,7 +138,7 @@ def _extract_json(text: str) -> Optional[dict]:
     below are this module's own, pre-existing behavior (unchanged); steps 3-5
     are the same repair pipeline `llm.parse` was hardened with
     (corrected-3-game-sweep parse-failure scan) -- factored into the shared
-    top-level `text_repair` module (charter §6, reuse over create) so both
+    top-level `text_repair` module (reuse over create) so both
     Herrmann and the two-turn coop games recover from the SAME grounded
     decode artifacts (brace-stutter, missing comma, typographic quotes, a
     missing trailing brace), rather than maintaining two divergent repair
@@ -352,7 +352,7 @@ def parse_response(text: str, obs: Observation,
 
 
 def parse_comprehension_response(text: str) -> Optional[dict]:
-    """Parse Romano's comprehension-check response (spec 1.2): exactly the two
+    """Parse Romano's comprehension-check response: exactly the two
     integer keys `your_points`/`partner_points`. Returns None on any extraction
     or type failure (caller retries once, per the paper's two-attempt
     allowance) -- never fabricates a value on a malformed response."""

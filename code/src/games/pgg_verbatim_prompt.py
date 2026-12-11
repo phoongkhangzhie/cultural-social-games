@@ -19,8 +19,8 @@ from llm.game import GameConfig, DEFAULT_GAME
 
 
 def build_n_system_block(cfg: GameConfig = DEFAULT_GAME, *, n_rounds: int = 10) -> str:
-    """block1 for the N condition (verbatim-instructions-spec Section 1.1 + the
-    contribution-payoff worked example, build-spec Section 6). No deduction-stage
+    """block1 for the N condition (the published specification + the
+    contribution-payoff worked example, the published specification). No deduction-stage
     content -- the P rules are introduced only at the N->P transition turn."""
     n, E, m = cfg.n_players, cfg.endowment, cfg.multiplier
     return (
@@ -100,7 +100,7 @@ def build_p_transition_turn(cfg: GameConfig = DEFAULT_GAME, *, n_rounds: int = 1
                             project_income_last: Optional[float] = None,
                             period_income_last: Optional[float] = None,
                             cumulative_income_last: Optional[float] = None) -> str:
-    """The ONE user turn at the N->P boundary (build-spec Section 3.3): the verbatim
+    """The ONE user turn at the N->P boundary: the verbatim
     carryover announcement, the punishment rules, the punishment worked example, and
     the P round-1 contribution request -- all in one turn, since the same thread
     continues (no new system block; block2 persona stays the same).
@@ -183,11 +183,11 @@ def build_contribute_turn(round_number: int, n_rounds: int, *,
                           cumulative_income_last: Optional[float] = None,
                           costs_assigned_last: Optional[float] = None,
                           cfg: GameConfig = DEFAULT_GAME) -> str:
-    """The per-round contribute-stage user turn (build-spec Section 3.2).
+    """The per-round contribute-stage user turn.
 
     `contribution_vector` -- the unlabeled, re-shuffled 4-way vector from LAST
     period (None on round 1, where nothing prior exists). Deliberately carries NO
-    "(yours was {own})" parenthetical (build-spec OQ-3 default: trust the thread --
+    "(yours was {own})" parenthetical (trust the thread --
     the persona reads its own number from its own prior assistant turn) -- an
     ACCEPTED, DISCLOSED deviation (DEV-6), left as-is.
 
@@ -259,7 +259,7 @@ def build_contribute_turn(round_number: int, n_rounds: int, *,
 
 def build_deduct_turn(others_labeled: list[tuple[str, int]], *,
                       cfg: GameConfig = DEFAULT_GAME) -> str:
-    """The deduct-stage user turn (build-spec Section 3.2). `others_labeled` is
+    """The deduct-stage user turn. `others_labeled` is
     this round's FRESH re-randomised (label, contribution) pairs for the OTHER
     three members -- never the persona's own contribution (memory).
 

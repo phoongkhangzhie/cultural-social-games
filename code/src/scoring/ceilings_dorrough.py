@@ -104,7 +104,7 @@ def _g_within(w):
 def compute_ceiling_one_seed(niter: int = 200, seed: int = 0, hardened: bool = False) -> list[float]:
     """hardened=True re-derives the split-half core under the HARDENED g_sender
     gate (min-over-receivers, floor 0.030) instead of the LOCKED mean gate --
-     wiring, panel-dorrough-metric-HARDENED.md sec 1/3."""
+     wiring, the published specification"""
     df = D.load()
     df = df[df["givefrom"].isin(_FIVE_SENDERS)]
     subs_by_sender = {s: df[df["givefrom"] == s]["subject"].unique() for s in _FIVE_SENDERS}
@@ -162,7 +162,7 @@ def compute_ceiling(niter: int = 200, seeds=range(20), hardened: bool = False) -
 #   split_score   = core_hardened(A) + LAMBDA * f_int(split)
 # CEIL_combined_hardened = median-of-seed-medians of split_score, 20 seeds x 200
 # splits x B=1000 nested bootstrap draws/split (matches `dorrough_score.LAMBDA_INTERACTION`,
-# `R_INT_FROZEN`, `R_CRIT_INTERACTION`). See dorrough-additive-component.md for the
+# `R_INT_FROZEN`, `R_CRIT_INTERACTION`). See the published specification for the
 # CONTEXT (that doc's OWN CEIL_combined=1.2257 used the UN-hardened core + a binary
 # point/CI certification gate -- a DIFFERENT, superseded construction; this function
 # implements the hardened-core + continuous-w construction the additive-wiring pass

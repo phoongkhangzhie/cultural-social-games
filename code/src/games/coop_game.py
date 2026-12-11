@@ -76,7 +76,7 @@ DEFAULT_COOP_GAME = CoopGameConfig()   # parochialism: 0..10, continuous (step=1
 # used for BOTH its expectation and behavior stages ( fix: the old
 # 0..10 scale quantized the paper's ~12/100 = 1.2/10 between-nation spread
 # below integer resolution -- see -
-# metric-design.md's `f_exp_level` cross-scale-rescale flag).
+# the published specification `f_exp_level` cross-scale-rescale flag).
 STEREOTYPE_COOP_GAME = CoopGameConfig(endowment=100, step=10)
 
 
@@ -90,7 +90,7 @@ class Observation:
     unidentified is treated as a level of the SAME partner-identity factor, not a
     missing value).
 
-    `observability` (spec 1.3) -- "public" | "private" | None.
+    `observability` -- "public" | "private" | None.
     Parochialism cells always set this (crossed with identity, see design.py's
     `parochialism_cells`); stereotype_recall leaves it None (not applicable --
     Dorrough & Glockner has no observability manipulation).

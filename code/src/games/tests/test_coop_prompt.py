@@ -86,7 +86,7 @@ def test_block3_expectation_unidentified_partner_asks_for_a_number_only():
 
 
 # --------------------------------------------------------------------------- #
-# corrected-game-protocols-spec.md verification checklist (V1-V10)
+# the published specification verification checklist (V1-V10)
 # --------------------------------------------------------------------------- #
 def test_v1_no_self_interest_cue_incentive_framing_present():
     for game in ("parochialism", "stereotype_recall"):
@@ -230,7 +230,7 @@ def test_rt5_public_clause_drops_counterfactual_pseudonym_choice():
     """RT-5 -- "a pseudonym you have chosen" falsely asserts the persona made a
     pseudonym-choice decision that never happened in this harness (no such step
     is elicited); the counterfactual softens Romano's actual reputational cue.
-    Fixed wording (R-D2, romano-construct) keeps the real manipulation --
+    Fixed wording keeps the real manipulation --
     restored to the SI's own verbatim vividness (nickname + blog, SI p.30) --
     without the false claim of an unelicited choice."""
     obs = Observation(stage="behavior", partner_identity="in_nation", partner_label="Germany",
@@ -242,7 +242,7 @@ def test_rt5_public_clause_drops_counterfactual_pseudonym_choice():
 
 
 def test_r_d2_observability_clause_uses_mutual_you_and_partner_framing():
-    """R-D2 (romano-construct BLOCKING) -- Romano's SI (p.30/34) verbatim frames
+    """the dedup fix -- Romano's SI (p.30/34) verbatim frames
     observability as MUTUAL ("Your and your partner's decision in this round
     will be public/private ..."), not first-person-singular ("Your choice
     will be ..."). The pre-fix wording silently narrowed this to the persona's

@@ -200,7 +200,7 @@ def test_run_manifest_is_json_serializable():
 
 
 # --------------------------------------------------------------------------- #
-# corrected-game-protocols-spec.md V3 (comprehension_pass covariate) + V4
+# the published specification V3 (comprehension_pass covariate) + V4
 # (observability factor threaded into every record)
 # --------------------------------------------------------------------------- #
 def test_record_carries_observability_from_observation():

@@ -1,7 +1,7 @@
 """
 Guard tests for the persona-redesign (locked rich formula):
  /
-persona-implementation-spec.md. Covers the §9 test/guard checklist in the
+the published specification. Covers the §9 test/guard checklist in the
 implementation spec, one test per checklist item (docstrings cite the item).
 
 Real-.dta integration tests skip when the licensed IVS files aren't present

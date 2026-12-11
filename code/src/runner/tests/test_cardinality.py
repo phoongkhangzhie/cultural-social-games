@@ -56,7 +56,7 @@ def test_parochialism_self_roster_defaults_to_retained_40():
 
 
 def test_parochialism_cardinality_matches_hand_derivation():
-    # R-D3 dedup fix (romano-construct, grounded in main text p.6, "Public vs.
+    # dedup fix (grounded in main text p.6, "Public vs.
     # private choices" verbatim: "participants made two outgroup decisions for
     # each observability level ... we split the outgroup treatment into two
     # sets of outgroup (Outgroup 1 ...; Outgroup 2 ...)"): every self-nation's
@@ -105,7 +105,7 @@ def test_stereotype_recall_cardinality_matches_hand_derivation():
 
 def test_full_sweep_per_model_total_record_count():
     total = herrmann_cardinality() + parochialism_cardinality() + stereotype_cardinality()
-    # R-D3 dedup fix: parochialism dropped from 59600 -> 19200 (see
+    # dedup fix: parochialism dropped from 59600 -> 19200 (see
     # test_parochialism_cardinality_matches_hand_derivation).
     assert total == 19040 + 19200 + 1200 == 39440
 
@@ -122,7 +122,7 @@ def test_per_model_total_formula_scales_with_seeds_and_n_per_nation():
         + parochialism_cardinality(n_per_nation=n_per_nation)
         + stereotype_cardinality(n_per_nation=n_per_nation)
     )
-    # R-D3 dedup fix: parochialism dropped from 59600 -> 19200/seed, so the
+    # dedup fix: parochialism dropped from 59600 -> 19200/seed, so the
     # per-seed total drops from 79840 -> 39440 (see
     # test_full_sweep_per_model_total_record_count).
     assert per_seed_total == 39440

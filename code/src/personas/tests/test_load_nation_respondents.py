@@ -190,7 +190,7 @@ class TestTownSizeBandHermetic:
 
     def test_town_size_never_leaks_a_raw_digit(self):
         # persona-redesign : town_size is dropped from the headline
-        # render entirely (persona-implementation-spec.md sec 3 -- X025R/X049
+        # render entirely (the published specification -- X025R/X049
         # are both patchy and not in the locked 7; town_size stays a field on
         # Respondent but is never rendered). The regression this test originally
         # guarded (a raw numeric code leaking as "from a 1 area") stays covered

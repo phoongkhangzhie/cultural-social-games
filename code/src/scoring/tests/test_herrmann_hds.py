@@ -201,7 +201,7 @@ def _hds_from_facets(f_ap, f_spread, f_lvl):
 
 
 def test_twelve_corrected_models_sanity_band_under_reanchored_form():
-    # (model, f_ap, f_spread, f_lvl) from panel-herrmann-metric-design.md §4 -- NOTE:
+    # (model, f_ap, f_spread, f_lvl) from the published specification -- NOTE:
     # these f_ap values were originally reported under the OLD F_AP_CEIL-normalized
     # form; re-deriving HDS_raw under the FINALIZED equal-weight-geomean combination
     # (no ceiling divisor, no coverage multiplier) from the SAME facet inputs is still

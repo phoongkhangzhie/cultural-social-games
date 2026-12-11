@@ -26,7 +26,7 @@ FROZEN_AXIS_CSV = os.path.join(_THIS_DIR, "data", "weird_axis_frozen.csv")
 # --------------------------------------------------------------------------- #
 # Item battery: ALL seedable IVS items (ITEMS | IW_ITEMS), classified by the
 # codebook's own `Item.kind` -- reuses existing metadata rather than
-# re-hardcoding a binary/ordinal split (charter sec "reuse over create").
+# re-hardcoding a binary/ordinal split (project convention sec "reuse over create").
 # --------------------------------------------------------------------------- #
 ALL_DISTANCE_ITEMS: dict = {**ITEMS, **IW_ITEMS}
 BINARY_ITEMS: tuple = tuple(k for k, it in ALL_DISTANCE_ITEMS.items() if it.kind == "binary")

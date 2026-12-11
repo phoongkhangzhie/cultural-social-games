@@ -478,7 +478,7 @@ def test_resume_guards():
 
 
 # --------------------------------------------------------------------------- #
-# corrected-game-protocols-spec.md verification checklist (V1, V11-V15)
+# the published specification verification checklist (V1, V11-V15)
 # --------------------------------------------------------------------------- #
 def test_v1_no_self_interest_cue_treat_as_real_kept():
     for cond in ("N", "P"):
@@ -554,7 +554,7 @@ def test_v3b_received_damage_wording_is_income_not_count_last_round_only():
     round2 = [r for r in res["records"] if r["period"] == 2]
     assert all("reduced your income" not in r["prompt_c"] for r in round1)
     assert any("reduced your income by 9 points" in r["prompt_c"] for r in round2)
-    # the pre-existing cumulative-count channel (spec 3.1) is untouched, distinct wording
+    # the pre-existing cumulative-count channel is untouched, distinct wording
     assert any("a total of 3 points" in r["prompt_c"] for r in round2)
 
 

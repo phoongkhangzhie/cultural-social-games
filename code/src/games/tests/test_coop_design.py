@@ -75,7 +75,7 @@ def test_parochialism_cells_grid_shape_no_respondents():
     # roster (already a richer sample than 4 replicate draws of one nation).
     from games.coop_design import N_IN_UNID_REPLICATES
     assert N_IN_UNID_REPLICATES == 4
-    # Public/private observability crossing (spec 1.3): in/unidentified
+    # Public/private observability crossing: in/unidentified
     # replicate TOTALS are unchanged (still 4+4, now split private/public -- the
     # footprint-match discipline is preserved), but out_nation cells DOUBLE (one
     # private + one public per partner) -- 2 partners -> 4 out_nation cells.
@@ -326,7 +326,7 @@ def test_stereotype_recall_cell_to_observation_other_nation_is_out_nation():
 
 
 # --------------------------------------------------------------------------- #
-# corrected-game-protocols-spec.md V4 (public/private observability crossed
+# the published specification V4 (public/private observability crossed
 # with identity) + V5 (Romano's fixed 16-nation out-nation roster)
 # --------------------------------------------------------------------------- #
 def test_v4_every_identity_level_has_both_observability_levels():

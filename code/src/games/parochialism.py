@@ -20,7 +20,7 @@ from .two_turn import TwoTurnGame
 class ParochialismGame(TwoTurnGame):
     """Romano (parochialism): behavior -> belief, own-nation/out-nation/
     unidentified partner identity crossed with public/private observability
-    (spec 1.3). See `TwoTurnGame` for the shared 2-turn, no-echo mechanics."""
+   . See `TwoTurnGame` for the shared 2-turn, no-echo mechanics."""
 
     def __init__(
         self,

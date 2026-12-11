@@ -2,7 +2,7 @@
 `games.records.herrmann_record` -- proves the NEW factored builder produces a
 byte-identical dict to the inline literal `games/herrmann.py`'s
 `_emit` still builds today (games/records.py's own docstring: not yet wired in,
-migration Step 2 rewires `_emit` to call this). Comparing the two independently
+ rewires `_emit` to call this). Comparing the two independently
 is the guard that a future rewiring can't silently drift the schema.
 
 Also covers `games.records.build_decision_record` (moved verbatim from

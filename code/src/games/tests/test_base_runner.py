@@ -1,6 +1,6 @@
 """
-Hermetic tests for `games.base.Game`/`Runner` (games/engine.py's new addition,
-migration Step 1) -- no network, no model, no real game wired onto the ABC yet.
+Hermetic tests for `games.base.Game` and `Runner` -- no network, no model,
+and no real game wired onto the interface.
 A minimal 2-turn `_ToyGame` proves `Runner.run` drives `plan()`'s generator
 correctly: build -> yield Turn -> execute -> .send results -> yield next Turn
 -> execute -> StopIteration -> RunResult.
