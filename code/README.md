@@ -159,9 +159,21 @@ cd code/src && python -m scoring
 ```
 
 It runs five steps in dependency order (the extractors read the observables the
-first step builds, and the final scorer reads all of them) and writes the metric
-CSVs the paper reads. `python -m scoring --list` shows the steps;
-`--only <step>` runs one when iterating on a single metric.
+first step builds, and the final scorer reads all of them) and writes the three
+fidelity scores the paper's headline table reports.
+
+The paper reports more than those scores, and `--analysis` continues into the
+rest: the uniform-random baseline and which models clear it, split-half
+reliability and bootstrap confidence intervals, the Glass's Delta and lnVR
+comparison against the human within-population distribution, and the WEIRD
+gradient of fidelity against cultural distance from the US.
+
+```bash
+cd code/src && python -m scoring --analysis
+```
+
+`python -m scoring --list` shows both phases; `--only <step>` runs one step when
+iterating on a single metric.
 
 Paths resolve from the repo root, so a clone works from any directory and under
 any name. Override either root when the data lives elsewhere:
@@ -228,7 +240,7 @@ src/
                   herrmann_*/romano_*/dorrough_*  per-game observables and scorers
                   game_fidelity.py, herrmann_audit.py
                   null_defense.py, random_baseline.py, beats_chance.py
-                  lnvr_lncvr_tables.py, smd_vr_tables.py, weird_*.py
+                  lnvr_lncvr_tables.py, weird_*.py   the paper's analyses
   runner/      the compute-agnostic harness that drives stages 1 and 2
                   run.py      THE entry point
                   freeze.py   persona freezing

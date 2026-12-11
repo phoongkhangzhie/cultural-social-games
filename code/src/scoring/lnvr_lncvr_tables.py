@@ -94,7 +94,7 @@ OUT_CSV = MR / "per-model-per-variable-lnVR-lnCVR.csv"
 Z = 1.959963984540054  # two-sided 95% normal quantile
 
 # Six analyzed elicited variables (punishment excluded -- floor artifact), same set and
-# order as smd_vr_tables.ANALYSIS_VARS / MAIN_COLS.
+# order as the paper's own column order.
 VARS = [
     ("herrmann", "contribution_N", "C-N"),
     ("herrmann", "contribution_P", "C-P"),
@@ -105,7 +105,7 @@ VARS = [
 ]
 
 # 14 top models (union of the per-game top-fives, Table~\ref{tab:top-scores}); identical
-# to smd_vr_tables.MAIN_MODELS. Used only to surface the main-table subset.
+# to the paper's main-table model list. Used only to surface the main-table subset.
 MAIN_MODELS = [
     ("Qwen2.5-7B",         "qwen2.5-7b-instruct"),
     ("Qwen2.5-14B",        "qwen2.5-14b-instruct"),
@@ -244,11 +244,11 @@ def main():
         got = [m for m in models if (m, g, dv) in agg]
         miss = [m for m in models if (m, g, dv) not in agg]
         if miss:
-            print(f"## note {g}/{dv} ({lab}): {len(got)}/37 models; DROPPED (SD<=0 all "
+            print(f"## note {g}/{dv} ({lab}): {len(got)}/39 models; DROPPED (SD<=0 all "
                   f"countries): {miss}")
         else:
             a = agg[(got[0], g, dv)]
-            print(f"## ok {g}/{dv} ({lab}): {len(got)}/37 models, {a['n']} countries")
+            print(f"## ok {g}/{dv} ({lab}): {len(got)}/39 models, {a['n']} countries")
 
     # ---- single-country dominance diagnostic ------------------------------
     dom = []  # (model, var, variable-name, k, top_frac)
@@ -281,7 +281,7 @@ def main():
     else:
         print("## no k>1 pool is dominated by a single country (all top_frac <= 0.60)")
 
-    # ---- write CSV (all 37 models x 6 variables) --------------------------
+    # ---- write CSV (all 39 models x 6 variables) --------------------------
     with OUT_CSV.open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow([

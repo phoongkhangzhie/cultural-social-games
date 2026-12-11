@@ -8,7 +8,7 @@ WHY THIS EXISTS. The original extractor
 untracked artifact with no reproducible source -- the root cause of the roster-add
 archaeology when llama-3.1-70b / qwen2.5-72b were added. This script reconstructs that
 extractor from the validated committed extraction logic (see per-DV notes below) and is
-verified to reproduce the existing 37-model rows TO THE DIGIT (modulo ~1e-13 ULP
+verified to reproduce the existing 39-model rows TO THE DIGIT (modulo ~1e-13 ULP
 float-summation-order noise, which is why regeneration is APPEND-ONLY -- existing rows
 are never overwritten; see `--append-model` vs `--validate`).
 

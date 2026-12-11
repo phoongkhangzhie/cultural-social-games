@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Uniform-random ("play by chance") baseline for the three-game cultural-fidelity
-scores (S_pgg / S_par / S_ste), directly comparable to the 37 evaluated models.
+scores (S_pgg / S_par / S_ste), directly comparable to the 39 evaluated models.
 
 An agent that, on EVERY decision, draws its action UNIFORMLY at random from that
 game's action space -- no persona conditioning, no cultural structure. It is scored
-through the IDENTICAL pipeline the 37 models go through: this module reuses
+through the IDENTICAL pipeline the 39 models go through: this module reuses
 `null_defense`'s extraction (`_extract_herrmann/_extract_romano/_extract_dorrough`),
 full scorers (`herrmann_full/romano_full/dorrough_full`), and persona-within-unit
 bootstrap (`bootstrap_scores` + `_ci`) VERBATIM -- the estimator is never forked.

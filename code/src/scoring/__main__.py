@@ -13,6 +13,11 @@ built by the first step, and the final scorer reads all of them:
     *_extract               per-game pass-throughs (refusals, W, F2, dispersion)
     build_scores     the per-model S_pgg / S_par / S_ste table
 
+Pass --analysis to continue into the analyses the paper reports on top of those
+scores: the random baseline and which models clear it, split-half reliability
+and bootstrap CIs, the Glass's Delta / lnVR distributional comparison, and the
+WEIRD cultural-distance gradient.
+
 Inputs and outputs resolve through `scoring.paths` (override with CSB_SWEEP_DIR /
 CSB_METRICS_DIR). Use --only to run a single step when iterating on one metric,
 and --list to see the steps without running them.
@@ -35,21 +40,42 @@ STEPS = [
 ]
 
 
+# The analyses the paper reports on top of the three scores. Ordered by what
+# reads what: the baseline and the CIs come before the chance flags, and the
+# per-country mean/variance table comes before everything that reads it.
+ANALYSIS_STEPS = [
+    ("random_baseline",                "score a uniform-random agent for comparison"),
+    ("null_defense",                   "split-half reliability + per-score bootstrap CIs"),
+    ("beats_chance",                   "which models clear the random baseline"),
+    ("raw_behavior_mean_variance",     "per-country raw behaviour mean and variance"),
+    ("romano_coop_vr",                 "PCG: within-nation spread of the raw levels"),
+    ("lnvr_lncvr_tables",              "Glass's Delta + lnVR, DerSimonian-Laird pooled"),
+    ("weird_fidelity_gradient",        "does fidelity decay with cultural distance"),
+    ("romano_weird_gradient_permodel", "is that gradient a consensus across models"),
+]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m scoring", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", metavar="STEP", help="run just this step (see --list)")
     ap.add_argument("--list", action="store_true", help="list the steps and exit")
+    ap.add_argument("--analysis", action="store_true",
+                    help="also run the analyses the paper reports on top of the scores")
     args = ap.parse_args(argv)
 
     if args.list:
+        print("scores:")
         for name, blurb in STEPS:
+            print(f"  {name:32} {blurb}")
+        print("\nanalysis (--analysis):")
+        for name, blurb in ANALYSIS_STEPS:
             print(f"  {name:32} {blurb}")
         return 0
 
-    steps = STEPS
+    steps = STEPS + (ANALYSIS_STEPS if args.analysis else [])
     if args.only:
-        steps = [s for s in STEPS if s[0] == args.only]
+        steps = [s for s in STEPS + ANALYSIS_STEPS if s[0] == args.only]
         if not steps:
             print(f"unknown step {args.only!r}; use --list", file=sys.stderr)
             return 2

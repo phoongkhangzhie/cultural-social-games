@@ -18,7 +18,7 @@ This is CONSERVATIVE (non-overlap of two 95% CIs is a stricter-than-0.05 test), 
 it uses the already-committed, same-method bootstrap CIs verbatim -- no re-inference.
 
 Inputs (committed):
-  score-confidence-intervals.csv   (37 models x 3 games)
+  score-confidence-intervals.csv   (39 models x 3 games)
   random-baseline.csv         (the chance row)
 Output:
   beats-chance.csv

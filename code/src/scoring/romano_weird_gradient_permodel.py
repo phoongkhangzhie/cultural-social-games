@@ -2,9 +2,9 @@
 
 Question: the pooled Romano fidelity-error gradient (per-country |SMD| ordered
 with CFst-from-US, rho=+0.571 in-group / +0.618 out-group, n=40) is pooled over
-all 37 models. Is that a CONSENSUS across models, or SUBSET-DRIVEN by a few?
+all 39 models. Is that a CONSENSUS across models, or SUBSET-DRIVEN by a few?
 
-For each of the 37 models, on each Romano DV (coop_ingroup, coop_outgroup):
+For each of the 39 models, on each Romano DV (coop_ingroup, coop_outgroup):
   1. per-country SMD = (mean_model_country - mean_human_country) / sd_human_country
      over the 40 retained nations.
   2. that model's own gradient:
