@@ -31,7 +31,7 @@ NTable = Union[int, dict]
 # ---- placeholder uniform defaults (these are UNIFORM PLACEHOLDERS, pending
 # the researcher's per-nation/per-city table from each paper's SI/SOM -- see the module
 # docstring. Do NOT treat these as the frozen design N; they are what's wired today. ----
-N_PER_NATION = 20            # run_cooperation.py:511 --n-per-nation default (placeholder,
+N_PER_NATION = 20            # --n-per-nation default (placeholder,
                              # uniform across all 15/5 nations until the real table lands).
 HERRMANN_N_PER_POOL = 68     # 17 groups x 4 agents/group, Bruhin scale (placeholder,
                              # uniform across all 14 pools until the real table lands;
@@ -124,7 +124,7 @@ def build_herrmann_personas_full(*, wvs: str, evs: str, seed: int,
     `render_seed` (it only returns raw `[(persona_id, pool, Respondent), ...]` tuples;
     rendering happens downstream in `games.herrmann.HerrmannGame` via
     `games.pgg_environment.build_fixed_groups`), so this parameter is NOT wired into
-    the Respondent draw here -- it exists so the LAUNCH-PATH default (`run_full.py`'s
+    the Respondent draw here -- it exists so the LAUNCH-PATH default (`runner.run`'s
     `run_herrmann_full`) has an explicit, visible knob mirroring the coop builders'
     signatures, rather than the True default living only inside `HerrmannGame`'s own
     constructor. The real driver-level behavior is: `run_herrmann_full` must thread
@@ -444,7 +444,7 @@ def romano_full_n(*, nations: Optional[list[str]] = None) -> dict[str, int]:
 # every model in the headline re-run sees the SAME 19,600 personas (a fixed
 # design element, not a per-run draw). ADDITIVE: the `_full` builders above
 # are completely untouched; a caller opts in explicitly by calling the
-# `_frozen` counterpart below (wired end-to-end via `run_full.py`'s
+# `_frozen` counterpart below (wired end-to-end via `runner.run`'s
 # `--personas-frozen`/`CSB_PERSONAS_FROZEN`, default OFF).
 #
 # The frozen artifact does NOT store `Respondent.society` (the game-rendered
@@ -603,7 +603,7 @@ def build_stereo_sample_frozen(*, frozen_path: str, wvs: str, evs: str,
     (unlike parochialism's value_distance), so no IVS pool load is needed here
     at all beyond the frozen artifact itself; `wvs`/`evs` are accepted (never
     used) only so this function's call signature mirrors its `_full`/paro
-    siblings uniformly at the `run_full.py` call site."""
+    siblings uniformly at the `runner.run` call site."""
     self_nations = self_nations if self_nations is not None else dorrough6_nations()
     sources = {n: DORROUGH6_SOURCES[n] for n in self_nations}
 

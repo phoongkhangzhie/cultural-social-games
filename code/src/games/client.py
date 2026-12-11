@@ -71,10 +71,6 @@ class VLLMServerClient:
         from openai import APIConnectionError, APIStatusError
         if self.run_config.system_fold:
             messages = fold_system_messages(messages)
-        # Some models cannot be told to skip their reasoning trace, and need a
-        # larger generation budget than the call site asks for or they run out of
-        # tokens before the answer. `min_max_tokens` raises the floor. Applied
-        # here because every public method routes through `_call`.
         max_tokens = effective_max_tokens(self.run_config, max_tokens)
         extra_body = extra_body_for(self.run_config) or None
         for attempt in range(self.max_retries):

@@ -34,7 +34,7 @@ def nation_value_space(respondents_by_nation: dict[str, list[Respondent]],
 def _nation_mean_vector(space: ValueSpace, respondents: list[Respondent]) -> list[float]:
     """Per-dimension mean of the standardised vectors, available-case (ignores
     NaN dimensions per respondent rather than zero-imputing -- matches the
-    project's missingness policy in personas/distance.py)."""
+    project's missingness policy in `games.value_distance`)."""
     vecs = [space.transform(r) for r in respondents]
     out = []
     for i in range(len(space.keys)):

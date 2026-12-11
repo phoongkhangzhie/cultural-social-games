@@ -97,7 +97,7 @@ CONSTRUCT_GROUPS = ("trust", "ingroup", "outgroup", "institutions", "civic")
 # Layer 1b: Inglehart-Welzel value-core items (persona-redesign, locked formula
 # the published specification / the published specification).
 #
-# STRUCTURALLY SEPARATE from `ITEMS` above -- distance.py's `_SPACE_ITEMS`
+# STRUCTURALLY SEPARATE from `ITEMS` above -- `games.value_distance`'s `_SPACE_ITEMS`
 # (`[k for k in ITEMS if k in PRIMARY_SEED]`) only ever reads from `ITEMS`, so
 # keeping the IW indicators in this sibling dict guarantees the frozen HFS
 # distance space is byte-identical before/after this module -- see the
@@ -275,7 +275,7 @@ def items_for(source: str, tier: str = "primary") -> list[str]:
 #
 #   AVAILABLE-CASE  (DEFAULT, what the pipeline does): seed each respondent on the
 #       primary items their source has, and compute cross-pool distance over the items
-#       each *pair* shares (per-dimension RMS; see distance.py). Keeps taxes/benefits
+#       each *pair* shares (per-dimension RMS; see `games.value_distance`). Keeps taxes/benefits
 #       wherever present — richer — at the cost of pairs being scored on slightly
 #       different 4-vs-5-item subsets. This is the registered primary analysis.
 #

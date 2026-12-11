@@ -96,13 +96,13 @@ def test_closer_appended_after_value_block():
 
 # --- Item 5: IW items absent from the distance-space ITEMS dict -
 def test_iw_items_absent_from_distance_space():
-    """The frozen HFS distance space (distance.py's ValueSpace, sourced from
+    """The frozen HFS distance space (`games.value_distance`'s ValueSpace, sourced from
     `ITEMS` + `PRIMARY_SEED`/`AUXILIARY_SEED`) must be byte-identical before
     and after this module -- the IW value-core indicators live ONLY in the
     sibling `IW_ITEMS` dict, never in `ITEMS`."""
     assert set(IW_ITEMS) & set(ITEMS) == set(), (
         "an IW value-core key leaked into ITEMS -- this would silently change "
-        "the frozen HFS distance space (distance.py's _SPACE_ITEMS)")
+        "the frozen HFS distance space (`games.value_distance`'s _SPACE_ITEMS)")
     assert set(IW_ITEMS) & (PRIMARY_SEED | AUXILIARY_SEED) == set()
     # ValueSpace.fit's default keys are exactly the pre-existing PRIMARY_SEED
     # items -- unaffected by anything added in this module.

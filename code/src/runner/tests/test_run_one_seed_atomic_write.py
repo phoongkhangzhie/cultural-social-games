@@ -8,7 +8,7 @@ mid-way through the OLD unbuffered `with open(raw_path, "w") as fh: for r in
 all_records: fh.write(...)` loop when the AFS home volume backing the output
 dir filled to 100% -- leaving a TRUNCATED `records.jsonl` at the real path,
 indistinguishable from a genuinely-complete-but-short run, with no error
-surfaced anywhere (the the batch scheduler log was on the same full volume, so even the
+surfaced anywhere (the log was on the same full volume, so even the
 traceback write silently failed). Write-then-rename means a failed write
 leaves NO file at the final path (only an obviously-not-the-real-thing
 `.tmp`), and the exception still propagates so it can be surfaced.

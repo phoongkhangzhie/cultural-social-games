@@ -66,10 +66,8 @@ def test_cell1_label_only_renders_no_value_clauses():
     for lead in ("On whether everyday rule-breaking", "On public institutions",
                  "When it comes to other people"):
         assert lead not in seed, f"cell 1 leaked a value clause via {lead!r}: {seed}"
-    # and no verbatim numeric answer at all (belt-and-suspenders on the same
-    # guarantee -- "you answered" is the pre- raw-dump phrase, no
-    # longer emitted anywhere; "/10)" is item 10's post-fix score-in-parens
-    # marker, so this check stays meaningful rather than vacuously true)
+    # No verbatim numeric answer: "you answered" is the raw-dump phrasing,
+    # and "/10)" is the score-in-parens marker the renderer emits instead.
     assert "you answered" not in seed
     assert "/10)" not in seed
 
@@ -87,9 +85,8 @@ def test_cell3_label_and_values_both_present():
     seed = render_seed(ATHENS_LIKE, include_label=True, items=PRIMARY_SEED)
     assert "from Greece" in seed
     assert "27-year-old" in seed
-    # a verbatim value clause is present -- items 10-12's rendering fix
-    # replaced the old "you answered N" dump with a bin phrase +
-    # score-in-parens (matching items 1/3/5's style); "/10)" is the marker now.
+    # A verbatim value clause is present: items 10-12 render a bin phrase
+    # plus the score in parens, matching items 1/3/5, so "/10)" is the marker.
     assert "/10)" in seed
 
 

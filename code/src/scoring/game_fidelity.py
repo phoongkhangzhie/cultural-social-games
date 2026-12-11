@@ -58,7 +58,7 @@ Outputs to repo-root results/scores/:
 Null-not-zero: non-ok rows (value==None) excluded from every aggregate, counted
 as n_nonok. Anchors + ceilings frozen from the audits + a local split-half MC
 (cluster-safe, no raw data at runtime). --verify-anchors / --compute-ceilings
-drift-check them; --selftest is a synthetic wiring check. the batch scheduler-safe paths.
+drift-check them; --selftest is a synthetic wiring check.
 """
 from __future__ import annotations
 

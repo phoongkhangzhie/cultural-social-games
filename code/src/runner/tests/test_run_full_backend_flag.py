@@ -1,5 +1,5 @@
 """
- offline-backend task: `run_full.py` gets an additive, flag-gated
+ offline-backend task: `runner.run` gets an additive, flag-gated
 `--backend {server,offline}` CLI flag (default "server") so the multi-turn
 games can run through an in-process `games.client.VLLMOfflineClient` instead
 of the `vllm serve` HTTP-server path -- an ENGINEERING optimization (faster/
@@ -82,10 +82,10 @@ def test_port_and_skip_launch_help_text_documents_offline_irrelevance():
 
 def test_offline_client_construction_does_not_override_max_num_seqs():
     """`VLLMOfflineClient` resolves `max_num_seqs` itself (explicit arg -> env
-    VLLM_MAX_NUM_SEQS -> default 512, spec refinement) -- run_full.py
+    VLLM_MAX_NUM_SEQS -> default 512, spec refinement) -- `runner.run`
     must NOT pass a `max_num_seqs=` kwarg at the construction call site, or it
     would silently short-circuit the env-var override path (the whole point
-    of threading VLLM_MAX_NUM_SEQS through the sbatch/submit_model_chain.sh
+    of threading VLLM_MAX_NUM_SEQS through the launcher
     layer with no code changes needed)."""
     src = _main_source()
     m = re.search(r"VLLMOfflineClient\((.*?)\)\n", src, re.DOTALL)

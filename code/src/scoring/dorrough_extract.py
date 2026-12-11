@@ -3,7 +3,7 @@
 expectation SD) -- the "REQUIRED NEW record-level extraction" blocking the cross-game
 correlation. One streaming pass over stereotype_recall records per model, with
 the icc_chk_dev<1e-4 cross-validation guard (recomputes f_shared_icc independently from
-these records and compares it against the the observables stage CSV's own f_shared_icc column).
+these records and compares it against the observables stage CSV's own f_shared_icc column).
 """
 from __future__ import annotations
 

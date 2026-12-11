@@ -230,9 +230,8 @@ def build_block3(obs: Observation, cfg: CoopGameConfig = DEFAULT_COOP_GAME, *,
     unrendered) -- both mechanically manufactured the behavior-belief coupling
     that IS the mediation/f_couple metric under test. The behavior->expectation
     call ORDER is unaffected by this removal (parochialism already ran
-    behavior-then-expectation; stereotype_recall's order fix is a separate
-    change at the run_cooperation.py pass-sequencing level, see
-    `run_stereotype_recall`'s docstring).
+    behavior-then-expectation; stereotype_recall's order is set at the
+    pass-sequencing level, see `run_stereotype_recall`'s docstring).
 
     `game`  selects the per-game
     partner-clause/expectation wording -- see `_partner_clause` and

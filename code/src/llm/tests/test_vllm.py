@@ -268,7 +268,7 @@ def test_reasoning_parser_plugin_forwarded_to_llm_kwargs(monkeypatch, tmp_path):
 
 
 def test_reasoning_parser_plugin_resolves_via_model_path(monkeypatch, tmp_path):
-    # plugin_ref is CWD-relative (the sbatch/serve_flags convention) and does
+    # plugin_ref is CWD-relative (the serve_flags convention) and does
     # NOT exist there -- must fall back to <model_path>/<basename>, mirroring
     # the plugin file shipped inside the HF weights dir.
     captured, manager_calls, built = _install_fake_vllm_with_reasoning(monkeypatch)

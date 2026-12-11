@@ -54,15 +54,9 @@ def launch_server(model_path: str, *, port: int = 8000,
     the offline path's long-standing default.
 
     NO `--data-parallel-size` knob:
-    a `--data-parallel-size N` server (N>1) never reached `wait_ready`'s ready
-    state within a 1800s ceiling on the cluster's pinned vLLM 0.19.0 -- a
-    single-node, finicky, unresolved readiness bug (see `runner/run_full.py`'s
-    module docstring + the dropped dp_test cluster investigation). REPLACED by
-    application-level sharding: N independent plain tp-only SLURM jobs, each a
-    normal DP=1 server, each processing a disjoint shard of one game's work
-    (`games/herrmann.py`'s `dispatch_gids`, `runner/run_full.py`'s
-    `--shard-index`/`--shard-count`) -- this launcher never emits
-    `--data-parallel-size` at all now, so the readiness bug cannot recur here.
+    this launcher never emits `--data-parallel-size`: a data-parallel server
+    did not reach readiness reliably, so each run uses one plain tp-only
+    server instead.
     """
     args = ["vllm", "serve", model_path,
            "--port", str(port),

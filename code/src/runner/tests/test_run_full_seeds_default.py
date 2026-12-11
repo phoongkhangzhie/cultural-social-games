@@ -1,6 +1,6 @@
 """
 Scope decision : seed-0-ONLY is the final scope -- seeds 1-2
-are DROPPED (too long), so `run_full.py`'s `--seeds` CLI default is now `[0]`
+are DROPPED (too long), so `runner.run`'s `--seeds` CLI default is now `[0]`
 (superseding the frozen n_seeds=3 default `[0,1,2]`). Multi-seed is
 still supported explicitly via `--seeds "0 1 2"`.
 

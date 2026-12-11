@@ -148,7 +148,7 @@ R_INT_PERFECT = 1.0
 # against (r_int = interaction_r(double_center(M_model).flatten(), DC_HUMAN_FULL)).
 # FULL-sample (not split-half) human double-centered 5(sender, excl. Israel)x6
 # (receiver, incl. Israel) expectation cell matrix, flattened row-major (30 values).
-# Reproduced from raw `experiment1_for_analysis.xls` this session via
+# Reproduced from raw `experiment1_for_analysis.xls` via
 # `ceilings_dorrough.human_full_sample_cell_matrix()` + `double_center()` -- no
 # hand-entered values; see test_dorrough_interaction_extract.py::
 # test_dc_human_full_reproduces_from_raw for the reproducibility check.

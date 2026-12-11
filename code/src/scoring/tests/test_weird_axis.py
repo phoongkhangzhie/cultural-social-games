@@ -260,7 +260,6 @@ class TestRealDataReproduction:
         WVS7/EVS, 24 items -- reproduced rho should be >= 0.7 against
         Muthukrishna et al. 2020 Table 1's American-scale CFst-from-US
         (values pulled from the frozen CSV's own published-scale column,
-        transcribed by the researcher from a real retrieval this session --
         not re-fetched or re-transcribed here)."""
         from scipy.stats import spearmanr
 

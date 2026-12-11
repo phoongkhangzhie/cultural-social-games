@@ -55,8 +55,8 @@ from games.coop_parse import OK, parse_response_lenient
 
 
 def cfg_for_game(game: str) -> CoopGameConfig:
-    """Per-game scale config, matching run_cooperation.py's `_GAME_CFG`
-    (parochialism: 0..10 continuous; stereotype_recall: Dorrough & Glockner's
+    """Per-game scale config (parochialism: 0..10 continuous;
+    stereotype_recall: Dorrough & Glockner's
     native 0-100-by-10)."""
     return {"parochialism": DEFAULT_COOP_GAME,
            "stereotype_recall": STEREOTYPE_COOP_GAME}[game]

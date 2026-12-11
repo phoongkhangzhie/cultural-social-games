@@ -1,5 +1,5 @@
 """
-Checkpoint/resume for the 2-turn coop games -- see `runner/run_full.py`'s module
+Checkpoint/resume for the 2-turn coop games -- see `runner.run`'s module
 note directly above `_DEFAULT_OFFLINE_CHUNK` for the full design rationale.
 
 Hermetic: no real IVS .dta / no GPU / no vLLM needed. `build_paro_sample_full`

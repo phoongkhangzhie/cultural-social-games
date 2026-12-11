@@ -196,9 +196,9 @@ class TestRecoverableDeduct:
 # scanned the coop games' still-failing residual, see the development log); applied
 # symmetrically to the contribute-stage parser for the "ALL 3 games" spec
 # requirement even though the qwen3-0.6b/1.7b herrmann-side schema_errors
-# scanned this session turned out to be a DIFFERENT, irrecoverable failure
-# (the model answering the deduct-stage question when asked to contribute --
-# see the development log's D-0xx entry) -- these two shapes are the ones actually
+# scanned turned out to be a DIFFERENT, irrecoverable failure (the model
+# answering the deduct-stage question when asked to contribute) -- these two
+# shapes are the ones actually
 # observed live in the coop games and reused here via the shared
 # `text_repair` primitives.
 # --------------------------------------------------------------------------- #

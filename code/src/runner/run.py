@@ -122,7 +122,7 @@ def _force_exit_offline_backstop() -> None:
     herrmann runs finished generating -- their complete records were
     fsync'd to disk (JsonlCheckpointSink checkpoints every batch;
     `_write_jsonl_atomic` fsyncs+renames the final per-seed/per-game file) --
-    but the the batch scheduler jobs never exited, sitting at 100% GPU for ~6 hours with
+    but the jobs never exited, sitting at 100% GPU for hours with
     stdout looping "Rendering conversations 0%...5%..." / "Processed prompts
     0/N at 0.00 toks/s" forever. INTERMITTENT: the same run's gemma-4-31b
     runs completed and exited cleanly -- pointing to a race in vLLM's
@@ -145,7 +145,7 @@ def _force_exit_offline_backstop() -> None:
     multiprocessing children first (in case that alone lets a clean exit
     happen), then unconditionally `os._exit(0)` -- skips atexit handlers,
     child-process joins, and GC `__del__` calls entirely, so a wedged vLLM
-    worker/EngineCore process can no longer hold this job's the batch scheduler allocation
+    worker/EngineCore process can no longer hold the GPU allocation
     open for hours after the real work is done."""
     for child in multiprocessing.active_children():
         try:
@@ -233,7 +233,7 @@ def resolve_n_tables(args) -> tuple:
 # 28672 covers that with a ~4-6K token margin PLUS the full 1024-token
 # max_tokens generation budget herrmann actually uses
 # (`HerrmannGame.__init__`'s `max_tokens: int = 1024` default, unmodified by
-# `run_full.py`'s herrmann call site).
+# `runner.run`'s herrmann call site).
 #
 # OPEN QUESTION (flagged, not resolved by this raise): converting the
 # reported ERROR MEDIAN (25,704 chars) via the same measured ratios gives
@@ -278,8 +278,7 @@ def resolve_n_tables(args) -> tuple:
 # -- so the context need here is BOUNDED, not open-ended, and can be sized
 # from a closed-form worst case rather than an empirical tail.
 #
-# Measured (this session, `measure_coop_tokens.py`, NOT committed -- a one-off
-# investigation script) via the REAL code path: real persona block2 text read
+# Measured via the REAL code path: real persona block2 text read
 # back from `data/personas-frozen.jsonl` (byte-identity-checked against the
 # frozen artifact by `load_frozen_units`, same personas herrmann's fix used),
 # real block1 (`games.coop_verbatim_prompt.build_block1_with_examples`), real
@@ -296,7 +295,7 @@ def resolve_n_tables(args) -> tuple:
 #   turn-1 (behavior) prompt alone: median ~1,042-1,130 tok, max ~1,059-1,151
 #     tok, across both games/all 5 tokenizers -- already ~half of 2048 BEFORE
 #     the 1024-token generation budget (`TwoTurnGame`'s own `max_tokens=1024`
-#     default, unmodified by run_full.py's coop call site) is added.
+#     default, unmodified by `runner.run`'s coop call site) is added.
 #   turn-2 (expectation) prompt, calibrated with REAL turn-1 raw_response text
 #     sampled from the local thin-sweep gemma-3-1b-it run (actual model
 #     output, not synthetic -- code/src/runs/{parochialism,stereotype_recall}_
@@ -327,8 +326,7 @@ def resolve_n_tables(args) -> tuple:
 # `max_model_len_per_game={'parochialism': 4096} effective=4096`) 4096
 # window -- gemma-3's real ERR `prompt` field reaches 7,187 chars.
 #
-# Re-measured (this session, `measure_coop_tokens_v2.py`, NOT committed) with
-# TWO corrections over round 1: (a) the REAL production block2 is
+# Re-measured with two corrections: (a) the REAL production block2 is
 # `render_seed(..., items=PRIMARY_SEED)` (`runner/full_scale.py`'s
 # `build_paro_sample_frozen`/`build_stereo_sample_frozen`'s actual call) --
 # round 1 measured `items=None` (the frozen-artifact/herrmann render,
@@ -372,7 +370,7 @@ def resolve_n_tables(args) -> tuple:
 # "closed-form, re-measure only if you must," this bound is deliberately
 # generous BECAUSE the closed-form model was already falsified once).
 #
-# KV feasibility, 72B tier (tp=2, H200, per `run_full_model.sbatch`'s H200
+# KV feasibility, 72B tier (tp=2, H200, on H200
 # pin for the 72B tier): 16384 is LESS than herrmann's own 28672, which is
 # already validated safe on this exact 72B/tp=2/H200 tier -- no new KV
 # analysis needed; if 28672 fits, 16384 fits with more headroom to spare.
@@ -381,16 +379,10 @@ def resolve_n_tables(args) -> tuple:
 # well under any KV ceiling this window implies.
 # ============================================================================
 #
-# Confirmed nothing else is exposed: herrmann (28672, unchanged, already
-# fixed) and these two coop games are the ONLY three keys in this dict --
-# every game `run_full.py` can launch. `code/run_games_array.sbatch` /
-# `code/src/run_cooperation.py` is a SEPARATE, apparently-unused driver for
-# these same two games (its own `--max-model-len` CLI default is `None` --
-# "unbounded", per that file's own comment) -- flagged for /hub, not
-# touched here (out of this task's named scope: `run_full.py`'s
-# GAME_MAX_MODEL_LEN_DEFAULTS is the confirmed live code path for the actual
-# rich re-run, per the exact `max_model_len_per_game=...` log line format
-# match to run_full.py's own `_log` call).
+# herrmann (28672) and these two coop games are the ONLY three keys in this
+# dict -- every game `runner.run` can launch. `GAME_MAX_MODEL_LEN_DEFAULTS`
+# is the live code path, per the `max_model_len_per_game=...` log line format
+# match to `runner.run`'s own `_log` call).
 GAME_MAX_MODEL_LEN_DEFAULTS = {
     "herrmann": 28672,
     "parochialism": 16384,
@@ -437,7 +429,7 @@ def resolve_max_model_len(games: tuple, args) -> tuple:
 
 def _read_native_max_position_embeddings(model_path: str) -> int:
     """Best-effort native context length from the model's own `config.json`.
-    Mirrors `run_full_model.sbatch`'s own NATIVE probe (nesting-aware: gemma-3-
+    A NATIVE probe (nesting-aware: gemma-3-
     style configs nest `max_position_embeddings` under `text_config`/
     `llm_config`/`language_config`) so both layers agree on the same value --
     not a second, independently-drifting implementation of the same fact.
@@ -460,7 +452,7 @@ def _read_native_max_position_embeddings(model_path: str) -> int:
 def _clamp_to_native(value: int, native: int) -> int:
     """Clamp `value` down to `native` when native context is known (`native >
     0`) and exceeded; `native <= 0` ("unknown") is a no-op passthrough --
-    matches `run_full_model.sbatch`'s own NATIVE-clamp semantics for the
+    uses NATIVE-clamp semantics for the
     (pre-existing) global `--max-model-len` override."""
     if native > 0 and value > native:
         return native
@@ -1140,17 +1132,9 @@ def main() -> None:
                     "final scope -- seeds 1-2 are DROPPED (too long), so [0] is the "
                     "default. Pass a longer --seeds (e.g. 0 1 2) explicitly to run "
                     "additional seeds (superseded the frozen 3-seed default).")
-    # S1/S2 fixes: the REAL per-city/
-    # per-nation tables (`full_scale.HERRMANN_N_PER_POOL_REAL`, `romano_full_n`,
-    # `dorrough_full_n`) are now the EFFECTIVE LAUNCH DEFAULT (used whenever
-    # NEITHER an explicit uniform override NOR a table-file override is passed) --
-    # a bare `run_full.py` invocation with no N flags at all no longer silently
-    # falls back to the uniform-68/20 placeholders. Parochialism and
-    # stereotype_recall get SEPARATE tables/flags -- the 5 nations
-    # overlapping between the two rosters have DIFFERENT full-replication targets
-    # in their respective papers' own tables; a single shared flag would silently
-    # force one game's numbers onto the other. Full replication :
-    # these tables are now each nation's FULL real N, undivided by n_seeds.
+    # Parochialism and stereotype_recall take SEPARATE N tables: the five
+    # nations their rosters share have different full-replication targets in
+    # the two papers.
     ap.add_argument("--n-per-nation-paro", type=int, default=None,
                     help="UNIFORM override for parochialism's personas/nation "
                     "(all nations get this same N). Omit (with no "

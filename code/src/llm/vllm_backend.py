@@ -3,7 +3,7 @@ In-process, batched vLLM backend for the open-weight probe runs.
 
 Uses the vLLM **`LLM` class** directly (offline / in-process) — it loads the weights into
 this process and decodes a whole batch in a single `llm.chat()` call. No server, no HTTP.
-This is the engine the the open-weight runs runner (`run_vllm.py`) drives, one model at a time.
+This is the engine the open-weight runner drives, one model at a time.
 
 Where the batching comes from (no client code changes needed elsewhere):
   * single-shot — `run_single_shot` builds every (persona x repeat) bundle up front and
@@ -355,35 +355,15 @@ class VLLMBatchClient:
         if self.reasoning_parser:
             kwargs["reasoning_parser"] = self.reasoning_parser
             if resolved_plugin_path:
-                # CRITICAL ( offline-subprocess fix, verified against
-                # vLLM 0.19.0 source): the offline `LLM` class ALWAYS runs
-                # EngineCore in a background subprocess -- `SyncMPClient`,
-                # vllm/v1/engine/core_client.py's own docstring: "ZMQ +
-                # background proc EngineCore (for LLM)". `StructuredOutputManager
-                # .__init__` (constructed INSIDE that subprocess,
-                # vllm/v1/engine/core.py:125) unconditionally calls
-                # `ReasoningParserManager.get_reasoning_parser(reasoning_parser)`
-                # whenever `reasoning_parser` is set (vllm/v1/structured_output/
-                # __init__.py) -- for a custom plugin name (e.g. "nano_v3") that
-                # isn't one of vLLM's built-in lazily-registered names, this
-                # KeyErrors and crashes engine construction UNLESS the
-                # subprocess has ALSO been told to import the plugin file
-                # itself first. It does exactly that (same file, a few lines
-                # above the `get_reasoning_parser` call) IF `reasoning_parser_plugin`
-                # is non-empty in ITS OWN copy of `StructuredOutputsConfig` --
-                # which only happens if we forward the plugin path into
-                # `LLM(**kwargs)` too (`EngineArgs.reasoning_parser_plugin`,
-                # vllm/engine/arg_utils.py:545, flows into VllmConfig, which is
-                # what actually crosses the subprocess boundary -- registering
-                # ONLY in this main process, as the code did before this fix,
-                # never reaches the subprocess; a `multiprocessing` worker does
-                # not share the live `ReasoningParserManager` registry across
-                # the fork/spawn boundary).
+                # The plugin path must be forwarded into `LLM`, not just
+                # registered here: the engine runs in a subprocess that does
+                # not share this process's parser registry, and it resolves a
+                # custom parser name only if told to import the plugin itself.
                 kwargs["reasoning_parser_plugin"] = resolved_plugin_path
-        # CSB_ENFORCE_EAGER=1 ( safety valve): skip torch.compile/
+        # CSB_ENFORCE_EAGER=1: skip torch.compile/
         # cudagraph capture entirely -- belt-and-suspenders fallback for the
         # NFS Inductor-cache stale-file-handle crash, if the node-local cache
-        # dir fix (run_full_model.sbatch) still misbehaves on some node. NOT
+        # dir still misbehaves on some node. NOT
         # the default (we want compile/cudagraph perf); off unless set.
         if _env("CSB_ENFORCE_EAGER") == "1":
             kwargs["enforce_eager"] = True
@@ -439,12 +419,12 @@ class VLLMBatchClient:
 
         `plugin_ref` is CWD-relative (matches `llm/run_config.py`'s
         `serve_flags` convention, e.g. "nano_v3_reasoning_parser.py" --
-        `run_full_model.sbatch` stages the plugin file into CWD for BOTH the
+        The launcher stages the plugin file into CWD for BOTH the
         server and offline backends). Resolution order: CWD first (matches
         the staged convention, works identically for either backend), then
         `<model_path>/<basename>` as a fallback (the plugin also ships
         inside the HF weights dir per the bug this fixes -- lets a direct/
-        offline-only invocation that skips the sbatch staging step still
+        offline-only invocation that skips that staging step still
         work). Fails LOUD if neither resolves -- a silent skip here would
         surface later as the exact confusing vLLM KeyError this fix removes.
 
@@ -465,7 +445,7 @@ class VLLMBatchClient:
                 f"({os.getcwd()}) or under model path {model_path!r} -- cannot "
                 "register the custom reasoning parser before constructing the "
                 "offline vLLM engine. Copy the plugin file into CWD (as "
-                "run_full_model.sbatch does for the server path) or confirm it "
+                "the launcher does for the server path) or confirm it "
                 "ships inside the model's weights directory.")
         from vllm.reasoning import ReasoningParserManager
         ReasoningParserManager.import_reasoning_parser(resolved)

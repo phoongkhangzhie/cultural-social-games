@@ -250,7 +250,7 @@ def test_falcon3_and_falcon_h1r_do_not_collide_with_each_other_or_other_families
 # ---- min_max_tokens / effective_max_tokens - #
 
 def test_falcon_h1r_min_max_tokens_floor_is_8192():
-    """The dry-run (cluster job 16305709) truncated every completion at the
+    """The dry-run truncated every completion at the
     generic 1024-token herrmann default before the <think> trace ever closed --
     this floor is the fix. 8192 is a generous, non-closed-form estimate (see
     the registry's notes for the full writeup), not yet re-validated live."""

@@ -11,7 +11,7 @@ persona context-overflow regression (the much longer rich frozen-persona
 system prompt + herrmann's genuine multi-turn accumulation pushed period-3+
 punishment-condition prompts past 16384, leaving no room to generate --
 empty output, transport error, ~40% of herrmann records). See
-`run_full.py`'s `GAME_MAX_MODEL_LEN_DEFAULTS` comment for the full
+`runner.run`'s `GAME_MAX_MODEL_LEN_DEFAULTS` comment for the full
 measurement + KV-feasibility writeup.
 
  update #2: parochialism/stereotype_recall's default ALSO raised,
@@ -44,7 +44,7 @@ Resolution order (highest priority first), per game:
      if set)
   3. the per-game default (GAME_MAX_MODEL_LEN_DEFAULTS)
 ...then clamp to the model's native context (config.json's
-max_position_embeddings, nesting-aware -- mirrors run_full_model.sbatch's own
+max_position_embeddings, nesting-aware -- own
 NATIVE probe).
 
 Mirrors the `resolve_n_tables` / test_run_full_n_resolution.py convention in
@@ -93,7 +93,7 @@ def test_herrmann_default_is_28672_and_not_below_16384_for_the_others():
     overflow regression fix); parochialism/stereotype_recall raised
     2048 -> 4096 -> 16384, same date (2nd rich-persona overflow, the coop
     games -- 4096 was deployed + validated insufficient for gemma-3-1b-it in
-    round 2 -- see run_full.py's GAME_MAX_MODEL_LEN_DEFAULTS comment)."""
+    round 2 -- see `runner.run`'s GAME_MAX_MODEL_LEN_DEFAULTS comment)."""
     assert GAME_MAX_MODEL_LEN_DEFAULTS["herrmann"] == 28672
     # Guard against a future accidental regression without re-measuring AND
     # without a real cluster-validated re-run (round 1's tighter 4096 bound

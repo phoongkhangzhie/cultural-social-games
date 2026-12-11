@@ -1,7 +1,7 @@
 """
 Checkpoint/resume for HERRMANN (closes the gap tracked
 in `run_herrmann_full`'s own docstring since -- see
-`runner/run_full.py`'s module note above `_DEFAULT_OFFLINE_CHUNK` for the
+`runner.run`'s module note above `_DEFAULT_OFFLINE_CHUNK` for the
 2-turn design this mirrors).
 
 Herrmann's resumable unit is the GROUP (not the persona -- see

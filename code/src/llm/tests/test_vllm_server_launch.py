@@ -146,7 +146,7 @@ def test_launch_server_for_model_raises_on_explicitly_dropped_gemma_4_12b():
 # `--data-parallel-size` never reached readiness within a 1800s ceiling on the
 # cluster's pinned vLLM 0.19.0 (a single-node, unresolved readiness bug) --
 # REPLACED by application-level sharding (N independent plain tp-only jobs,
-# `games/herrmann.py`'s `dispatch_gids` + `runner/run_full.py`'s
+# `games/herrmann.py`'s `dispatch_gids` + `runner.run`'s
 # `--shard-index`/`--shard-count`). These regression tests prove the flag can
 # NEVER be emitted by this launcher anymore -- `launch_server`/
 # `launch_server_for_model` don't even accept a `data_parallel_size` kwarg.

@@ -65,7 +65,7 @@ def asym_ratio(cv_ap: float, cv_frp: float) -> float:
     return cv_ap / cv_frp
 
 # --------------------------------------------------------------------------------- #
-# Frozen anchors -- reproduced from raw HerrmannThoeniGaechterDATA.dta this session
+# Frozen anchors, reproduced from raw HerrmannThoeniGaechterDATA.dta
 # (see the published specification).
 # No hand-entered values; every anchor below reproduces to the digit from raw via
 # herrmann_audit + personas.codebook.simulated_pools() (frozen-14, Muscat+Riyadh

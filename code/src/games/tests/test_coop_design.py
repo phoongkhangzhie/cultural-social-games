@@ -84,8 +84,8 @@ def test_parochialism_cells_grid_shape_no_respondents():
 
 def test_parochialism_cells_in_unid_replicates_are_independent_cells():
     """Each of the 4 in_nation replicate cells (and 4 unidentified) must be a
-    DISTINCT list entry (not one cell reused) -- run_cooperation.py's item-build
-    loop enumerates `cells_by_self` positionally to make unique cids, so a
+    DISTINCT list entry (not one cell reused) -- the item-build loop
+    enumerates `cells_by_self` positionally to make unique cids, so a
     single shared cell object reused 4x would collide into ONE record, not 4."""
     cells = parochialism_cells(["A", "B"])
     in_a = [c for c in cells if c.self_nation == "A" and c.partner_identity == "in_nation"]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the three {game}-scores.csv deliverables: per-model distance score +
-full facet vector + flags + spread ratios, from the the observables stage model-side CSVs + this
+full facet vector + flags + spread ratios, from the observables stage model-side CSVs + this
 session's new extractions (Herrmann W, Dorrough f_disp/W_m, Romano/Herrmann per-model
 parse/refusal rates) + the canonical ceilings computed in scoring/ceilings_*.py.
 """
@@ -60,9 +60,8 @@ def build_herrmann():
             cv_frp=_f(row, "cv_frp"), n_valid=_i(row, "n_ap_nonzero_pools"),
             ap_vs_contribution=_f(row, "ap_vs_contribution"))
         out_rows.append({
-            # RE-ANCHORED : HDS_raw (= S_pgg) is now the final [0,1] score,
-            # 1 = perfect human-anchor reproduction; pct_human/implausible (the old
-            # split-half-ceiling normalization + overshoot flag) are retired.
+            # HDS_raw (= S_pgg) is the final score in [0, 1]; 1 is exact
+            # reproduction of the human anchor.
             "model": model, "f_ap": r.f_ap, "f_lvl": r.f_lvl, "f_spread": r.f_spread,
             "coverage_factor": r.coverage_factor, "HDS_raw": r.HDS_raw,
             # ---- diagnostics only (never graded) ----
@@ -91,11 +90,10 @@ def build_romano():
     out_rows = []
     for row in modelside:
         model = row["model"]
-        # coverage guard: pass the model's covered-nation count (arm's n_nations) so the
-        # F2 denominator is pinned to the full roster so a selective-refusal
-        # model. A blank/missing n_nations is treated as ZERO coverage (fail-closed) rather than
-        # silently full -- the pending roster (gemma-4-26b/31b, olmo-3.1-32b, ministral-3-8b) is
-        # exactly where a refusing/dropping model will appear.
+        # Coverage guard: the model's covered-nation count pins the F2
+        # denominator to the full roster, so a model that refuses on some
+        # nations cannot inflate its score. A blank n_nations counts as ZERO
+        # coverage, failing closed rather than silently full.
         n_cov = _i(row, "n_nations", default=0)
         f2_signed_raw = f2signed_by_model.get(model)
         # STD (Romano-correct, neutral-stranger-baseline) love/derog constructs --
@@ -170,10 +168,9 @@ def build_dorrough():
     for row in modelside:
         model = row["model"]
         disp = disp_by_model.get(model, {})
-        # f_shared_icc/f_couple_obs/sender_diff_axis0: prefer the the observables stage CSV; if BLANK
-        # (e.g. gemma-3-1b-it, whose low pre-reparse parse rate left an incomplete matrix
-        # in the observables stage), fall back to this session's fresh record-level extraction, which
-        # ran AFTER the reparse data fix and so is the more-complete/correct value.
+        # f_shared_icc/f_couple_obs/sender_diff_axis0: prefer the observables
+        # stage CSV; when it is blank, because a low parse rate left an
+        # incomplete matrix, fall back to record-level extraction.
         f_shared_icc = _f(row, "f_shared_icc")
         if f_shared_icc != f_shared_icc and disp:
             f_shared_icc = _f(disp, "icc_chk")

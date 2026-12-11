@@ -370,8 +370,7 @@ def parse_response_lenient(text: str, obs: Observation,
                            cfg: CoopGameConfig = DEFAULT_COOP_GAME) -> ParseResult:
     """Score-time RECOVERY parse -- used only by `scoring/coop_rescue.py`'s
     post-hoc pass over already-generated `raw_response` data, never by the
-    live generation path (`run_cooperation.py` calls `parse_response`, not
-    this). A superset of `parse_response` (never turns an OK into anything
+    live generation path (which calls `parse_response`, not this). A superset of `parse_response` (never turns an OK into anything
     else, never turns a non-OK into an ambiguous guess) that additionally
     accepts the SOLE numeric candidate in `action` when the exact stage key
     is absent/wrong -- see `_value_from_obj_lenient`'s docstring for why this

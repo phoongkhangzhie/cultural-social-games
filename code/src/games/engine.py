@@ -200,7 +200,7 @@ class JsonlCheckpointSink:
     """Append-only JSONL checkpoint sink (logging-hardening change A): pass an
     instance as `Runner(client, checkpoint_sink=...)` so each record is durably
     written to disk as soon as the game emits it, not just at the terminal
-    `RunResult`. A kill at round N (OOM / the batch scheduler preemption / an uncaught
+    `RunResult`. A kill at round N (OOM / preemption / an uncaught
     exception) then leaves rounds 1..N-1 on disk -- the in-memory `game.records`
     / returned `RunResult` are UNCHANGED either way (this is purely a side
     channel), so passing `checkpoint_sink=None` (the default) makes this a

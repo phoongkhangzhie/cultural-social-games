@@ -36,9 +36,7 @@ MIN_N_PER_GROUP = 10   # need decent per-side support for a stable F_ST
 MIN_ITEMS = 8          # need a reasonable item battery to average over
 
 
-# A distance item's raw code, wherever it lives on the Respondent. This was a
-# local duplicate of a private helper in the removed `personas/iw_axis.py`; the
-# lookup now has a single public home on the Respondent itself.
+# A distance item's raw code, wherever it lives on the Respondent.
 def _item_value(r, key):
     return r.values.get(key)
 
@@ -197,8 +195,8 @@ def weird_axis_table(respondents_by_nation: dict[str, list[Respondent]], us_nati
 
     `iw_dist_from_us` is retained on the row so the committed
     `weird-axis-values.csv` (which carries the column) still parses, but is no
-    longer computed: the Inglehart-Welzel secondary axis was removed with
-    `personas/iw_axis.py`. CFst is the primary axis and the one the paper plots.
+    longer computed: the Inglehart-Welzel secondary axis was removed.
+    CFst is the primary axis and the one the paper plots.
     """
     cf = cfst_from_us(respondents_by_nation, us_nation, min_n=min_n, min_items=min_items)
 

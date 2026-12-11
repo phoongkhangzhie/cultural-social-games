@@ -58,10 +58,6 @@ def _build_cells(nations=NATIONS):
     block2_by_pid, cells_by_persona, seed_wave_by_persona = {}, {}, {}
     for n in nations:
         pid = f"p_{n}"
-        # fix: include_label=
-        # True (label=None -> the congruent self-nation cue) -- matches the real
-        # production seeding (`runner.design.build_paro_sample_full`),
-        # which this golden fixture must stay byte-faithful to.
         block2_by_pid[pid] = render_seed(resp_by_nation[n][0], granularity="verbatim",
                                         include_label=True, items=PRIMARY_SEED)
         seed_wave_by_persona[pid] = "GOLDEN"

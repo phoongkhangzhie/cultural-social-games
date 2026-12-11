@@ -2,11 +2,10 @@
 Test-only loader: `data/personas-frozen.jsonl` -> {game: {nation: [Respondent]}}.
 
 This frozen file is a RUN artifact (rendered persona text + the raw value_items/
-iw_value_items used to build it), not the `persona_store.py` serialization
-format -- so it needs its own small adapter, kept here (test-only) rather than
-in the production module, since `cultural_distance.py`'s public contract
-operates on `Respondent` objects a caller already has (matching `iw_axis.py`'s
-own fit-then-transform convention), not on this specific frozen-file schema.
+iw_value_items used to build it), so it needs its own small adapter, kept
+here (test-only) rather than in the production module, whose public contract
+operates on `Respondent` objects a caller already has, not on this specific
+frozen-file schema.
 
 Preserves file-order per (game, nation) so a reproduction check against
 `weird-axis-values.csv` (built by the scratchpad `cfst.py`, which read the
