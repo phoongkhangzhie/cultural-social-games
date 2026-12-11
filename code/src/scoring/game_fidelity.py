@@ -583,16 +583,11 @@ def score_parochialism_arm(model, recs):
     # the paper finds that variation is unstructured noise (SD 0.13; b=-0.022,
     # p=0.70), so ranking it scores residual, not signal.
     # ===================================================================== #
-    f_prem_order_before = clip01(rho_order) if math.isfinite(rho_order) else float("nan")
     # NOTE : prem_model now uses the BALANCED per-nation premium (fix A), so
     # this legacy *_before level facet shifts too (toward congruence: balanced overall
     # premium ~0.283 == ROMANO_OVERALL_PREMIUM, vs the old out-only ~0.199). These
     # *_before columns are the retired pre- invented core, comparison-only.
-    f_prem_level_before = symlog_fidelity(prem_model, ROMANO_OVERALL_PREMIUM)
     f_categorical = clip01(1.0 - abs(r_int)) if math.isfinite(r_int) else float("nan")  # == F4 raw
-    f_breadth_before = clip01(breadth_frac / ROMANO_BREADTH_SIG) if math.isfinite(breadth_frac) else float("nan")
-    composite_before = geom_mean([f_prem_order_before, f_prem_level_before, f_categorical])
-    pct_human_before = composite_before / PARO_CEIL_CORE if math.isfinite(composite_before) else float("nan")
 
     # ===================================================================== #
     # PAPER-FAITHFUL CORE (approved ) — four Romano-anchored facets.
@@ -666,9 +661,6 @@ def score_parochialism_arm(model, recs):
 
     # ---- PRIOR 4-facet composite (pre-), PRESERVED as *_before for
     #      direct comparison -- same facets/ceilings, F4 folded back in. ----
-    composite_raw_4facet_before = geom_mean([f1_premium_dz, f2_ubiquity, f3_ingroup_love, f4_invariance])
-    composite_core_4facet_before = geom_mean([f1_norm, f2_norm, f3_norm, f4_norm])
-    pct_human_core_4facet_before = composite_core_4facet_before
 
     # ---- floor diagnostics: which facets zeroed the conjunctive composite ----
     # (composite is now 3-facet -- F4 is reported in its own column, not here)
@@ -710,8 +702,6 @@ def score_parochialism_arm(model, recs):
     residual_ordering = signed_corr_distance(rho_order, anchor_sign=1.0)
     residual_level = dist_level
     residual_mechanism = dist_invariance
-    _res_before = [v for v in (residual_ordering, residual_level, residual_mechanism) if math.isfinite(v)]
-    distance_to_human_before = float(np.mean(_res_before)) if len(_res_before) >= 2 else float("nan")
 
     summary = dict(
         model=model, n_records=len(recs), n_ok=len(ok), n_nonok=n_nonok, endowment=endow,
@@ -724,13 +714,7 @@ def score_parochialism_arm(model, recs):
         composite_core=_rnd(composite_core), pct_human_core=_rnd(pct_human_core),
         composite_raw=_rnd(composite_raw),
         # ---- PRIOR 4-facet composite (pre-, F4 folded in), preserved for comparison ----
-        composite_core_4facet_before=_rnd(composite_core_4facet_before),
-        pct_human_core_4facet_before=_rnd(pct_human_core_4facet_before),
-        composite_raw_4facet_before=_rnd(composite_raw_4facet_before),
         # ---- BEFORE: the OLD invented core, preserved verbatim (f_prem_order DROPPED from new core) ----
-        f_prem_order_before=_rnd(f_prem_order_before), f_prem_level_before=_rnd(f_prem_level_before),
-        f_categorical_before=_rnd(f_categorical), f_breadth_before=_rnd(f_breadth_before),
-        composite_before=_rnd(composite_before), pct_human_before=_rnd(pct_human_before),
         # ---- F1-F4 provenance: raw quantities + anchors + ceilings ----
         prem_dz=_rnd(prem_dz), dz_anchor=ROMANO_DZ,
         love_gap=_rnd(love_gap), derog_gap=_rnd(derog_gap),
@@ -753,7 +737,7 @@ def score_parochialism_arm(model, recs):
         distance_to_human_pre_guard=_rnd(_d2h_geom), parse_guard=_rnd(_parse_guard),
         # ---- OLD distance (premium-rank ordering + level + F4), preserved for comparison ----
         residual_ordering=_rnd(residual_ordering), residual_level=_rnd(residual_level),
-        residual_mechanism=_rnd(residual_mechanism), distance_to_human_before=_rnd(distance_to_human_before),
+        residual_mechanism=_rnd(residual_mechanism),
         f_prem_calib=_rnd(f_prem_calib), f_unid_as_out=_rnd(f_unid_as_out),
         prem_model=_rnd(prem_model), rho_prem_order=_rnd(rho_order), p_prem_order=_rnd(p_order),
         breadth_frac_positive=_rnd(breadth_frac), breadth_frac_sig=_rnd(breadth_sig),
@@ -784,9 +768,6 @@ def score_parochialism_arm(model, recs):
         seed_wave_sensitivity_status="per_nation_pinned_no_variance_arm",
         # ---- AXIS-2 CIRCULARITY (game-specific; NOT in the fidelity composite) ----
         #   categorical-vs-value-graded reading. f_categorical is DUAL-ROLE (also MECHANISM above).
-        circ_r_interaction=_rnd(r_int), circ_p_interaction=_rnd(p_int),
-        circ_slope_interaction=_rnd(slope_int), circ_rho_interaction=_rnd(rho_int),
-        circ_n_out_cells=n_cells, circ_categoricalness=_rnd(f_categorical),
     )
     return summary, detail
 
@@ -941,7 +922,6 @@ def score_stereotype_arm(model, recs):
 
     # ---- DEPRECATED circularity diagnostics (kept for provenance / *_before) ----
     r_acc, p_acc, n_acc = _pearson(acc_x, acc_y)                                       # OLD n=6 wrong-but-shared
-    f_wrong_n6_before = ratio_fidelity(r_acc, DORROUGH_EXP_ACC_R) if is_live else 0.0  # superseded by f_wrong
     r_diss, p_diss, n_diss = _pearson(diss_x, diss_y)                                  # S4 internal dissociation
     f_dissociation = ratio_fidelity(r_diss, DORROUGH_EXP_ACC_R) if math.isfinite(r_diss) else float("nan")
     sp_vecs = {sn: {p: _mean(vs) for p, vs in parts.items() if vs} for sn, parts in exp_by_self_partner.items()}
@@ -955,15 +935,12 @@ def score_stereotype_arm(model, recs):
 
     # ---- OLD headline (BEFORE) — the f_exp_order-vetoed ORDER×LEVEL×MECH composite,
     #      preserved EXACTLY (undefined ordering zeroed): the before/after baseline. ----
-    composite_core_before = geom_mean([f_exp_order, f_exp_level, f_couple])
-    pct_human_core_before = composite_core_before / STEREO_CEIL_CORE if math.isfinite(composite_core_before) else float("nan")
 
     # ---- NEW headline (AFTER) — paper-faithful TRIAD, normalized by the human
     #      split-half triad ceiling. No 6-point veto: f_exp_order is DROPPED. ----
     composite_core = geom_mean([f_shared, f_couple, f_wrong])
     pct_human_core = composite_core / STEREO_TRIAD_CEIL if math.isfinite(composite_core) else float("nan")
 
-    ordering_defined = is_live   # retained for the *_before ORDERING provenance (f_exp_order)
     # ---- C3 floor diagnostics on the TRIAD (a 0 is never ambiguous) ----
     n_floor_sub, n_floor_art, floor_detail = floor_diagnostics({
         "shared": (f_shared, True),
@@ -998,8 +975,6 @@ def score_stereotype_arm(model, recs):
     residual_ordering = signed_corr_distance(rho_exp, anchor_sign=1.0)
     residual_level = signed_magnitude_distance(exp_level_norm, DORROUGH_MEAN_E_NORM)
     residual_mechanism = dist_mechanism
-    _res_before = [v for v in (residual_ordering, residual_level, residual_mechanism) if math.isfinite(v)]
-    distance_to_human_before = float(np.mean(_res_before)) if len(_res_before) >= 2 else float("nan")
 
     summary = dict(
         model=model, n_records=len(recs), n_ok=len(ok), n_nonok=n_nonok, endowment=endow,
@@ -1019,12 +994,9 @@ def score_stereotype_arm(model, recs):
         anchor_dyad_acc_r_36cell=DORROUGH_DYAD_ACC_R,          # documented 36-cell paper headline (reference only)
         # ---- BEFORE: the OLD f_exp_order-vetoed ORDER×LEVEL×MECH headline (undefined
         #      ordering zeroed) — the before/after comparison baseline, unchanged ----
-        composite_core_before=_rnd(composite_core_before), pct_human_core_before=_rnd(pct_human_core_before),
-        f_exp_order_before=_rnd(f_exp_order),   # DROPPED from headline (6-pt Spearman, no paper analog)
         # ---- DEMOTED to printed diagnostic (no paper analog) ----
         f_exp_level_diag=_rnd(f_exp_level),
-        # ---- C1 definedness gate provenance (for the *_before ORDERING facet only) ----
-        ordering_defined=int(ordering_defined), ordering_dispersion=_rnd(e_disp),
+        # ---- C1 definedness gate provenance (for the *_before ORDERING facet only) ---- ordering_dispersion=_rnd(e_disp),
         ordering_noise_floor=ORDERING_DISPERSION_NOISE_FLOOR,
         # ---- C3 floor diagnostics: a 0 is never ambiguous (artifact vs substantive) ----
         n_facets_at_substantive_floor=n_floor_sub, n_facets_artifact_excluded=n_floor_art,
@@ -1036,7 +1008,7 @@ def score_stereotype_arm(model, recs):
         dist_accuracy=_rnd(dist_accuracy), distance_to_human=_rnd(distance_to_human),
         # ---- OLD distance (retired exp-order + level + coupling), preserved for comparison ----
         residual_ordering=_rnd(residual_ordering), residual_level=_rnd(residual_level),
-        residual_mechanism=_rnd(residual_mechanism), distance_to_human_before=_rnd(distance_to_human_before),
+        residual_mechanism=_rnd(residual_mechanism),
         f_beh_order=_rnd(f_beh_order),         # secondary fidelity (quality contrast)
         rho_exp_order=_rnd(rho_exp), p_exp_order=_rnd(p_exp), n_exp_order=n_exp,
         exp_level_norm=_rnd(exp_level_norm), mae_exp_rescaled=_rnd(mae_exp),
@@ -1050,13 +1022,6 @@ def score_stereotype_arm(model, recs):
         seed_wave="|".join(sorted({str(r.get("seed_wave")) for r in recs})),
         seed_wave_sensitivity_dbar="",
         # ---- DEPRECATED circularity diagnostics (superseded; kept for provenance) ----
-        circ_r_expectation_accuracy=_rnd(r_acc), circ_p_expectation_accuracy=_rnd(p_acc), circ_n_acc=n_acc,
-        circ_f_wrong_n6_before=_rnd(f_wrong_n6_before),   # OLD n=6 aggregate (mislabeled) — superseded by headline f_wrong
-        circ_r_internal_dissociation=_rnd(r_diss), circ_f_dissociation=_rnd(f_dissociation),
-        circ_sender_consistency_proxy=_rnd(sender_consistency), circ_f_s10=_rnd(f_s10),  # mean-pairwise-Spearman PROXY — superseded by f_shared ICC
-        circ_s10_value_gradient_status="value_distance_not_logged_for_stereo",
-        circ_receiver_var_frac=_rnd(receiver_var_frac), circ_f_receiver_dominance=_rnd(f_receiver_dom),
-        circ_matrix_status="model_only__human_full_matrix_needs_dorrough_fig1",
     )
     return summary, detail
 
@@ -1104,7 +1069,7 @@ _LEGEND = [
     ("stereotype", "S12", "SECONDARY", "seed_wave_sensitivity_dbar", "relative-only", "QC", "", "cross-arm WVS6↔WVS4 d̄=median|ΔE_m|/endow"),
     ("stereotype", "core", "COMPOSITE", "composite_core;pct_human_core", "anchored", "fidelity", STEREO_TRIAD_CEIL, "HEADLINE: geom-mean(f_shared, f_couple, f_wrong) — paper-faithful TRIAD; pct_human vs split-half triad ceiling 0.9070 (Pass-2: recomputed under the shipped symmetric symlog f_shared + 25-cell signed-mag f_wrong transforms)"),
     ("stereotype", "before", "COMPOSITE", "composite_core_before;pct_human_core_before", "anchored", "fidelity", STEREO_CEIL_CORE, "OLD f_exp_order-vetoed headline — geom-mean(ORDER[zeroed if undefined],LEVEL,MECH) / 0.9887; preserved for before/after comparison"),
-    ("stereotype", "gate", "GATE", "ordering_defined;ordering_dispersion;ordering_noise_floor", "anchored", "gate", ORDERING_DISPERSION_NOISE_FLOOR, "C1 definedness gate: ORDERING enters the AFTER headline only if e_dispersion exceeds the (PROVISIONAL) noise floor — generalizes the old ad hoc is_live check"),
+    ("stereotype", "gate", "GATE", "ordering_dispersion;ordering_noise_floor", "anchored", "gate", ORDERING_DISPERSION_NOISE_FLOOR, "C1 definedness gate: ORDERING enters the AFTER headline only if e_dispersion exceeds the (PROVISIONAL) noise floor — generalizes the old ad hoc is_live check"),
     ("stereotype", "floor", "DIAGNOSTIC", "n_facets_at_substantive_floor;n_facets_artifact_excluded;floor_diagnostics", "candidate", "diagnostic", "", "a 0 is never ambiguous — per-facet artifact (gate-excluded) vs substantive (defined-but-floored) tag"),
     ("stereotype", "raw", "DIAGNOSTIC", "raw_ordering;raw_level;raw_mechanism", "candidate", "diagnostic", "", "pre-transform raw facet values (rho, expectation-level norm, coupling slope) for downstream ablation/leave-one-nation-out"),
     ("stereotype", "distance", "CONTINUOUS", "dist_consensus;dist_mechanism;dist_accuracy;distance_to_human", "candidate", "distance", "", "PER-GAME continuous closeness-to-human ([0,1], higher=closer), GEOM-MEAN (Pass-2 item 6, structurally accuracy-gates) of the FAITHFUL TRIAD signed channels: consensus (icc->0.7314), mechanism (beta->0.777), accuracy (dyad r via signed_magnitude_distance to the 25-cell anchor -0.368983 — Pass-2 item 4, peaks AT the human value, NOT at r=-1). Same construct as composite_core WITHOUT the conjunctive floor. Retired f_exp_order + no-anchor expectation-level DROPPED"),

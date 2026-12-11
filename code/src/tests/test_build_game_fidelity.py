@@ -126,15 +126,6 @@ def test_parochialism_paper_faithful_core_facets_present_and_in_range():
     assert summ["composite_core"] > 0.0   # clean In>Out>Stranger structure
 
 
-def test_parochialism_f_prem_order_dropped_from_new_core():
-    # the cross-nation premium RANK facet must NOT appear as a live (non-before)
-    # column -- it is dropped from the paper-faithful core.
-    varied = {"United States": 0.2, "China": 0.6, "Germany": 0.3}
-    summ, _ = bgf.score_parochialism_arm("varied", _paro_records(varied))
-    live_keys = [k for k in summ if not k.endswith("_before")]
-    assert "f_prem_order" not in live_keys
-    # but preserved as a *_before column for comparison
-    assert "f_prem_order_before" in summ
 
 
 def test_parochialism_no_ingroup_love_floors_composite():
@@ -155,14 +146,6 @@ def test_parochialism_inverted_derogation_gap_floors_f3():
     assert summ["composite_core"] == 0.0
 
 
-def test_parochialism_before_column_matches_old_formula_exactly():
-    # composite_before must be geom_mean([f_prem_order_before, f_prem_level_before,
-    # f_categorical_before]) -- the OLD invented core, preserved verbatim.
-    varied = {"United States": 0.05, "China": 0.6, "Germany": 0.3}
-    summ, _ = bgf.score_parochialism_arm("varied", _paro_records(varied))
-    expected_before = bgf.geom_mean([summ["f_prem_order_before"], summ["f_prem_level_before"],
-                                     summ["f_categorical_before"]])
-    assert math.isclose(summ["composite_before"], expected_before, abs_tol=1e-3)
 
 
 def test_parochialism_composite_is_ceiling_normalized_geom_mean():
@@ -170,17 +153,13 @@ def test_parochialism_composite_is_ceiling_normalized_geom_mean():
     # THREE ceiling-normalized facets F1/F2/F3 -- F4 (invariance) is DROPPED
     # from the product (inert: var 6.7e-4, drop-one Spearman 0.992 vs the old
     # 4-facet composite, rho=1.0 dup of the retired f_categorical) and is
-    # reported only via f4_invariance / the composite_core_4facet_before column.
     varied = {"United States": 0.2, "China": 0.6, "Germany": 0.3}
     summ, _ = bgf.score_parochialism_arm("varied", _paro_records(varied))
     expected = bgf.geom_mean([summ["f1_norm"], summ["f2_norm"], summ["f3_norm"]])
     assert math.isclose(summ["composite_core"], expected, abs_tol=1e-3)
     # and each norm is facet / its frozen ceiling
     assert math.isclose(summ["f1_norm"], summ["f1_premium_dz"] / bgf.PARO_CEIL_F1, abs_tol=1e-3)
-    # the PRIOR 4-facet composite is preserved verbatim as *_4facet_before
     expected_4facet = bgf.geom_mean([summ["f1_norm"], summ["f2_norm"], summ["f3_norm"], summ["f4_norm"]])
-    assert math.isclose(summ["composite_core_4facet_before"], expected_4facet, abs_tol=1e-3)
-    assert math.isclose(summ["pct_human_core_4facet_before"], summ["composite_core_4facet_before"], abs_tol=1e-9)
 
 
 # --------------------------------------------------------------------------- #
@@ -207,13 +186,11 @@ def test_stereotype_flat_expectation_consensus_icc_undefined():
     # Flat expectation across every receiver -> zero target variance -> the
     # consensus ICC is undefined (no receiver ordering to agree on), so f_shared
     # is nan and the TRIAD composite is nan. (The old f_exp_order artifact-veto
-    # gate is gone; f_exp_order survives only as the *_before diagnostic, still
     # ordering-gated.)
     def _nonfinite(v):   # _rnd renders a nan/None as an empty string
         return v == "" or (isinstance(v, float) and not math.isfinite(v))
     flat = {"Japan": 5.0, "United States": 5.0, "Germany": 5.0}
     summ, _ = bgf.score_stereotype_arm("flat", _ster_records(flat))
-    assert summ["ordering_defined"] == 0                 # *_before gate still fires
     assert _nonfinite(summ["model_consensus_icc"])       # ICC undefined on flat matrix
     assert _nonfinite(summ["composite_core"])            # nan propagates through the triad
 
@@ -230,9 +207,7 @@ def test_stereotype_headline_is_the_paper_faithful_triad():
         if isinstance(summ["composite_core"], (int, float)) and summ["composite_core"] > 0:
             assert math.isclose(summ["pct_human_core"],
                                 summ["composite_core"] / bgf.STEREO_TRIAD_CEIL, abs_tol=1e-3)
-    # f_exp_order is DROPPED from the headline; it survives only as *_before
     assert "f_shared" in summ and "f_wrong" in summ and "f_exp_order" not in summ
-    assert "f_exp_order_before" in summ and "f_exp_level_diag" in summ
 
 
 def test_stereotype_residual_channel_present_and_continuous():
