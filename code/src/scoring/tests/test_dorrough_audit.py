@@ -43,12 +43,6 @@ class TestRealData:
         table = D.per_nation_table(df).set_index("nation")
         assert table.loc["Japan", "B_human"] < table.loc["Israel", "B_human"]
 
-    def test_expectation_accuracy_correlation_is_negative(self, df):
-        acc = D.expectation_accuracy_correlation(df)
-        assert acc["r"] < 0
-        # NOT bit-identical to the paper's r=-0.41 dyad-level partial correlation --
-        # documents the reconciliation gap (see module docstring).
-        assert abs(acc["r"] - (-0.41)) > 0.01
 
     def test_dorrough_human_target_for_project_nations(self, df):
         table = D.per_nation_table(df)

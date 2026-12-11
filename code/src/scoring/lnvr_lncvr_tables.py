@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """Glass's Delta + lnVR effect sizes for the variance subsection, with the CANONICAL
 meta-analytic combine (inverse-variance random-effects, DerSimonian-Laird) as the
-headline pool -- alongside the legacy unweighted over-country mean for the robustness
-comparison.
+headline pool.
 
 WHAT CHANGED (operator decision):
   * The HEADLINE combine over countries is inverse-variance RANDOM-EFFECTS pooling
-    (DerSimonian-Laird tau^2), reported for BOTH Glass's Delta and lnVR. The old unweighted
-    over-country mean is retained for the empirical unweighted-vs-pooled robustness check.
+    (DerSimonian-Laird tau^2), reported for BOTH Glass's Delta and lnVR.
   * The pooling is now performed by the validated library implementation
     `statsmodels.stats.meta_analysis.combine_effects(method_re="dl")` -- NOT the previous
     hand-rolled closed form. metafor is R-only and our stack is Python; statsmodels is the
@@ -50,7 +48,7 @@ Per country c, with s = SD, x = mean, n = sample size:
     eq. 12.17 / Hedges (1983b) eq. 9; metafor's default LS uses n_h in that denominator,
     a difference of <0.13% of an already sub-dominant term at our n (every human n >= 400).
     We use the RAW Glass's Delta (no Hedges small-sample cmi correction) to stay identical
-    to the existing delta_glass column; at df >= 399 that correction J = 1 - 3/(4df-1) ~
+    to the Delta column; at df >= 399 that correction J = 1 - 3/(4df-1) ~
     0.998, negligible.
 
   lnVR_c = ln(s_m/s_h) + 1/(2(n_m-1)) - 1/(2(n_h-1))                   # Senior Eq (5), IND2
@@ -204,7 +202,7 @@ def dl_pool(thetas, variances):
 
 
 def compute(rows, human):
-    """(model, game, dv) -> aggregate dict: unweighted means + DL random-effects pools."""
+    """(model, game, dv) -> aggregate dict of DL random-effects pools."""
     per = {}  # key -> list of (country, percountry-dict)
     for r in rows:
         if r["source"] == "human":
@@ -228,9 +226,6 @@ def compute(rows, human):
         v_re = dl_pool(lnvrs, vlnvrs)
         agg[key] = {
             "n": len(items),
-            # legacy unweighted over-country means (robustness comparison)
-            "delta": statistics.fmean(deltas),
-            "lnVR": statistics.fmean(lnvrs),
             "lnVR_raw": statistics.fmean(lnvr_raws),
             # DL random-effects pools (headline)
             "delta_re": d_re, "lnVR_re": v_re,
@@ -291,7 +286,6 @@ def main():
         w = csv.writer(f)
         w.writerow([
             "model", "game", "dv", "n_countries",
-            "delta_glass", "lnVR",                     # legacy unweighted means
             "delta_re", "delta_re_lo", "delta_re_hi", "delta_tau2",
             "lnVR_re", "lnVR_re_lo", "lnVR_re_hi", "lnVR_tau2",
         ])
@@ -308,34 +302,6 @@ def main():
                     f"{v['est']:.6f}", f"{v['lo']:.6f}", f"{v['hi']:.6f}", f"{v['tau2']:.6f}",
                 ])
     print(f"## wrote {OUT_CSV}")
-
-    # ---- empirical unweighted-vs-pooled divergence (robustness check) -----
-    def divergence(model_ids):
-        d_div, v_div = [], []
-        for m in model_ids:
-            for g, dv, lab in VARS:
-                a = agg.get((m, g, dv))
-                if not a:
-                    continue
-                d_div.append((abs(a["delta_re"]["est"] - a["delta"]), m, g, dv, "delta",
-                              a["delta"], a["delta_re"]["est"]))
-                v_div.append((abs(a["lnVR_re"]["est"] - a["lnVR"]), m, g, dv, "lnVR",
-                              a["lnVR"], a["lnVR_re"]["est"]))
-        return d_div + v_div
-
-    for scope_name, ids in (("14 top models", [mid for _, mid in MAIN_MODELS]),
-                            ("all 37 models", models)):
-        div = divergence(ids)
-        mags = [t[0] for t in div]
-        mx = max(mags); md = statistics.median(mags)
-        print(f"\n## unweighted-vs-pooled divergence, {scope_name} x 6 vars "
-              f"({len(div)} cells, both variables):")
-        print(f"     max |pooled - unweighted| = {mx:.5f} ; median = {md:.6f}")
-        div.sort(key=lambda t: -t[0])
-        print("     worst cells:")
-        for mag, m, g, dv, which, unw, pool in div[:3]:
-            print(f"       {m:30s} {g}/{dv:16s} {which:5s} "
-                  f"unw={unw:+.4f} pooled={pool:+.4f} |diff|={mag:.5f}")
 
     # ---- 14x6 main-subset eyeball table (Delta_re / lnVR_re per cell) ------
     print("\n# ---- 14 top models x 6 variables : Delta_re / lnVR_re (DL pooled) ----")

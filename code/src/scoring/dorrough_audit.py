@@ -56,9 +56,6 @@ pairs a flow with its transpose and yields the spurious POSITIVE r~=+0.76.
 `dyad_accuracy` reproduces r=-0.4067,p=0.0138 (paper -0.41,p=0.014) and the
 sender-partialled -0.3804 (paper -0.38) -- all asserted in run_guards().
 
-DEPRECATED: `expectation_accuracy_correlation` below is the OLD n=6
-nation-aggregate (r~=-0.47) that was MISLABELED as the paper's r. Kept only for
-the *_before columns; the fidelity metric now uses `dyad_accuracy`.
 """
 from __future__ import annotations
 
@@ -112,15 +109,6 @@ def pooled_beta(df: pd.DataFrame) -> dict:
            "r": float(res.rvalue), "p_value": float(res.pvalue), "n": len(df)}
 
 
-def expectation_accuracy_correlation(df: pd.DataFrame) -> dict:
-    """Nation-aggregate correlation between E_human(X) and B_human(X) (n=6).
-    See module docstring KNOWN RECONCILIATION GAP -- this is the SIMPLE
-    aggregate reconstruction, not the paper's dyad-level partial correlation."""
-    e = expectation_by_nation(df)
-    b = behavior_by_nation(df)
-    idx = e.index.intersection(b.index)
-    r, p = stats.pearsonr(e[idx], b[idx])
-    return {"r": float(r), "p_value": float(p), "n": len(idx)}
 
 
 DORROUGH6_ALPHA = ("Germany", "India", "Israel", "Japan", "Mexico", "Usa")
@@ -262,11 +250,6 @@ def run_guards(df: pd.DataFrame) -> pd.DataFrame:
     close("pcorr reality stereotype a2-a6 (sender-partialled)", dy["r_partial"], -0.38, 0.01)
     assert dy["p_raw"] < 0.02, f"expected p<0.02 for the 36-cell corr, got {dy['p_raw']:.4f}"
     print(f"  ok  {'raw-corr p-value (paper p=0.014)':<42} p={dy['p_raw']:.4f}  (n={dy['n_cells']} cells)")
-
-    print("Expectation-accuracy (DEPRECATED n=6 aggregate, kept for *_before only)")
-    acc = expectation_accuracy_correlation(df)
-    print(f"  ..  {'n=6 corr(E_human, B_human)':<42} r={acc['r']:.4f} (n={acc['n']}) "
-          f"-- NOT the paper stat; superseded by the 36-cell dyad_accuracy above")
 
     print("\nAll guards passed (sign-flip resolved; new triad anchors reproduced).\n")
     return table
