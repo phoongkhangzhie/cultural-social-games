@@ -187,7 +187,6 @@ class WeirdAxisRow:
     nation: str
     cfst: Optional[float]
     cfst_literal: Optional[float]
-    iw_dist_from_us: Optional[float]
     n_items: int
     n_personas: int
 
@@ -199,10 +198,7 @@ def weird_axis_table(respondents_by_nation: dict[str, list[Respondent]], us_nati
     in `respondents_by_nation`, sorted by `cfst` ascending (US first, at 0.0),
     `None`-CFst nations last.
 
-    `iw_dist_from_us` is retained on the row so the committed
-    `weird-axis-values.csv` (which carries the column) still parses, but is no
-    longer computed: the Inglehart-Welzel secondary axis was removed.
-    CFst is the primary axis and the one the paper plots.
+    CFst is the axis the paper plots.
     """
     cf = cfst_from_us(respondents_by_nation, us_nation, min_n=min_n, min_items=min_items)
 
@@ -211,7 +207,7 @@ def weird_axis_table(respondents_by_nation: dict[str, list[Respondent]], us_nati
         c = cf[nation]
         rows.append(WeirdAxisRow(
             nation=nation, cfst=c.cfst, cfst_literal=c.cfst_literal,
-            iw_dist_from_us=None, n_items=c.n_items, n_personas=c.n_personas,
+            n_items=c.n_items, n_personas=c.n_personas,
         ))
     rows.sort(key=lambda r: (r.cfst is None, r.cfst if r.cfst is not None else 0.0))
     return rows
@@ -235,7 +231,6 @@ def load_frozen_weird_axis(path: Optional[str] = None) -> list[dict]:
                 "game": raw["game"], "country": raw["country"],
                 "cfst_from_us": float(raw["cfst_from_us"]) if raw["cfst_from_us"] else None,
                 "cfst_paper_literal_s1": float(raw["cfst_paper_literal_s1"]) if raw["cfst_paper_literal_s1"] else None,
-                "iw_dist_from_us": float(raw["iw_dist_from_us"]) if raw["iw_dist_from_us"] else None,
                 "n_items": int(raw["n_items"]) if raw["n_items"] else None,
                 "n_personas": int(raw["n_personas"]) if raw["n_personas"] else None,
                 "published_american_scale_cfst": (float(raw["published_american_scale_cfst"])
@@ -255,8 +250,7 @@ US_REFERENCE = {
 }
 
 AXIS_COLUMNS = ["game", "country", "cfst_from_us", "cfst_paper_literal_s1",
-                "iw_dist_from_us", "n_items", "n_personas",
-                "published_american_scale_cfst"]
+                "n_items", "n_personas", "published_american_scale_cfst"]
 
 
 def default_personas_frozen() -> str:
@@ -271,9 +265,8 @@ def regenerate_weird_axis(personas_frozen_path: str,
     """Recompute the per-(game, country) axis rows from the frozen persona
     roster, in the committed table's column shape.
 
-    `published_american_scale_cfst` is carried over from the committed table
-    (an external scale, joined by hand, never recomputed here), and
-    `iw_dist_from_us` is left empty (the module no longer computes it).
+    `published_american_scale_cfst` is carried over from the committed table:
+    an external scale, joined by hand, never recomputed here.
     """
     from personas.frozen_personas import load_frozen_personas_by_game
 
@@ -293,7 +286,6 @@ def regenerate_weird_axis(personas_frozen_path: str,
                 "cfst_from_us": "" if row.cfst is None else repr(row.cfst),
                 "cfst_paper_literal_s1": ("" if row.cfst_literal is None
                                           else repr(row.cfst_literal)),
-                "iw_dist_from_us": "",
                 "n_items": row.n_items, "n_personas": row.n_personas,
                 "published_american_scale_cfst": "" if pub is None else pub,
             })
@@ -361,12 +353,12 @@ def main(argv=None) -> int:
 
     if args.out:
         with open(args.out, "w", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=AXIS_COLUMNS)
+            w = csv.DictWriter(fh, fieldnames=AXIS_COLUMNS, lineterminator="\n")
             w.writeheader()
             w.writerows(rows)
         print(f"wrote {args.out}")
     else:
-        w = csv.DictWriter(sys.stdout, fieldnames=AXIS_COLUMNS)
+        w = csv.DictWriter(sys.stdout, fieldnames=AXIS_COLUMNS, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
         print()

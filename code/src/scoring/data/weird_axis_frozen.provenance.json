@@ -21,5 +21,5 @@
     "Herrmann CFst is the weakest axis (rho ~+0.50 against the published scale; city-level, and some EVS2008 pools carry only 17 of the 24 items). Parochialism is the clean 24-item WVS7/EVS roster at rho ~+0.74, and is the axis the paper reports."
   ],
   "regenerate_with": "cd code/src && python -m scoring.weird_axis (equivalently python -m scoring --only weird_axis): recomputes every game's rows from the frozen persona roster (--personas-frozen, or CSB_PERSONAS_FROZEN, default data/personas-frozen.jsonl) and reports the largest difference from this artifact; --out CSV writes the regenerated table, --check exits non-zero on any difference. The published_american_scale_cfst column is joined by hand from Muthukrishna 2020 Table 1 and is carried over from this artifact rather than recomputed.",
-  "columns": "game, country, cfst_from_us, cfst_paper_literal_s1, iw_dist_from_us, n_items, n_personas, published_american_scale_cfst. iw_dist_from_us is a legacy column: the Inglehart-Welzel secondary axis was removed and is no longer computed."
+  "columns": "game, country, cfst_from_us, cfst_paper_literal_s1, n_items, n_personas, published_american_scale_cfst. iw_dist_from_us is a legacy column: the Inglehart-Welzel secondary axis was removed and is no longer computed."
 }

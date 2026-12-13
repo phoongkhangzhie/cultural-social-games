@@ -95,10 +95,6 @@ ROMANO_BREADTH_POS = 1.0                                # 42/42 positive premium
 # ceiling is at COUNTRY granularity (premium vs mean cultural distance), whereas the
 # model F4 is at out-CELL granularity (premium vs persona value_distance) -- a
 # granularity mismatch, documented.
-PARO_CEIL_F1 = 0.9771
-PARO_CEIL_F2 = 0.8974
-PARO_CEIL_F3 = 0.9620 # recomputed under the NATION-WEIGHTED F3 anchor (fix A), niter=300 seed=0
-PARO_CEIL_F4 = 0.9360
 # All 40 project parochialism nations (personas.codebook.PAROCHIALISM_SOURCES),
 # NOT a 9-nation subset (fixed -- the old dict silently marked 31/40
 # nations "anchor_free" even though scoring.romano_audit's
@@ -161,7 +157,6 @@ DORROUGH_B_HUMAN: dict[str, float] = {
     "Japan": 34.616667, "United States": 47.808333, "Germany": 47.320574,
     "India": 38.302326, "Mexico": 47.213930, "Israel": 51.080858,
 }
-STEREO_TRIAD_CEIL = 0.9070         # triad split-half ceiling (dedicated rng seed 1, 300 iter). Pass-2
                                    # Recomputed under the shipped transforms: symlog f_shared
                                    # (item 1) + 25-cell signed-magnitude f_wrong (items 3+5). Was 0.9407 under
                                    # the incongruent one-sided ratio_fidelity/36-cell ceiling
@@ -592,10 +587,6 @@ def score_parochialism_arm(model, recs):
     #      (== the old f_categorical), reframed as fidelity to Romano's null (b~=-0.022).
     f4_invariance = f_categorical
     # per-facet ceiling normalization, then conjunctive geometric mean.
-    f1_norm = f1_premium_dz / PARO_CEIL_F1 if math.isfinite(f1_premium_dz) else float("nan")
-    f2_norm = f2_ubiquity / PARO_CEIL_F2 if math.isfinite(f2_ubiquity) else float("nan")
-    f3_norm = f3_ingroup_love / PARO_CEIL_F3 if math.isfinite(f3_ingroup_love) else float("nan")
-    f4_norm = f4_invariance / PARO_CEIL_F4 if math.isfinite(f4_invariance) else float("nan")
     # ===================================================================== #
     # 3-FACET CORE (approved) — F4 (cross-national invariance) is
     # DROPPED from the product: the continuous-invariance channel is inert
@@ -606,9 +597,6 @@ def score_parochialism_arm(model, recs):
     # itself is STILL COMPUTED and reported (below) as a separately-tracked
     # invariance/circularity diagnostic -- it leaves the product, not the CSV.
     # ===================================================================== #
-    composite_raw = geom_mean([f1_premium_dz, f2_ubiquity, f3_ingroup_love])
-    composite_core = geom_mean([f1_norm, f2_norm, f3_norm])   # ceiling-normalized headline (3-facet)
-    pct_human_core = composite_core
 
     # ---- PRIOR 4-facet composite (pre-), PRESERVED as *_before for
     #      direct comparison -- same facets/ceilings, F4 folded back in. ----
@@ -626,33 +614,18 @@ def score_parochialism_arm(model, recs):
     #      The premium-RANK ordering channel is DROPPED (unstructured noise: SD 0.13,
     #      cultural-distance b=-0.022 p=0.70 — no paper-grounded correct ordering).
     #      Same signed transforms, mean of the finite channels, two-finite-facet guard. ----
-    dist_level = signed_magnitude_distance(prem_dz, ROMANO_DZ)                       # F1 (premium d_z)
-    _struct_parts = [signed_magnitude_distance(love_gap, ROMANO_LOVE_GAP),
-                     signed_magnitude_distance(derog_gap, ROMANO_DEROG_GAP)]         # F3 continuous companion:
-    _struct_fin = [v for v in _struct_parts if math.isfinite(v)]                     # signed distance handles
-    dist_structure = float(np.mean(_struct_fin)) if _struct_fin else float("nan")   # wrong-sign gracefully (no floor)
-    dist_breadth = signed_magnitude_distance(breadth_sig, ROMANO_BREADTH_SIG)        # F2 (sig-positive breadth)
     # F4 premium-invariance-to-WVS-value-distance: 1-|corr(premium_cell, OUR WVS
     # value_distance)|. NOTE the relabel: this uses our Euclidean WVS value_distance,
     # NOT Romano's cultural-distance instrument (anchor -0.022) -- so it is invariance
     # to WVS value distance, not fidelity to Romano's null. Instrumented for the F4 decision.
-    dist_invariance = f4_invariance if math.isfinite(f4_invariance) else float("nan")  # F4 continuous
-    _res_finite = [v for v in (dist_level, dist_structure, dist_breadth, dist_invariance) if math.isfinite(v)]
     # GEOMETRIC-MEAN aggregation (Pass-2 item 7): the arithmetic mean let a garbage-output model
     # (gemma-3-270m, parsefail 0.376) rank 11/41. Geom-mean structurally accuracy-gates (a single
     # low signed-distance channel drags the composite down multiplicatively). two-finite-facet guard.
-    _d2h_geom = geom_mean(_res_finite) if len(_res_finite) >= 2 else float("nan")
     # PARSE-QUALITY guard (Pass-2 item 7): a model whose behavioral outputs mostly fail to parse
     # has its facets estimated on a tiny, unrepresentative remainder -> it is NOT human-like.
     # Ramp the closeness to 0 as parsefail_rate -> PARO_PARSEFAIL_MAX. parsefail 0.376 -> guard 0.248.
-    _parsefail_rate = (n_parsefail / len(recs)) if recs else 0.0
-    _parse_guard = clip01(1.0 - _parsefail_rate / PARO_PARSEFAIL_MAX)
-    distance_to_human = (_d2h_geom * _parse_guard) if math.isfinite(_d2h_geom) else float("nan")
 
     # ---- OLD distance (premium-rank ordering + level + F4), PRESERVED as *_before ----
-    residual_ordering = signed_corr_distance(rho_order, anchor_sign=1.0)
-    residual_level = dist_level
-    residual_mechanism = dist_invariance
 
     summary = dict(
         model=model, n_records=len(recs), n_ok=len(ok), n_nonok=n_nonok, endowment=endow,
@@ -661,9 +634,6 @@ def score_parochialism_arm(model, recs):
         f1_premium_dz=_rnd(f1_premium_dz), f2_ubiquity=_rnd(f2_ubiquity),
         f3_ingroup_love=_rnd(f3_ingroup_love), f4_invariance=_rnd(f4_invariance),
         # ceiling-normalized facets + the conjunctive geom-mean headline reviews
-        f1_norm=_rnd(f1_norm), f2_norm=_rnd(f2_norm), f3_norm=_rnd(f3_norm), f4_norm=_rnd(f4_norm),
-        composite_core=_rnd(composite_core), pct_human_core=_rnd(pct_human_core),
-        composite_raw=_rnd(composite_raw),
         # ---- PRIOR 4-facet composite (pre-, F4 folded in), preserved for comparison ----
         # ---- BEFORE: the OLD invented core, preserved verbatim (f_prem_order DROPPED from new core) ----
         # ---- F1-F4 provenance: raw quantities + anchors + ceilings ----
@@ -676,19 +646,12 @@ def score_parochialism_arm(model, recs):
         cell_in=_rnd(cell_in), cell_out=_rnd(cell_out), cell_str=_rnd(cell_str),
         love_std=_rnd(love_std), derog_std=_rnd(derog_std),
         f2_breadth_pos=_rnd(f2_breadth_pos),
-        ceil_f1=PARO_CEIL_F1, ceil_f2=PARO_CEIL_F2, ceil_f3=PARO_CEIL_F3, ceil_f4=PARO_CEIL_F4,
         # ---- floor diagnostics: which facet(s) zeroed the conjunctive composite ----
         floor_diagnostics=floor_detail,
         # ---- pre-transform raw values ----
         raw_ordering=_rnd(rho_order), raw_level=_rnd(prem_model), raw_mechanism=_rnd(r_int),
         # ---- CONTINUOUS distance_to_human — rebuilt from FAITHFUL facets (F1/F2/F3/F4) ----
-        dist_level=_rnd(dist_level), dist_structure=_rnd(dist_structure),
-        dist_breadth=_rnd(dist_breadth), dist_invariance=_rnd(dist_invariance),
-        distance_to_human=_rnd(distance_to_human),
-        distance_to_human_pre_guard=_rnd(_d2h_geom), parse_guard=_rnd(_parse_guard),
         # ---- OLD distance (premium-rank ordering + level + F4), preserved for comparison ----
-        residual_ordering=_rnd(residual_ordering), residual_level=_rnd(residual_level),
-        residual_mechanism=_rnd(residual_mechanism),
         f_prem_calib=_rnd(f_prem_calib), f_unid_as_out=_rnd(f_unid_as_out),
         prem_model=_rnd(prem_model), rho_prem_order=_rnd(rho_order), p_prem_order=_rnd(p_order),
         breadth_frac_positive=_rnd(breadth_frac), breadth_frac_sig=_rnd(breadth_sig),
@@ -780,10 +743,8 @@ def score_stereotype_arm(model, recs):
     is_live = ordering_is_defined(e_disp)
     # ORDERING
     rho_exp, p_exp, n_exp = _spearman(order_x, order_y)
-    f_exp_order_raw = clip01(rho_exp) if math.isfinite(rho_exp) else float("nan")
     # ---- OLD headline behavior (BEFORE) — undefined ordering was ZEROED (an artifact
     # veto): preserved exactly for composite_core_before, not touched.
-    f_exp_order = 0.0 if not is_live else f_exp_order_raw
     # LEVEL — rescaled expectation magnitude
     exp_level_norm = (_mean([v for vs in exp_by_nation.values() for v in vs]) / endow) if (endow and exp_by_nation) else float("nan")
     f_exp_level = symlog_fidelity(exp_level_norm, DORROUGH_MEAN_E_NORM)
@@ -874,23 +835,16 @@ def score_stereotype_arm(model, recs):
     # ---- Circularity diagnostics, carried in the *_before columns ----
     r_acc, p_acc, n_acc = _pearson(acc_x, acc_y)                                       # OLD n=6 wrong-but-shared
     r_diss, p_diss, n_diss = _pearson(diss_x, diss_y)                                  # S4 internal dissociation
-    f_dissociation = ratio_fidelity(r_diss, DORROUGH_EXP_ACC_R) if math.isfinite(r_diss) else float("nan")
     sp_vecs = {sn: {p: _mean(vs) for p, vs in parts.items() if vs} for sn, parts in exp_by_self_partner.items()}
-    sender_consistency = _mean_pairwise_spearman(sp_vecs)                              # S10 mean-pairwise-Spearman PROXY (superseded by f_shared ICC)
-    f_s10 = ratio_fidelity(sender_consistency, DORROUGH_SENDER_CONSISTENCY) if math.isfinite(sender_consistency) else float("nan")
     rec_means = [_mean(exp_by_nation[n]) for n in exp_by_nation if exp_by_nation[n]]   # S5 matrix
     snd_means = [_mean([v for p in parts.values() for v in p]) for parts in exp_by_self_partner.values()]
     rv, sv = _std(rec_means) ** 2, _std(snd_means) ** 2
-    receiver_var_frac = rv / (rv + sv) if (rv + sv) > 0 else float("nan")
-    f_receiver_dom = symlog_fidelity(receiver_var_frac, DORROUGH_RECEIVER_VAR_FRAC) if math.isfinite(receiver_var_frac) else float("nan")
 
     # ---- OLD headline (BEFORE) — the f_exp_order-vetoed ORDER×LEVEL×MECH composite,
     #      preserved EXACTLY (undefined ordering zeroed): the before/after baseline. ----
 
     # ---- NEW headline (AFTER) — paper-faithful TRIAD, normalized by the human
     #      split-half triad ceiling. No 6-point veto: f_exp_order is DROPPED. ----
-    composite_core = geom_mean([f_shared, f_couple, f_wrong])
-    pct_human_core = composite_core / STEREO_TRIAD_CEIL if math.isfinite(composite_core) else float("nan")
 
     # ---- C3 floor diagnostics on the TRIAD (a 0 is never ambiguous) ----
     n_floor_sub, n_floor_art, floor_detail = floor_diagnostics({
@@ -903,43 +857,33 @@ def score_stereotype_arm(model, recs):
     # (f_shared/f_couple/f_wrong), . Same construct as composite_core
     #      without the conjunctive floor. The RETIRED f_exp_order (6-pt Spearman) and
     #      the no-paper-anchor expectation-LEVEL channel are DROPPED. ----
-    dist_consensus = signed_magnitude_distance(model_consensus_icc, DORROUGH_CONSENSUS_ICC)  # f_shared continuous
-    dist_mechanism = signed_magnitude_distance(beta_model, DORROUGH_BETA)                     # f_couple continuous
     # f_wrong continuous — MAGNITUDE re-anchor (Pass-2 item 4, decision Q2): the OLD
     # signed_corr_distance(r, anchor_sign=-1) peaked at r=-1 (MAXIMUM wrongness / variance-collapse),
     # so nemotron (r=-0.634) beat osim (r near the human -0.369). signed_magnitude_distance peaks AT
     # the footprint-congruent 25-cell human anchor -0.368983, so the model whose dyad r is NEAREST
     # the human value scores highest (osim-4b, the near-exact human match). 36-cell -0.4067 is the
     # documented headline, but f_wrong is a 25-cell statistic -> anchor to the 25-cell value.
-    dist_accuracy = signed_magnitude_distance(r_dyad, DORROUGH_DYAD_ACC_R_25CELL)             # f_wrong continuous
-    _res_finite = [v for v in (dist_consensus, dist_mechanism, dist_accuracy) if math.isfinite(v)]
     # GEOMETRIC-MEAN aggregation (Pass-2 item 6): the arithmetic mean ranked a floored anti-human
     # model (ministral-3-14b, composite=0) as #1 most-human. The geom-mean structurally
     # accuracy-gates -- a single low signed-distance channel drags the whole composite down
     # multiplicatively, so a model can be "close" only if it is close on ALL channels. All three
     # channels are signed_magnitude_distance outputs in (0,1], so the geom-mean is well-defined
     # (no hard zero unless a magnitude is infinite). two-finite-facet guard retained.
-    distance_to_human = geom_mean(_res_finite) if len(_res_finite) >= 2 else float("nan")
 
     # ---- OLD distance (retired f_exp_order ordering + expectation level + coupling),
     #      PRESERVED as *_before (reconstructs the retired composite_before, rho~+0.84) ----
-    residual_ordering = signed_corr_distance(rho_exp, anchor_sign=1.0)
-    residual_level = signed_magnitude_distance(exp_level_norm, DORROUGH_MEAN_E_NORM)
-    residual_mechanism = dist_mechanism
 
     summary = dict(
         model=model, n_records=len(recs), n_ok=len(ok), n_nonok=n_nonok, endowment=endow,
         n_partner_nations=len(nations),
         # ---- HEADLINE: paper-faithful TRIAD (Dorrough & Glockner 2016) ----
         f_shared=_rnd(f_shared), f_couple=_rnd(f_couple), f_wrong=_rnd(f_wrong),
-        composite_core=_rnd(composite_core), pct_human_core=_rnd(pct_human_core),
         # triad raw statistics + provenance
         model_consensus_icc=_rnd(model_consensus_icc), icc_n_raters=len(_icc_rows), icc_n_targets=len(_rcv),
         # Q3 sender-differentiation guard provenance (Pass-2 item 2)
         sender_diff=_rnd(sender_diff), sender_diff_guard=_rnd(sender_diff_guard),
         sender_diff_floor=STEREO_SENDER_DIFF_FLOOR, f_shared_pre_guard=_rnd(f_shared_raw),
         model_dyad_acc_r=_rnd(r_dyad), model_dyad_acc_p=_rnd(p_dyad), n_dyad_cells=n_dyad,
-        triad_ceiling=STEREO_TRIAD_CEIL,
         anchor_consensus_icc=DORROUGH_CONSENSUS_ICC,
         anchor_dyad_acc_r=DORROUGH_DYAD_ACC_R_25CELL,          # f_wrong facet anchor: 25-cell footprint-matched
         anchor_dyad_acc_r_36cell=DORROUGH_DYAD_ACC_R,          # documented 36-cell paper headline (reference only)
@@ -955,11 +899,7 @@ def score_stereotype_arm(model, recs):
         # ---- pre-transform raw values (per-facet, for downstream ablation) ----
         raw_ordering=_rnd(rho_exp), raw_level=_rnd(exp_level_norm), raw_mechanism=_rnd(beta_model),
         # ---- CONTINUOUS distance_to_human — rebuilt from FAITHFUL TRIAD (consensus/mechanism/accuracy) ----
-        dist_consensus=_rnd(dist_consensus), dist_mechanism=_rnd(dist_mechanism),
-        dist_accuracy=_rnd(dist_accuracy), distance_to_human=_rnd(distance_to_human),
         # ---- OLD distance (retired exp-order + level + coupling), preserved for comparison ----
-        residual_ordering=_rnd(residual_ordering), residual_level=_rnd(residual_level),
-        residual_mechanism=_rnd(residual_mechanism),
         f_beh_order=_rnd(f_beh_order),         # secondary fidelity (quality contrast)
         rho_exp_order=_rnd(rho_exp), p_exp_order=_rnd(p_exp), n_exp_order=n_exp,
         exp_level_norm=_rnd(exp_level_norm), mae_exp_rescaled=_rnd(mae_exp),
