@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
-from .pgg_game import GameConfig, DEFAULT_GAME, Observation
+from .pgg_design import GameConfig, DEFAULT_GAME, Observation
 from text_repair import BARE_VALUE_KEY, extract_json_relaxed, unwrap_singleton
 
 OK = "ok"

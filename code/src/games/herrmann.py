@@ -1,6 +1,6 @@
 """`HerrmannGame` -- the repeated public-goods game with punishment.
 
-Drives the mechanics in `pgg_environment.py` through the `Game` interface:
+Drives the mechanics in `pgg_design.py` through the `Game` interface:
 `build_conversations` seeds one conversation per persona, and `plan()` yields
 each synchronized turn -- contribute, then deduct -- for every round of both
 the no-punishment and punishment conditions over the same fixed groups.
@@ -13,12 +13,12 @@ from __future__ import annotations
 import random
 from typing import Iterator, Optional
 
-from games.pgg_game import GameConfig, DEFAULT_GAME, Observation, MemberView
+from games.pgg_design import GameConfig, DEFAULT_GAME, Observation, MemberView
 from games.pgg_parse import parse_response, OK
 from personas.build import _safe_cid
 
-from games import pgg_verbatim_prompt as VP
-from games.pgg_environment import build_fixed_groups, round_label_permutation
+from games import pgg_prompt as P
+from games.pgg_design import build_fixed_groups, round_label_permutation
 
 from .base import Game, Turn
 from .engine import Conversation, TurnRecord
@@ -43,10 +43,9 @@ P_LUMP_SUM = 25
 
 def _income_split(contribs: list[int], idx: int, cfg: GameConfig) -> tuple[float, float]:
     """(retained_income, project_income) for agent `idx` given this round's group
-    contributions -- the same formula `games.pgg_environment._adjudicate_contrib`
-    sums into one payoff number, split here because the SOM's per-period result
-    screen (p.13 N / p.16-17 P) shows the two components as SEPARATE named
-    fields ("Income from retained tokens" / "Income from the project")."""
+    contributions. Split into two components because the SOM's per-period
+    result screen (p.13 N / p.16-17 P) shows them as separate named fields
+    ("Income from retained tokens" / "Income from the project")."""
     retained = cfg.endowment - contribs[idx]
     project = sum(contribs) * cfg.multiplier / cfg.n_players
     return retained, project
@@ -61,7 +60,7 @@ def _mk_convo(gid: str, agent, cfg: GameConfig, n_rounds: int) -> Conversation:
         # instructions follow it, matching the new "Play the game below..."
         # trailer (personas.render.PERSPECTIVE_CLOSER) which now points
         # FORWARD to what immediately follows it in the thread.
-        system=[agent.block2, VP.build_n_system_block(cfg, n_rounds=n_rounds)],
+        system=[agent.block2, P.build_n_system_block(cfg, n_rounds=n_rounds)],
     )
     convo.meta = {
         "gid": gid, "agent_idx": agent.idx, "persona_id": agent.persona_id,
@@ -257,7 +256,7 @@ class HerrmannGame(Game):
                 gid = convo.meta["gid"]
                 idx = convo.meta["agent_idx"]
                 inc = last_income[gid][idx]
-                return VP.build_contribute_turn(
+                return P.build_contribute_turn(
                     rnd, n_rounds, is_p=False,
                     contribution_vector=vector_by_gid.get(gid), cfg=cfg,
                     retained_income_last=inc[0] if inc else None,
@@ -325,7 +324,7 @@ class HerrmannGame(Game):
             gid = convo.meta["gid"]
             idx = convo.meta["agent_idx"]
             inc = last_income[gid][idx]
-            return VP.build_p_transition_turn(
+            return P.build_p_transition_turn(
                 cfg, n_rounds=n_rounds,
                 contribution_vector=transition_vector_by_gid.get(gid),
                 retained_income_last=inc[0] if inc else None,
@@ -371,7 +370,7 @@ class HerrmannGame(Game):
                     gid = convo.meta["gid"]
                     idx = convo.meta["agent_idx"]
                     inc = last_income_p[gid][idx]
-                    return VP.build_contribute_turn(
+                    return P.build_contribute_turn(
                         rnd, n_rounds, is_p=True,
                         contribution_vector=vector_by_gid.get(gid),
                         received_last=recv_last[gid][idx], cfg=cfg,
@@ -407,7 +406,7 @@ class HerrmannGame(Game):
                 idx = convo.meta["agent_idx"]
                 labs = round_labels[gid]
                 others = [(labs[j], last_contrib[gid][j]) for j in range(n) if j != idx]
-                return VP.build_deduct_turn(others, cfg=cfg)
+                return P.build_deduct_turn(others, cfg=cfg)
 
             dturns = yield Turn(stage="deduct", live=live, render=_render_deduct,
                                  parse=_make_deduct_parser(round_labels, cfg), round=rnd,
@@ -459,7 +458,7 @@ class HerrmannGame(Game):
             # this round's income split + deduction costs/reduction +
             # clamped period income + cumulative -- ready for the NEXT round's
             # render (SOM p.16-17's exact clamp: max(0, first_stage - impact*
-            # received) - costs_assigned; the same clamp games.pgg_environment
+            # received) - costs_assigned; the same clamp games.pgg_design
             # applies on the legacy path).
             for g in groups:
                 for a in g.agents:

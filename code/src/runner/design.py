@@ -101,7 +101,7 @@ def build_herrmann_personas_full(*, wvs: str, evs: str, seed: int,
     `include_label` is NOT wired into the Respondent draw here: this builder returns
     raw `[(persona_id, pool, Respondent), ...]` tuples and never calls `render_seed`
     itself -- rendering happens downstream in `games.herrmann.HerrmannGame` via
-    `games.pgg_environment.build_fixed_groups`. `run_herrmann_full` threads the same
+    `games.pgg_design.build_fixed_groups`. `run_herrmann_full` threads the same
     value into `HerrmannGame(..., include_label=...)`."""
     pools = pools if pools is not None else simulated_pools()
     n_by_pool = _resolve_n_table(n_per_pool, pools, "Herrmann n_per_pool")

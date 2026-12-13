@@ -37,7 +37,7 @@ the next). An earlier ProcessPoolExecutor(initializer=...) version DEADLOCKED an
 grid, peak RSS ~2.7 G. Determinism is per-seed (seed -> default_rng(seed)).
 
 Action spaces pinned from the harness (NOT guessed):
-  * Herrmann  (games.herrmann DEFAULT_GAME / games.pgg_environment.GameConfig):
+  * Herrmann  (games.herrmann DEFAULT_GAME / games.pgg_design.GameConfig):
         endowment=20, max_deduct_per_target=10, n_players=4 (=> 3 others/period),
         10 periods x {N,P}. Contribution ~ U{0..20}; punishment per other player
         (P condition only) ~ U{0..10}.

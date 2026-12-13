@@ -15,8 +15,8 @@ import random
 import pytest
 
 from personas.respondent import Respondent
-from games.pgg_game import DEFAULT_GAME
-from games.pgg_environment import build_fixed_groups, _has_within_group_duplicate_respondent
+from games.pgg_design import DEFAULT_GAME
+from games.pgg_design import build_fixed_groups, _has_within_group_duplicate_respondent
 
 
 def _mk(pool, i):

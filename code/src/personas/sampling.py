@@ -43,7 +43,7 @@ from .respondent import Respondent
 # --------------------------------------------------------------------------- #
 def student_like(r: Respondent, max_age: int = 30, educations=("higher",)) -> bool:
     """Young + higher-education proxy for Herrmann's student pools -- HERRMANN
-    (`games/pgg_environment.py`, `personas/build.py`) ONLY. Romano
+    (`games/pgg_design.py`, `personas/build.py`) ONLY. Romano
     (parochialism) and Dorrough & Glockner (stereotype_recall) recruited
     population-representative panels, not students -- use `national` for
     those (see this module's docstring)."""

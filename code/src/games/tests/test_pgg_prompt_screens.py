@@ -1,12 +1,12 @@
 """
 Unit tests for the N/P verbatim prompt builders in
-`games.pgg_verbatim_prompt`, grounded in Herrmann et al. (2008) SOM
+`games.pgg_prompt`, grounded in Herrmann et al. (2008) SOM
 pp.13, 15, 17, 19.
 """
 from __future__ import annotations
 
-from games.pgg_game import DEFAULT_GAME
-from games.pgg_verbatim_prompt import (
+from games.pgg_design import DEFAULT_GAME
+from games.pgg_prompt import (
     build_n_system_block, build_p_transition_turn, build_contribute_turn,
 )
 

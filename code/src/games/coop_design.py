@@ -3,7 +3,7 @@
 One-shot, continuous-transfer, strategy-method dyad decision, matched to Romano
 et al. (2021, parochialism) and Dorrough & Glockner (2016, cooperation
 stereotypes). The deciding agent sees a SINGLE partner per decision, unlike
-`games/pgg_environment.py`'s 4-person repeated PGG.
+`games/pgg_design.py`'s 4-person repeated PGG.
 
 Two stages share one `Observation` shape:
 

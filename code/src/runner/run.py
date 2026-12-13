@@ -49,7 +49,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))  # run as a sc
 
 from llm.run_config import get_run_config
 from personas.build import build_personas
-from games.pgg_game import DEFAULT_GAME
+from games.pgg_design import DEFAULT_GAME
 
 from games.client import VLLMServerClient
 from llm.vllm_server_launch import launch_server_for_model, wait_ready, shutdown_server
@@ -59,7 +59,7 @@ from games.two_turn import ParochialismGame
 from games.two_turn import StereotypeGame
 from games.seed_manifest import write_seed_manifest, build_seed_entry
 
-from games.pgg_environment import build_fixed_groups
+from games.pgg_design import build_fixed_groups
 
 from runner.design import (
     build_herrmann_personas_full, build_paro_sample_full, build_stereo_sample_full,

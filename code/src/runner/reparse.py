@@ -26,7 +26,7 @@ from typing import Iterable, Optional
 
 from games.coop_parse import OK as COOP_OK
 from scoring.coop_rescue import cfg_for_game, cfg_for_path, rescue_file, rescue_record
-from games.pgg_game import DEFAULT_GAME, GameConfig, MemberView, Observation
+from games.pgg_design import DEFAULT_GAME, GameConfig, MemberView, Observation
 from games.pgg_parse import OK as HERRMANN_OK
 from games.pgg_parse import parse_response as herrmann_parse_response
 

@@ -18,7 +18,7 @@ def test_action_space_constants_match_harness():
     config changes, this test fails loudly rather than the baseline drifting."""
     import sys
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-    from games.pgg_environment import DEFAULT_GAME as HG
+    from games.pgg_design import DEFAULT_GAME as HG
     from games.coop_design import DEFAULT_COOP_GAME, STEREOTYPE_COOP_GAME
 
     assert rb.HERRMANN_ENDOWMENT == HG.endowment == 20

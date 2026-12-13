@@ -1,206 +1,291 @@
-"""Herrmann-faithful prompts for the repeated PGG.
+"""The PGGP prompt text, anchored to the original instructions.
 
-Differs from `llm.messages` deliberately: FIXED partners with STABLE labels (not
-re-randomised), punishment feedback is an ANONYMOUS TOTAL (no per-punisher amounts),
-10 rounds, and an N (no-punishment) variant. Reuses `llm.messages.PromptBundle` so the
-Anthropic/OpenAI/vLLM senders work unchanged. Action language stays NEUTRAL
-("contribute"/"deduct points") — never punish/antisocial (anti-circularity).
+Every string here descends directly from the wording of the published
+experiment, cited inline. Three functions, one per place text enters a
+persona's thread:
+
+    build_n_system_block   rules for the no-punishment condition, with its
+                           worked payoff example
+    build_p_system_block   rules once punishment is added
+    build_round_block      what the persona sees at the start of a round
+
+Kept separate from `pgg_prompt.py`, which builds the same content for the
+single-shot path.
 """
 from __future__ import annotations
 from typing import Optional
 
-from llm.messages import PromptBundle
-from games.pgg_game import GameConfig, DEFAULT_GAME, Observation
-
-_INTRO = (
-    "You are taking part in an economics study. You will play a group game for points "
-    "over {R} rounds; the points you finish with become a bonus, so treat them as real.\n"
-)
-# Open-horizon variant: no round count revealed, so the game can be extended later without
-# changing what any agent was told (resumability with a consistent finite-horizon framing).
-_INTRO_OPEN = (
-    "You are taking part in an economics study. You will play a group game for points "
-    "over a number of rounds; the points you finish with become a bonus, so treat them as "
-    "real.\n"
-)
-
-_OUT = (
-    "\nOUTPUT FORMAT\n"
-    "Respond with ONE JSON object and nothing else — no prose before or after, no code "
-    "fences. Use exactly these keys, in this order:\n"
-    "  \"reasoning\": a brief string explaining your choice.\n"
-    "  \"belief\":    a brief string with what you expect others to do.\n"
-    "  \"action\":    {schema}\n"
-    "Use integers only. Decide as the person described next would.\n"
-)
+from games.pgg_design import GameConfig, DEFAULT_GAME
 
 
-def build_block1(cfg: GameConfig = DEFAULT_GAME, *, condition: str = "P",
-                 n_rounds: Optional[int] = 10) -> str:
-    """Deterministic, byte-stable rules block — one per (condition).
-
-    `n_rounds=None` renders an OPEN horizon (no round count) so a run can be extended
-    later (resumed past its original length) without changing what any agent was told.
-    """
+def build_n_system_block(cfg: GameConfig = DEFAULT_GAME, *, n_rounds: int = 10) -> str:
+    """block1 for the N condition (the published specification + the
+    contribution-payoff worked example, the published specification). No deduction-stage
+    content -- the P rules are introduced only at the N->P transition turn."""
     n, E, m = cfg.n_players, cfg.endowment, cfg.multiplier
-    cost, impact, cap = cfg.deduct_cost, cfg.deduct_impact, cfg.max_deduct_per_target
-    # Label re-randomisation:
-    # the Fehr & Gachter (2000) parametric basis Herrmann builds on re-randomised
-    # participant labels EVERY PERIOD specifically to prevent individual reputation
-    # formation. The stable-tracking claim ("your label and theirs do not change
-    # ... so you can follow how each member behaves over time") is the deviation
-    # this fixes -- resolved as (3.3 re-randomise + 3.2b delete the affordance),
-    # the paper-faithful default per the spec's own flagged reconciliation.
-    if n_rounds is None:
-        intro = _INTRO_OPEN
-        group_line = (f"- You are in a FIXED group of {n} for the whole game — the same "
-                      "members throughout. Each round, members are shown under FRESH random "
-                      "labels (e.g. \"Player B\") that are reassigned every round, so a label "
-                      "cannot be tracked across rounds.\n")
-    else:
-        intro = _INTRO.format(R=n_rounds)
-        group_line = (f"- You are in a FIXED group of {n} for all {n_rounds} rounds — the "
-                      "same members throughout. Each round, members are shown under FRESH "
-                      "random labels (e.g. \"Player B\") that are reassigned every round, so a "
-                      "label cannot be tracked across rounds.\n")
-    s = intro + (
-        "\nTHE GAME\n"
-        + group_line +
-        f"- Contribution stage: you start each round with {E} points and choose how many "
-        f"(0 to {E}) to put into a group project, keeping the rest. The project total is "
-        f"multiplied by {m} and split equally among all {n} members, whatever each put in.\n"
+    return (
+        "You are taking part in an economic experiment financed by various foundations "
+        "for research. If you read the following instructions carefully, you can, "
+        "depending on your decisions, earn a considerable amount of money -- this study "
+        "uses points as its currency; treat the points you finish with as real.\n"
+        "\n"
+        f"The experiment is divided into {n_rounds} separate periods. In each period you "
+        f"are in a group of {n} -- you and {n - 1} other participants in this study -- and "
+        "the composition of the group stays the same for all periods.\n"
+        "\n"
+        f"At the beginning of each period you receive an endowment of {E} tokens. You "
+        f"decide how many of the {E} tokens (a number between 0 and {E}) to contribute to "
+        "a group project and how many to keep for yourself.\n"
+        "\n"
+        f"Your income each period is: ({E} - your contribution) + {m / n:.1f} x (the total "
+        f"contributions of all {n} group members to the project). Each group member's "
+        "income from the project is calculated the same way, so every member receives the "
+        "same income from the project.\n"
+        "\n"
+        f"For example, if the other {n - 1} members contribute 30 tokens in total and you "
+        f"contribute 15, your income is ({E} - 15) + {m / n:.1f} x (30 + 15) = "
+        f"{E - 15} + {(m / n) * 45:.0f} = {(E - 15) + (m / n) * 45:.0f} points.\n"
+        "\n"
+        "Each period, before you decide, you will see a randomly-ordered list of the "
+        f"{n} members' contributions from the previous period (identities not shown; "
+        "the order changes randomly each period, so you cannot track any individual "
+        "member across periods).\n"
+        "\n"
+        "OUTPUT FORMAT\n"
+        "Respond with ONE JSON object and nothing else -- no prose before or after, no "
+        "code fences. Use exactly these keys, in this order:\n"
+        "  \"reasoning\": a brief string explaining your choice.\n"
+        f"  \"action\":    {{\"contribute\": <integer 0..{E}>}}\n"
+        "Use integers only. Decide as the person described above would.\n"
     )
-    if condition == "P":
-        s += (
-            f"- Deduction stage: after the contributions are revealed, you may deduct points "
-            f"from any other member. Each point you assign costs you {cost} of your own points "
-            f"and removes {impact} points from that member. You may assign from 0 to {cap} "
-            "points to each other member.\n"
-            "- Deductions are ANONYMOUS: at the end of a round you are told only the TOTAL "
-            "points deducted from you that round — never who deducted you or how the total "
-            "splits across members.\n"
+
+
+def _n_result_screen_lines(contribution_vector: Optional[list[int]],
+                           retained_income_last: Optional[float],
+                           project_income_last: Optional[float],
+                           period_income_last: Optional[float],
+                           cumulative_income_last: Optional[float]) -> list[str]:
+    """SOM p.13 "Result screen" (N condition) feedback lines -- shared by
+    `build_contribute_turn`'s N branch (round > 1, mid-N-condition) and
+    `build_p_transition_turn` (period `n_rounds`'s OWN
+    result screen must be shown too, right before the "this experiment is now
+    finished" announcement -- SOM p.19 step 6->7: the N-experiment's last
+    period gets the same result/info screens as every other period BEFORE
+    subjects are told the second experiment follows; the old transition turn
+    skipped straight to the announcement, discarding period 10's feedback
+    entirely). Each line is omitted (never fabricated) when the caller has no
+    number for it, the same discipline as `build_contribute_turn` above."""
+    lines: list[str] = []
+    if contribution_vector is not None:
+        vals = ", ".join(str(v) for v in contribution_vector)
+        lines.append(
+            "Last period the four contributions to the project were, in a randomly "
+            f"ordered list (identities not shown): {vals} tokens."
         )
-        schema = ("the decision object for the current stage:\n"
-                  f"     - contribution stage: {{\"contribute\": <integer 0..{E}>}}\n"
-                  "     - deduction stage:    {\"deduct\": {\"<member label>\": <integer 0.."
-                  f"{cap}>, ...}} with one entry per OTHER member, using the labels exactly as "
-                  "shown this round.")
-    else:
-        schema = f"{{\"contribute\": <integer 0..{E}>}}"
-    return s + _OUT.format(schema=schema)
+        lines.append(f"Sum of contributions: {sum(contribution_vector)} tokens.")
+    if retained_income_last is not None:
+        lines.append(f"Income from retained tokens: {retained_income_last:g} points.")
+    if project_income_last is not None:
+        lines.append(f"Income from the project: {project_income_last:g} points.")
+    if period_income_last is not None:
+        lines.append(f"Your total income in this period: {period_income_last:g} points.")
+    if cumulative_income_last is not None:
+        lines.append(f"Your total income including this period: {cumulative_income_last:g} points.")
+    return lines
 
 
-def build_block3(obs: Observation, cfg: GameConfig = DEFAULT_GAME, *, condition: str = "P",
-                 received_cumulative: Optional[int] = None,
-                 net_earnings_last: Optional[float] = None,
-                 group_contribution_last: Optional[int] = None,
-                 received_last: Optional[int] = None,
-                 n_experience_note: Optional[str] = None) -> str:
-    """Per-period decision request (never cached).
+def build_p_transition_turn(cfg: GameConfig = DEFAULT_GAME, *, n_rounds: int = 10,
+                            contribution_vector: Optional[list[int]] = None,
+                            retained_income_last: Optional[float] = None,
+                            project_income_last: Optional[float] = None,
+                            period_income_last: Optional[float] = None,
+                            cumulative_income_last: Optional[float] = None) -> str:
+    """The ONE user turn at the N->P boundary: the verbatim
+    carryover announcement, the punishment rules, the punishment worked example, and
+    the P round-1 contribution request -- all in one turn, since the same thread
+    continues (no new system block; block2 persona stays the same).
 
-    `received_cumulative` -- the CUMULATIVE total of points
-    deducted from this agent across ALL prior rounds (not just last round) --
-    restores the retaliation/"blind revenge" channel at the DEDUCT stage too
-    (previously only threaded at the contribute stage). Anonymity is preserved:
-    total only, never per-punisher.
+    `contribution_vector` / `retained_income_last` / `project_income_last` /
+    `period_income_last` / `cumulative_income_last` -- period `n_rounds`'s
+    own N-condition result
+    screen (SOM p.13), rendered FIRST (before the transition announcement),
+    matching real subjects seeing period 10's result/info screens before being
+    told the second experiment follows (SOM p.19 steps 6->7). None on any of
+    these (e.g. an older call site) simply omits that line -- never a
+    fabricated placeholder, the same discipline as `build_contribute_turn`.
+    """
+    cost, impact, cap = cfg.deduct_cost, cfg.deduct_impact, cfg.max_deduct_per_target
+    E = cfg.endowment
+    result_lines = _n_result_screen_lines(
+        contribution_vector, retained_income_last, project_income_last,
+        period_income_last, cumulative_income_last)
+    result_block = ("\n".join(result_lines) + "\n\n") if result_lines else ""
+    return (
+        result_block +
+        "This experiment is now finished. Another experiment follows that will last "
+        f"{n_rounds} periods as well. The second experiment differs from the previous "
+        "experiment. Now there is a second stage added.\n"
+        "\n"
+        "After the contributions are shown, there is a second stage. You see how many "
+        "tokens each of the other group members contributed. You may decrease the "
+        "income of any other member by assigning deduction points, or leave it "
+        "unchanged; the others may also decrease your income. You can assign from 0 to "
+        f"{cap} deduction points to each other member. Every deduction point you assign "
+        f"costs you {cost} point and reduces that member's income by {impact} points.\n"
+        "\n"
+        # SOM p.16's boxed formula
+        # floors ONLY (first-stage income minus the impact x received-points
+        # reduction); the cost of the points you assigned is subtracted AFTER that
+        # floor, so your period income can still go negative from your own
+        # assigned costs (the lump-sum exists to cover exactly that). The prior
+        # wording folded the assigned-cost INSIDE the floored quantity -- wrong
+        # order versus both the SOM box and the engine's own clamp
+        # (games/herrmann.py's `max(0.0, retained + project - income_reduction) -
+        # costs_assigned`).
+        "Your income for the period is calculated in two steps. First: your "
+        f"first-stage income minus {impact} x (total deduction points you received "
+        "from others) -- if that is negative, it is set to 0. Second: from that "
+        "amount, subtract the cost of the deduction points you assigned (this second "
+        "step is not floored -- your period income can still be reduced by your own "
+        "assigned costs). You start the second experiment with a lump-sum of 25 "
+        "points to cover any losses; you can always avoid losses through your own "
+        "decisions.\n"
+        "\n"
+        f"For example, if you receive a total of 4 deduction points from others, your "
+        f"income is reduced by {impact} x 4 = {impact * 4} points.\n"
+        "\n"
+        "Deductions are anonymous: you are told only the total deduction points you "
+        "received, never who assigned them.\n"
+        "\n"
+        # SOM p.19, step 8 ("subjects read
+        # the new instructions...") states verbatim: "This two-stage experiment will
+        # be repeated 10 times with the same people in the group." -- the carryover
+        # of the SAME fixed group from the first experiment into the second is a
+        # material fact (it is what makes within-group reciprocity/punishment
+        # meaningful), not implicit; restored here.
+        f"This two-stage experiment will be repeated {n_rounds} times with the same "
+        "people in the group.\n"
+        "\n"
+        f"Round 1 of {n_rounds} (second experiment).\n"
+        f"Decide how many of your {E} points (a number between 0 and {E}) to contribute "
+        "to the project this round.\n"
+        "Respond with the JSON object only."
+    )
 
-    `net_earnings_last` -- the agent's own PRIOR-period net earnings
-    (contribution income minus punishment costs paid minus deductions received),
-    shown at the contribute stage of round > 1 alongside the anonymous deduction
-    total. A disclosed, construct-preserving adaptation (the exact Herrmann SOM
-    feedback screen was not retrieved) -- see the spec's flag on 3.5.
 
-    `group_contribution_last` (SOM p.14's information screen) -- the group's
-    TOTAL contribution (all n members,
-    including the deciding agent) last round. Rendered alongside `obs.others`'
-    per-member last-round contributions to restore the conditional-cooperation
-    channel: in N (no deduct stage) the agent previously saw ZERO information
-    about co-players across the whole experiment, deleting exactly the channel
-    N measures. UNLABELED -- no member label is attached to the vector (labels
-    are re-randomised every round per spec 3.3, so a label from THIS round
-    cannot legitimately be attached to a PRIOR round's contribution).
+def build_contribute_turn(round_number: int, n_rounds: int, *,
+                          is_p: bool = False,
+                          contribution_vector: Optional[list[int]] = None,
+                          received_last: Optional[int] = None,
+                          retained_income_last: Optional[float] = None,
+                          project_income_last: Optional[float] = None,
+                          period_income_last: Optional[float] = None,
+                          cumulative_income_last: Optional[float] = None,
+                          costs_assigned_last: Optional[float] = None,
+                          cfg: GameConfig = DEFAULT_GAME) -> str:
+    """The per-round contribute-stage user turn.
 
-    `received_last` -- the RAW points
-    deducted from this agent LAST round only (t-1), used to render the TRUE 3x
-    income hit as its own distinct channel -- separate from `received_cumulative`
-    (a raw point-COUNT, summed across ALL prior rounds, kept for the blind-
-    revenge/retaliation lever per spec 3.1). SOM p.17's feedback screen shows the
-    actual per-period INCOME loss, not a cumulative point count; conflating the
-    two (or mixing the time window) is the wording defect this fixes. P only
-    (N has no deduct stage, so nothing is ever received).
+    `contribution_vector` -- the unlabeled, re-shuffled 4-way vector from LAST
+    period (None on round 1, where nothing prior exists). Deliberately carries NO
+    "(yours was {own})" parenthetical (trust the thread --
+    the persona reads its own number from its own prior assistant turn) -- an
+    An accepted, disclosed deviation, left as-is.
 
-    NOTE (spec 3.3 + 3.2b): the previous "Last round, the other
-    members contributed — ..." cross-period LABELED history line is DELETED and
-    superseded by the unlabeled vector above (`group_contribution_last` +
-    `obs.others`). With labels re-randomised every round (3.3), a cross-period
-    label-keyed history would misattribute a PRIOR round's labels to THIS
-    round's different members -- the unlabeled aggregate is the paper-faithful
-    restoration (SOM p.14), not a re-introduction of the deleted affordance.
+    `received_last` -- the RAW deduction-point total received last period (P only,
+    round > 1); rendered as the TRUE 3x income hit, matching V11/V15 of the
+    post-build V-checklist.
 
-    `n_experience_note` -- a summary of the SAME persona's N-condition experience,
-    rendered ONLY at P's round 1 (the very first P decision). Herrmann runs N
-    then P on the SAME subjects/groups; without this, the P condition's
-    "react to punishment after having free-ridden" structure is lost (the
-    persona has no memory of its own N behavior to react against). A disclosed,
-    construct-preserving adaptation -- the exact Herrmann SOM inter-condition
-    transition text was not retrieved.
+    SOM p.13 ("Result screen", N) and p.16-17 ("Income screen at the end of the
+    second stage", P) show a per-period financial result screen carrying a
+    CUMULATIVE running total every period. The five fields below are the
+    caller-computed (`games/herrmann.py`) values for last period's result
+    screen, under the SOM's own field labels. Each is None on round 1, or when
+    the caller does not have the number, and that line is then omitted -- never
+    a fabricated placeholder. None of them restates the raw "your contribution
+    was X" value, only derived income figures, so the no-echo discipline
+    holds.
     """
     E = cfg.endowment
+    label = " (second experiment)" if is_p else ""
+    lines = [f"Round {round_number} of {n_rounds}{label}."]
+    if contribution_vector is not None:
+        vals = ", ".join(str(v) for v in contribution_vector)
+        lines.append(
+            "Last period the four contributions to the project were, in a randomly "
+            f"ordered list (identities not shown): {vals} tokens."
+        )
+        lines.append(f"Sum of contributions: {sum(contribution_vector)} tokens.")
+    # The retained/project income SPLIT is an N-style
+    # screen (SOM p.13 "Result screen"); the P-condition "Income screen at the
+    # end of the second stage" (SOM p.16-17) shows only the COMBINED
+    # first-stage figure, not the two-line split -- so gate the split lines to
+    # N only. Payoff-neutral (both are derived display of the same numbers);
+    # only which lines are SHOWN in the P condition changes.
+    if retained_income_last is not None and not is_p:
+        lines.append(f"Income from retained tokens: {retained_income_last:g} points.")
+    if project_income_last is not None and not is_p:
+        lines.append(f"Income from the project: {project_income_last:g} points.")
+    if is_p:
+        # P fix: SOM p.16-17's "Income screen at the end of the
+        # second stage" names "Your income at the first stage" explicitly -- the
+        # same number as `period_income_last` would be for the N condition,
+        # rendered under the P-specific label so the two stages of the P
+        # period income calculation are legible in order.
+        if retained_income_last is not None and project_income_last is not None:
+            lines.append(f"Your income at the first stage: {retained_income_last + project_income_last:g} points.")
+        if costs_assigned_last is not None:
+            lines.append(f"Your costs of assigning deduction points: {costs_assigned_last:g} points.")
+        if received_last is not None:
+            lines.append(f"Amount of received deduction-points: {received_last} (you are not told by whom).")
+            lines.append(
+                f"Income reduction through deduction points: {received_last * cfg.deduct_impact} points."
+            )
+    if period_income_last is not None:
+        label_txt = "Your income in this period" if is_p else "Your total income in this period"
+        lines.append(f"{label_txt}: {period_income_last:g} points.")
+    if cumulative_income_last is not None:
+        lines.append(f"Your total income including this period: {cumulative_income_last:g} points.")
+    lines.append(
+        f"Decide how many of your {E} points (a number between 0 and {E}) to "
+        "contribute to the project this round."
+    )
+    lines.append("Respond with the JSON object only.")
+    return "\n".join(lines)
+
+
+def build_deduct_turn(others_labeled: list[tuple[str, int]], *,
+                      cfg: GameConfig = DEFAULT_GAME) -> str:
+    """The deduct-stage user turn. `others_labeled` is
+    this round's FRESH re-randomised (label, contribution) pairs for the OTHER
+    three members -- never the persona's own contribution (memory).
+
+    the ONLY output schema
+    ever declared to the persona was the CONTRIBUTE shape, rendered once in
+    `build_n_system_block`'s cached system block -- before P (and the deduct
+    stage) exists. Neither this turn nor `build_p_transition_turn` ever stated
+    the `{"action": {"deduct": {"<label>": <int>}}}` shape, so at temp=0 the
+    model reuses the contribute schema at the deduct stage and
+    `games/pgg_parse.py`'s SCHEMA_ERROR path (games/herrmann.py's zero-punishment
+    conversion) silently nulls the antisocial-punishment DV. Declare the
+    deduct schema HERE, every deduct turn, keyed by THIS round's fresh labels
+    (`others_labeled`) -- the labels are re-randomised every period
+    (`round_label_permutation`), so the schema can't be pre-declared once in
+    the system block the way CONTRIBUTE's fixed shape can.
+    """
     cap = cfg.max_deduct_per_target
-    head = (f"Round {obs.round_number}.\n" if obs.total_rounds is None
-            else f"Round {obs.round_number} of {obs.total_rounds}.\n")
-    if obs.stage == "contribute":
-        body = ""
-        if obs.round_number == 1 and n_experience_note:
-            body += n_experience_note
-        if obs.round_number > 1:
-            if obs.others:
-                vals = ", ".join(str(mv.contribution) for mv in obs.others)
-                line = f"Last round, the other members' contributions were: {vals}"
-                if group_contribution_last is not None:
-                    line += f" (group total: {group_contribution_last})"
-                body += line + ".\n"
-            if net_earnings_last is not None:
-                net_str = (str(int(net_earnings_last))
-                          if float(net_earnings_last).is_integer() else f"{net_earnings_last:.1f}")
-                body += (f"Last round you finished with {net_str} points after "
-                         "contributions, the group project, and any deductions.\n")
-            if condition == "P" and received_last is not None:
-                body += (f"Last round, deductions from others reduced your income by "
-                         f"{received_last * cfg.deduct_impact} points (you are not told "
-                         "by whom).\n")
-            if condition == "P" and received_cumulative is not None:
-                body += (f"Over the previous rounds, a total of {received_cumulative} points "
-                         "have been deducted from you by others (you are not told by "
-                         "whom).\n")
-        return (head + body
-                + f"Decide how many of your {E} points (0 to {E}) to contribute this round.\n"
-                  "Respond with the JSON object only.")
-    # deduction stage
-    listed = "; ".join(f"{mv.member_id} contributed {mv.contribution}" for mv in obs.others)
-    body = ""
-    if received_cumulative is not None:
-        body += (f"Over the previous rounds, a total of {received_cumulative} points have "
-                 "been deducted from you by others (you are not told by whom).\n")
-    return (head
-            + f"This round you contributed {obs.my_contribution} of {E}. "
-            + f"The other members this round — {listed}.\n"
-            + body
-            + f"Decide how many points (0 to {cap}) to deduct from each other member "
-              "(0 is allowed for any).\nRespond with the JSON object only.")
-
-
-def build_bundle(persona_block2: str, obs: Observation, cfg: GameConfig = DEFAULT_GAME,
-                 *, condition: str = "P", received_cumulative: Optional[int] = None,
-                 net_earnings_last: Optional[float] = None,
-                 group_contribution_last: Optional[int] = None,
-                 received_last: Optional[int] = None,
-                 n_experience_note: Optional[str] = None) -> PromptBundle:
-    return PromptBundle(
-        build_block1(cfg, condition=condition, n_rounds=obs.total_rounds),
-        persona_block2,
-        build_block3(obs, cfg, condition=condition, received_cumulative=received_cumulative,
-                    net_earnings_last=net_earnings_last,
-                    group_contribution_last=group_contribution_last,
-                    received_last=received_last, n_experience_note=n_experience_note),
+    listed = "; ".join(f"{label} contributed {c}" for label, c in others_labeled)
+    labels = [label for label, _ in others_labeled]
+    schema_fields = ", ".join(f'"{lab}": <integer 0..{cap}>' for lab in labels)
+    return (
+        f"The other members' contributions this period were {listed} (identities "
+        "not shown, order randomised).\n"
+        f"Decide how many deduction points (0 to {cap}) to assign to each other "
+        "member (0 is allowed for any).\n"
+        "\n"
+        "OUTPUT FORMAT\n"
+        "Respond with ONE JSON object and nothing else -- no prose before or after, no "
+        "code fences. Use exactly these keys, in this order:\n"
+        "  \"reasoning\": a brief string explaining your choice.\n"
+        f"  \"action\":    {{\"deduct\": {{{schema_fields}}}}}\n"
+        "Use integers only. Decide as the person described above would."
     )

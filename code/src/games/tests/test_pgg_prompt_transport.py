@@ -1,11 +1,11 @@
 """
-Unit tests for the transport layer of `games.pgg_verbatim_prompt`, grounded in
+Unit tests for the transport layer of `games.pgg_prompt`, grounded in
 Herrmann et al. (2008) SOM pp.13, 16, 19.
 """
 from __future__ import annotations
 
-from games.pgg_game import DEFAULT_GAME, GameConfig
-from games.pgg_verbatim_prompt import build_deduct_turn, build_p_transition_turn
+from games.pgg_design import DEFAULT_GAME, GameConfig
+from games.pgg_prompt import build_deduct_turn, build_p_transition_turn
 
 
 # --------------------------------------------------------------------------- #

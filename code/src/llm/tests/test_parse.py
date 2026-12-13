@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import pytest
 
-from games.pgg_game import DEFAULT_GAME, MemberView, Observation
+from games.pgg_design import DEFAULT_GAME, MemberView, Observation
 from games.pgg_parse import OK, PARSE_ERROR, REFUSAL, SCHEMA_ERROR, parse_response
 
 

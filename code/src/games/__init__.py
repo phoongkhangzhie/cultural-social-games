@@ -8,7 +8,7 @@ The shared vocabulary:
     records.py   the scorer-compatible record builders
 
 And the games themselves. `herrmann.py` implements the repeated public-goods
-game over the mechanics in `pgg_environment.py`. `two_turn.py` implements the
+game over the mechanics in `pgg_design.py`. `two_turn.py` implements the
 act-then-expect flow shared by PCG and CSG, plus the two classes that specialise
 it with their own payoff configuration, over the types and design cells in
 `coop_design.py`.

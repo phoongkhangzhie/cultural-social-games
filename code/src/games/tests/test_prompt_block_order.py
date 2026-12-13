@@ -91,14 +91,14 @@ def test_stereotype_persona_leads_system_blocks():
 def test_no_game_module_says_described_next_in_live_transport():
     """Direct source-level guard (not just the rendered fixture) -- greps the
     THREE live prompt modules the games engine actually assembles from
-    (`games/pgg_verbatim_prompt.py`'s system-block + deduct-turn OUTPUT FORMAT,
+    (`games/pgg_prompt.py`'s system-block + deduct-turn OUTPUT FORMAT,
     `games/coop_prompt.py`'s system-block OUTPUT FORMAT, shared by both
     parochialism and stereotype_recall via `games/two_turn.py`) for the stale
     "described next" wording. Legacy single-shot modules NOT wired into the
     live `games.engine` transport (`games/pgg_prompt.py`, `llm/prompt.py`,
     `screen/prompt.py`, `mechanism/reasoning_ablation.py`) are intentionally
     out of scope -- their own block order is unchanged."""
-    import games.pgg_verbatim_prompt as hvp
+    import games.pgg_prompt as hvp
     from games import coop_prompt as cp
 
     assert "described next" not in hvp.build_n_system_block()

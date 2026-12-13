@@ -236,7 +236,7 @@ Underneath, each game separates its *mechanics* from its *adapter*:
 
 | game | mechanics | adapter |
 |---|---|---|
-| PGGP | `pgg_environment.py` — fixed groups, 10 periods, N and P conditions, per-round relabelling | `herrmann.py` |
+| PGGP | `pgg_design.py` — fixed groups, 10 periods, N and P conditions, per-round relabelling | `herrmann.py` |
 | PCG | `coop_design.py` — the game's types, payoff configs and design cells | `two_turn.py` (`ParochialismGame`) |
 | CSG | the same, different payoff config | `two_turn.py` (`StereotypeGame`) |
 
@@ -254,7 +254,7 @@ src/
                   build.py                   assemble the per-pool persona sets
   games/       2. define and play the three games
                   base.py, engine.py, client.py, records.py   shared contract + transport
-                  pgg_environment.py, herrmann.py             PGGP mechanics + adapter
+                  pgg_design.py, herrmann.py                  PGGP design + adapter
                   coop_design.py                              PCG/CSG types + design cells
                   coop_prompt.py, coop_parse.py               their prompts + responses
                   two_turn.py                                 the shared engine + both games
