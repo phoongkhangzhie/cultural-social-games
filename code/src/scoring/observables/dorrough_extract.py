@@ -16,7 +16,7 @@ from collections import defaultdict
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scoring.game_fidelity import two_way_consistency_icc
+from scoring.transforms import two_way_consistency_icc
 from scoring.paths import SWEEP_DIR, METRICS_DIR, metric  # noqa: E402
 
 _FIVE_SENDERS = ("Germany", "India", "Japan", "Mexico", "United States")
@@ -40,7 +40,7 @@ def extract_dispersion(records: list[dict], endowment: float | None = None) -> d
     and sender_diff_mean/sender_diff_min -- the g_sender operands (mean-over-receivers
     LOCKED; min-over-receivers HARDENED per the published specification).
     Both are computed from the SAME cell-mean matrix as icc_chk/d_m (same-code-on-
-    cell-means discipline, matching game_fidelity.score_stereotype_arm's
+    cell-means discipline, matching coop_observables.extract_stereotype_arm's
     `_M.std(axis=0, ddof=1)` construction).
 
     KNOWN LIMIT ( attack finding, do not "fix" without a panel): the two

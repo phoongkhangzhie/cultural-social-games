@@ -187,13 +187,13 @@ records, so they sit outside both phases above and run on their own:
 cd code/src
 python -m scoring.weird_axis        # the CFst cultural-distance axis, diffed against the frozen table
 python -m scoring.romano_audit      # the Romano in-group premium per country
-python -m scoring.dorrough_audit    # the Dorrough expectation and behaviour anchors
+python -m scoring.human.dorrough_audit   # the Dorrough expectation and behaviour anchors
 ```
 
 Each takes `--help`. `weird_axis` reads the roster named by `--personas-frozen`
 (or `CSB_PERSONAS_FROZEN`, default `data/personas-frozen.jsonl`), writes the
 regenerated table with `--out` and exits non-zero under `--check` if any value
-differs from `scoring/data/weird_axis_frozen.csv`. The two audits take
+differs from `scoring/human/data/weird_axis_frozen.csv`. The two audits take
 `--data-dir` (or the dataset variables above), run their guards against the
 published values, and write their table with `--out`. They are also reachable as
 `python -m scoring --only <step>`.
@@ -206,8 +206,8 @@ CSB_SWEEP_DIR=/scratch/records CSB_METRICS_DIR=/tmp/out python -m scoring
 ```
 
 Fidelity scores come from the audited scorers, which run the **identical** metric
-code over simulated and human data (`scoring/herrmann_audit.py`,
-`scoring/herrmann_validate.py`, `scoring/game_fidelity.py`). Metric definitions and
+code over simulated and human data (`scoring/human/herrmann_audit.py`,
+`scoring/observables/herrmann_validate.py`). Metric definitions and
 the rationale for each gate live in the note directories (`methodology/`,
 `experiments/`), not here.
 
@@ -271,11 +271,16 @@ src/
                   coop_prompt.py, coop_parse.py               their prompts + responses
                   two_turn.py                                 the shared engine + both games
   scoring/     3. score fidelity against the human experiments
-                  __main__.py                 the whole pipeline, in order
-                  herrmann_*/romano_*/dorrough_*  per-game observables and scorers
-                  game_fidelity.py, herrmann_audit.py
-                  null_defense.py, random_baseline.py, beats_chance.py
-                  lnvr_lncvr_tables.py, weird_*.py   the paper's analyses
+                  __main__.py       the three pipelines, in order
+                  transforms.py     the fidelity transforms every scorer shares
+                  observables/      banked records -> per-model observables
+                  scores/           observables -> the three scores
+                                      herrmann_hds.py  S_pgg
+                                      romano_rdh.py    S_par
+                                      dorrough_score.py S_ste
+                                      build_scores.py  assembles the deliverables
+                  human/            human-side targets, ceilings, anchors + data/
+                  analysis/         the eight analyses the paper reports
   runner/      the compute-agnostic harness that drives stages 1 and 2
                   run.py      THE entry point
                   freeze.py   persona freezing

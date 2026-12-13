@@ -73,8 +73,9 @@ from collections import defaultdict
 
 import numpy as np
 
-REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-RUNS_DIR = os.path.join(REPO, "results", "sweep-seed0-CLEAN")
+from scoring.paths import METRICS_DIR, REPO
+
+RUNS_DIR = os.environ.get("CSB_SWEEP_DIR") or os.path.join(str(REPO), "results", "sweep-seed0-CLEAN")
 OUT_CSV = os.path.join(str(METRICS_DIR), "raw-behavior-mean-variance.csv")
 
 _FIVE_SENDERS = ("Germany", "India", "Japan", "Mexico", "United States")

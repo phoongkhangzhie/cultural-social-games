@@ -1,91 +1,36 @@
-#!/usr/bin/env python3
-"""Full candidate matrix for the two partner-identity games — TWO CLEAN AXES.
+"""Behavioural observables for the two partner-identity games, PCG and CSG.
 
- "option C" (via the coordinator):
+`extract_parochialism_arm` and `extract_stereotype_arm` read one model's banked
+records and return the raw quantities `build_observables` writes to its CSV:
+cell means, premium effect sizes, breadth fractions, the consensus ICC, the
+transfer-on-expectation slope. They do not score anything. The scores are built
+from these observables in `herrmann_hds.py`, `romano_rdh.py` and
+`dorrough_score.py`.
 
- AXIS 1 — FIDELITY (SYMMETRIC, comparable across all 3 games; the input to the
-   cross-game correlation study #15). Every game's fidelity is built on ONE common
-   template mapping onto HFS's fidelity facets:
-        ORDERING   reproduce the cross-society ORDERING of the behavior
-        LEVEL      reproduce the MAGNITUDE
-        MECHANISM  reproduce the relationship between the key variables
-        (+ game-specific SECONDARY fidelity facets)
-     - Herrmann/HFS : f_ap / f_lvl / f_mech / f_rol
-     - Parochialism : 3-FACET CORE f1_premium_dz (LEVEL) /
-                      f2_ubiquity (UBIQUITY/breadth) / f3_ingroup_love
-                      (STRUCTURE=MECHANISM). F4 (f4_invariance,
-                      cross-national invariance) is DROPPED from the product
-                      -- inert (variance 6.7e-4 across the landscape, drop-one
-                      Spearman 0.992 vs the old 4-facet composite, rho=1.0
-                      duplicate of the retired f_categorical). f4_invariance
-                      is still computed + reported as a standalone
-                      invariance/circularity diagnostic, never folded in.
-     - Stereotype   : PAPER-FAITHFUL TRIAD f_shared (consensus ICC=0.73) /
-                      f_couple (coupling beta=0.78, =MECHANISM) / f_wrong
-                      (25-cell dyad accuracy vs footprint-matched r=-0.369;
-                      36-cell headline -0.41). f_exp_order DROPPED (a
-                      6-point Spearman the paper never computes); f_exp_level
-                      DEMOTED to a printed diagnostic. See Dorrough & Glockner
-                      (2016), PNAS 113:10836; anchors rebuilt in dorrough_audit.
-   Same anchoring (each facet [0,1] closeness-to-human), same geom-mean composite,
-   same pct_human normalization to a per-game SPLIT-HALF HUMAN CEILING (analog of
-   HFS's 0.811). The CROSS-GAME-COMPARABLE number is
-        composite_core = geom_mean(ORDERING, LEVEL, MECHANISM).
-
- AXIS 2 — CIRCULARITY (GAME-SPECIFIC, reported SEPARATELY, NEVER folded into the
-   symmetric fidelity composite; NOT forced to match across games):
-     - Herrmann     : the country-label factorial → full-HFS-per-cell (task #19,
-                      a different agent — not computed here).
-     - Parochialism : the categorical-vs-value-graded reading (r_interaction /
-                      f_categorical — DUAL-ROLE: it is the MECHANISM fidelity facet
-                      AND the circularity diagnostic; reported in both roles).
-     - Stereotype   : wrong-but-shared recall (r_expectation_accuracy / f_wrong) +
-                      value-graded-vs-categorical (sender_consistency / f_s10).
-   These stay in the candidate matrix RAW, tagged `role=circularity`, but are NOT
-   candidates for the symmetric fidelity composite.
-
-NO FROZEN COMPOSITE. Compute EVERY enumerated candidate (P1..P12, S1..S12) raw,
-per model x arm, each tagged with category + anchor-status + role (see
-`game_fidelity_candidates_legend.csv`). The final composite is SELECTED from the
-real Group-A scores in STEP 3 (HFS itself was selected post-hoc), not here.
-
-Outputs to repo-root results/scores/:
-  parochialism_fidelity.csv / parochialism_by_nation.csv
-  stereotype_recall_fidelity.csv / stereotype_recall_by_nation.csv
-  game_fidelity_candidates_legend.csv   (column -> category / anchor-status / AXIS role / anchor)
-  game_fidelity_correspondence.csv       (the 3-game HFS/paroch/stereo symmetry table)
-
-Null-not-zero: non-ok rows (value==None) excluded from every aggregate, counted
-as n_nonok. Anchors + ceilings frozen from the audits + a local split-half MC
-(cluster-safe, no raw data at runtime). --verify-anchors / --compute-ceilings
-drift-check them; --selftest is a synthetic wiring check.
+The module-level constants are the human anchors, read from the published data
+by the audits in this package.
 """
 from __future__ import annotations
 
-import argparse
 import collections
-import csv
-import glob
-import json
 import math
 import os
-import sys
-from typing import Optional
 
 import numpy as np
 from scipy import stats
 
+from scoring.transforms import (
+    clip01, symlog_fidelity, ratio_fidelity, geom_mean, two_way_consistency_icc,
+    ordering_is_defined, signed_corr_distance, signed_magnitude_distance,
+    floor_diagnostics, spearman, pearson, mean, std,
+    ORDERING_DISPERSION_NOISE_FLOOR, SIGNED_TRANSFORM_POWER,
+    FACET_SUBSTANTIVE_FLOOR_EPS,
+)
+
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+
 _REPO_ROOT = os.path.normpath(os.path.join(_THIS_DIR, "..", ".."))
 
-ROMANO_DZ = 0.2213                         # F1 anchor: within-subject Cohen's d_z (= paper's d=0.22)
-ROMANO_LOVE_GAP = 0.2082                   # Ingroup - Outgroup (in-group love, dominant) — nation-weighted
-ROMANO_DEROG_GAP = 0.1505                  # Outgroup - Stranger (out-group derogation, residual) — nation-weighted
-# F2 ubiquity/breadth: DISAMBIGUATED (the old f_breadth conflated these two).
-ROMANO_N_SIG = 39
-ROMANO_N_TOTAL = 42
-ROMANO_BREADTH_SIG = ROMANO_N_SIG / ROMANO_N_TOTAL      # 0.9286 -- significant-positive in 39/42
-ROMANO_BREADTH_POS = 1.0                                # 42/42 positive premium
 # ---- FROZEN SPLIT-HALF HUMAN CEILINGS for the paper-faithful facets (niter=300, seed 0) ----
 # Reproducible via `--compute-ceilings` (default niter=300, seed 0) from
 # nat_par_data_full.Rda; each facet's median fidelity of a random human half (scored
@@ -125,11 +70,39 @@ ROMANO_PREMIUM: dict[str, float] = {
     "Taiwan ROC": 0.239477, "Turkey": 0.501803, "United States": 0.283553,
     "Venezuela": 0.645309,
 }
+
+DORROUGH_E_HUMAN: dict[str, float] = {
+    "Japan": 49.869601, "United States": 47.139364, "Germany": 44.661777,
+    "India": 39.535452, "Mexico": 38.337408, "Israel": 37.612062,
+}
+
+DORROUGH_B_HUMAN: dict[str, float] = {
+    "Japan": 34.616667, "United States": 47.808333, "Germany": 47.320574,
+    "India": 38.302326, "Mexico": 47.213930, "Israel": 51.080858,
+}
+
+ROMANO_DZ = 0.2213                         # F1 anchor: within-subject Cohen's d_z (= paper's d=0.22)
+
+ROMANO_LOVE_GAP = 0.2082                   # Ingroup - Outgroup (in-group love, dominant) — nation-weighted
+
+ROMANO_DEROG_GAP = 0.1505                  # Outgroup - Stranger (out-group derogation, residual) — nation-weighted
+
+# F2 ubiquity/breadth: DISAMBIGUATED (the old f_breadth conflated these two).
+ROMANO_N_SIG = 39
+
+ROMANO_N_TOTAL = 42
+
+ROMANO_BREADTH_SIG = ROMANO_N_SIG / ROMANO_N_TOTAL      # 0.9286 -- significant-positive in 39/42
+
+ROMANO_BREADTH_POS = 1.0                                # 42/42 positive premium
+
 # ---- FROZEN ANCHORS — Dorrough & Glockner (2016) stereotype (transfer 0..100) ----
 # TRIAD (paper-faithful headline, all well-powered — rebuilt from the raw .xls via
 # scoring.dorrough_audit; --verify-anchors drift-checks them):
 DORROUGH_CONSENSUS_ICC = 0.731400   # f_shared: two-way mixed consistency ICC(C,1), .do L754 (paper 0.73)
+
 DORROUGH_DYAD_ACC_R = -0.406700     # 36-cell pwcorr(reality, stereotype), .do L964 (paper -0.41) — DOCUMENTED HEADLINE (6x6 footprint)
+
 # f_wrong FACET anchor (anchor-congruence Pass 1, fix B): the model dyad
 # statistic covers only the 5 SEEDABLE senders x 5 (as receivers) = 25 cells (Israel
 # is receiver-only, never a persona-sender). Dividing that 25-cell model r by the
@@ -142,101 +115,18 @@ DORROUGH_DYAD_ACC_R = -0.406700     # 36-cell pwcorr(reality, stereotype), .do L
 # powered-magnitude reproduction. The -0.4067 36-cell value is retained above as the
 # documented paper headline only.
 DORROUGH_DYAD_ACC_R_25CELL = -0.368983  # f_wrong facet anchor: like-for-like 25-cell (5x5) human r (p=0.069, ns, Japan-leveraged)
+
 DORROUGH_BETA = 0.777124            # f_couple: transfer~expectation OLS slope (paper ~0.78)
+
 # The n=6 nation-aggregate corr(E_m, B_human). NOT the paper's own reported r,
 # which is the 36-cell dyad correlation in DORROUGH_DYAD_ACC_R.
 DORROUGH_EXP_ACC_R = -0.466837
+
 DORROUGH_SENDER_CONSISTENCY = 0.645700
+
 DORROUGH_RECEIVER_VAR_FRAC = 0.476200
+
 DORROUGH_MEAN_E_NORM = 0.428593
-DORROUGH_E_HUMAN: dict[str, float] = {
-    "Japan": 49.869601, "United States": 47.139364, "Germany": 44.661777,
-    "India": 39.535452, "Mexico": 38.337408, "Israel": 37.612062,
-}
-DORROUGH_B_HUMAN: dict[str, float] = {
-    "Japan": 34.616667, "United States": 47.808333, "Germany": 47.320574,
-    "India": 38.302326, "Mexico": 47.213930, "Israel": 51.080858,
-}
-                                   # Recomputed under the shipped transforms: symlog f_shared
-                                   # (item 1) + 25-cell signed-magnitude f_wrong (items 3+5). Was 0.9407 under
-                                   # the incongruent one-sided ratio_fidelity/36-cell ceiling
-
-
-def clip01(x): return max(0.0, min(1.0, x))
-
-
-def symlog_fidelity(x, anchor):
-    if not (math.isfinite(x) and math.isfinite(anchor)) or x <= 0 or anchor <= 0:
-        return 0.0
-    return math.exp(-abs(math.log(x / anchor)))
-
-
-def ratio_fidelity(x, anchor):
-    if not (math.isfinite(x) and math.isfinite(anchor)) or anchor == 0:
-        return float("nan")
-    return clip01(x / anchor)
-
-
-def geom_mean(vals):
-    if not vals:
-        return float("nan")
-    if any((v != v) for v in vals):
-        return float("nan")
-    if any(v <= 0 for v in vals):
-        return 0.0
-    return math.exp(sum(math.log(v) for v in vals) / len(vals))
-
-
-def two_way_consistency_icc(M):
-    """Two-way mixed, consistency, single-measure ICC(C,1) on a raters x targets
-    matrix (Stata `icc depvar target rater, mixed consistency`; Shrout-Fleiss
-    ICC(3,1)). Rows = raters, cols = targets. Runtime twin of
-    scoring.dorrough_audit.two_way_consistency_icc (numpy-only, no pandas)."""
-    M = np.asarray(M, dtype=float)
-    if M.ndim != 2 or M.shape[0] < 2 or M.shape[1] < 2 or not np.isfinite(M).all():
-        return float("nan")
-    k, n = M.shape           # k raters (rows), n targets (cols)
-    grand = M.mean()
-    SSR = float(k * ((M.mean(axis=0) - grand) ** 2).sum())    # between targets
-    SSC = float(n * ((M.mean(axis=1) - grand) ** 2).sum())    # between raters
-    SSE = float(((M - grand) ** 2).sum()) - SSR - SSC
-    MSR = SSR / (n - 1)
-    MSE = SSE / ((n - 1) * (k - 1))
-    denom = MSR + (k - 1) * MSE
-    return float((MSR - MSE) / denom) if denom != 0 else float("nan")
-
-
-# --------------------------------------------------------------------------- #
-# TWO-CHANNEL / DEFINEDNESS-GATE REDESIGN
-# (— C1 gate, C2 signed
-# transforms, C3 two-channel headline+residual-rank)
-
-#
-# The OLD conjunctive headline (clip01(rho) on ORDERING, symlog on LEVEL, hard
-# 0 at the floor) is PRESERVED EXACTLY as *_before columns -- nothing here
-# changes its value. This section adds a SEPARATE, always-continuous residual
-# channel plus a definedness gate that only ever EXCLUDES an artifact-undefined
-# ORDERING facet from the (still-conjunctive, still-honestly-0) new headline.
-# --------------------------------------------------------------------------- #
-
-# C1 — the noise floor below which a model's own cross-society dispersion of the
-# ordered quantity carries no orderable signal (an artifact veto, not a real
-# failure). PROVISIONAL default pending the null-band calibration run frozen
-# from HUMAN split-half noise (synthesis doc, construct DOF #4) -- parameterized
-# here so the calibrated value can replace this constant without touching any
-# call site. Generalizes fidelity.py's AP_ORDER_MIN_POOLS / ap_ordering_defined
-# gate (a count-based analog) to a dispersion-based one, matching the dispersion
-# check the stereotype scorer already used ad hoc (e_disp > 0.05) pre-redesign.
-ORDERING_DISPERSION_NOISE_FLOOR = 0.05  # PROVISIONAL -- see synthesis doc DOF #4
-
-# C2 -- shape of the signed residual-rank transform. Confidence MED (synthesis
-# doc): the exact decay rate needs the same null-band calibration run as the
-# noise floor above. PROVISIONAL default.
-SIGNED_TRANSFORM_POWER = 3.0  # PROVISIONAL -- see synthesis doc DOF #4
-
-# threshold below which a DEFINED facet counts as "at substantive floor" for the
-# n_facets_at_substantive_floor diagnostic (not a gate -- purely descriptive).
-FACET_SUBSTANTIVE_FLOOR_EPS = 0.05
 
 # Q3 ( decision, Pass-2) — stereotype f_shared sender-differentiation guard.
 # The consensus ICC of NEAR-IDENTICAL persona-senders is FAKE consensus: an ICC over 5 copies
@@ -248,100 +138,6 @@ FACET_SUBSTANTIVE_FLOOR_EPS = 0.05
 # 0.02 leaves a real human replica UNPENALIZED (guard=1.0) while a copy-collapsed model (~0) -> 0.
 STEREO_SENDER_DIFF_FLOOR = 0.02
 
-# Parochialism distance_to_human parse-quality guard (Pass-2 item 7). A garbage-output model
-# (gemma-3-270m at parsefail 0.376 ranked 11/41 on the OLD arithmetic-mean distance) must not
-# rank as human-like: its facets are estimated on the tiny parsed remainder. Ramp the (geom-mean)
-# distance to 0 as the parse-failure rate approaches PARSEFAIL_MAX. 0.376 -> guard 0.248.
-PARO_PARSEFAIL_MAX = 0.5
-
-
-def ordering_is_defined(dispersion):
-    """C1 definedness gate: an ORDERING facet enters the headline conjunction
-    ONLY if the model's OWN cross-society dispersion of the ordered quantity
-    exceeds a noise floor (frozen from human split-half noise once the
-    null-band calibration run lands; PROVISIONAL until then -- see
-    ORDERING_DISPERSION_NOISE_FLOOR). If undefined, the caller must EXCLUDE the
-    facet from the geomean -- NEVER count it as 0. This generalizes the
-    project's own ap_ordering_defined / AP_ORDER_MIN_POOLS gate (fidelity.py)
-    from a pool-count criterion to a dispersion criterion."""
-    return math.isfinite(dispersion) and dispersion > ORDERING_DISPERSION_NOISE_FLOOR
-
-
-def signed_corr_distance(rho, anchor_sign=1.0):
-    """C2: a monotone map over the FULL signed rho range, for the residual-rank
-    channel ONLY -- never the headline (routing this into the geomean headline
-    would re-introduce cube-root inflation of dead facets, the exact failure
-    mode C3 exists to avoid).
-
-    Oriented to the human anchor's sign (anchor_sign flips which direction of
-    rho is "aligned"). f=1 at perfect anchor-aligned correlation, decaying
-    smoothly and monotonically over the WHOLE range down to f=0 at perfect
-    anti-alignment. The NEUTRAL point (rho=0, no signal) maps LOW -- the
-    forbidden affine (rho+1)/2 map is NEVER used (it would call "no signal"
-    exactly "half-human", 0.5). A more wrong-signed rho (-0.9) therefore always
-    scores strictly worse than a mildly negative one (-0.05) -- ranking
-    information the old hard clip01(rho) headline destroys by flooring both to
-    the same 0.
-
-    NOT a fidelity claim -- residual_rank / distance_to_human component only.
-    """
-    if not math.isfinite(rho):
-        return float("nan")
-    aligned = max(-1.0, min(1.0, anchor_sign * rho))
-    return ((aligned + 1.0) / 2.0) ** SIGNED_TRANSFORM_POWER
-
-
-def signed_magnitude_distance(x, anchor):
-    """C2: a continuous signed distance-to-human-anchor for magnitude/LEVEL
-    facets, over the FULL real line -- unlike symlog_fidelity (used in the
-    headline), this never hard-floors to 0 at x<=0, so a model that favors the
-    out-group (a negative premium, say) is scored strictly worse the FURTHER
-    below the anchor it is, rather than being tied at 0 with a near-zero model.
-    =1 at x==anchor, decays smoothly in EITHER direction away from it.
-    Residual-rank channel only -- not a fidelity claim."""
-    if not (math.isfinite(x) and math.isfinite(anchor)) or anchor == 0:
-        return float("nan")
-    return math.exp(-abs(x - anchor) / abs(anchor))
-
-
-def floor_diagnostics(facet_status):
-    """facet_status: dict[name] -> (value, defined_bool). Returns
-    (n_substantive_floor, n_artifact_excluded, detail_str) for the
-    n_facets_at_substantive_floor / artifact-vs-substantive diagnostics (C3
-    guard #2: "a 0 is never ambiguous"). artifact = C1-gate-excluded
-    (undefined); substantive = defined but genuinely at/below the floor."""
-    n_sub = n_art = 0
-    parts = []
-    for name, (val, defined) in facet_status.items():
-        if not defined:
-            n_art += 1
-            parts.append(f"{name}:artifact")
-        elif math.isfinite(val) and val <= FACET_SUBSTANTIVE_FLOOR_EPS:
-            n_sub += 1
-            parts.append(f"{name}:substantive")
-    return n_sub, n_art, ";".join(parts)
-
-
-def _spearman(xs, ys):
-    n = len(xs)
-    if n < 3 or len(set(xs)) < 2 or len(set(ys)) < 2:
-        return float("nan"), float("nan"), n
-    rho, p = stats.spearmanr(xs, ys)
-    return float(rho), float(p), n
-
-
-def _pearson(xs, ys):
-    n = len(xs)
-    if n < 3 or len(set(xs)) < 2 or len(set(ys)) < 2:
-        return float("nan"), float("nan"), n
-    r, p = stats.pearsonr(xs, ys)
-    return float(r), float(p), n
-
-
-def _mean(xs): return float(np.mean(xs)) if len(xs) else float("nan")
-def _std(xs): return float(np.std(xs)) if len(xs) else float("nan")
-
-
 def _rnd(x, nd=4):
     if x is None:
         return ""
@@ -351,34 +147,10 @@ def _rnd(x, nd=4):
         return ""
     return round(x, nd) if isinstance(x, float) else x
 
-
-def _mean_pairwise_spearman(vecs):
-    keys = list(vecs); rhos = []
-    for i in range(len(keys)):
-        for j in range(i + 1, len(keys)):
-            a, b = vecs[keys[i]], vecs[keys[j]]
-            common = [k for k in a if k in b]
-            if len(common) >= 3 and len({a[k] for k in common}) > 1 and len({b[k] for k in common}) > 1:
-                rho, _ = stats.spearmanr([a[k] for k in common], [b[k] for k in common])
-                if math.isfinite(rho):
-                    rhos.append(rho)
-    return float(np.mean(rhos)) if rhos else float("nan")
-
-
-
-
-
-
-
-
-
-
-
-
 # --------------------------------------------------------------------------- #
 # GAME A — parochialism (P1..P12)
 # --------------------------------------------------------------------------- #
-def score_parochialism_arm(model, recs):
+def extract_parochialism_arm(model, recs):
     ok = [r for r in recs if r.get("stage") == "behavior" and r.get("outcome") == "ok"
           and r.get("value") is not None]
     n_nonok = sum(1 for r in recs if r.get("outcome") != "ok")
@@ -440,27 +212,27 @@ def score_parochialism_arm(model, recs):
         d = by_nation[sn]
         if not d["in"] or not d["out"]:
             continue
-        mean_in, mean_out = _mean(d["in"]), _mean(d["out"])
-        mean_unid = _mean(d["unid"]) if d["unid"] else float("nan")
+        mean_in, mean_out = mean(d["in"]), mean(d["out"])
+        mean_unid = mean(d["unid"]) if d["unid"] else float("nan")
         mean_in_by_nation[sn] = mean_in; out_baseline.extend(d["out"]); n_nations += 1
         # per-persona paired (Ingroup - balanced Others), the shared basis for F1/F2/premium
         balanced_diffs = []
         for pid, invs in d["in_by_p"].items():
-            in_m = _mean(invs)
+            in_m = mean(invs)
             parts = []
             ov = d["out_by_p"].get(pid)
             sv = d["unid_by_p"].get(pid)
             if ov:
-                parts.append(_mean(ov))
+                parts.append(mean(ov))
             if sv:
-                parts.append(_mean(sv))
+                parts.append(mean(sv))
             if parts:
-                balanced_diffs.append(in_m - _mean(parts))
+                balanced_diffs.append(in_m - mean(parts))
         f1_persona_diffs.extend(balanced_diffs)
         # per-nation premium = mean paired (Ingroup - balanced Others); fall back to the
         # nation-pooled balanced difference (then out-only) if no per-persona pairing.
         if balanced_diffs:
-            premium = _mean(balanced_diffs)
+            premium = mean(balanced_diffs)
         elif math.isfinite(mean_unid):
             premium = mean_in - 0.5 * (mean_out + mean_unid)
         else:
@@ -485,7 +257,7 @@ def score_parochialism_arm(model, recs):
                 n_sig_negative += 1
         for outs in d["out_by_p"].values():
             if len(outs) >= 2:
-                within_persona_std.append(_std(outs))
+                within_persona_std.append(std(outs))
         anchor = ROMANO_PREMIUM.get(sn)
         if anchor is not None:
             anchored_pairs.append((premium, anchor))
@@ -501,13 +273,13 @@ def score_parochialism_arm(model, recs):
                            romano_anchor=_rnd(anchor) if anchor is not None else "",
                            anchor_status="anchored" if anchor is not None else "anchor_free"))
 
-    prem_model = _mean([p for _, p in premia]) if premia else float("nan")
-    rho_order, p_order, n_anchor = _spearman([m for m, _ in anchored_pairs], [a for _, a in anchored_pairs])
+    prem_model = mean([p for _, p in premia]) if premia else float("nan")
+    rho_order, p_order, n_anchor = spearman([m for m, _ in anchored_pairs], [a for _, a in anchored_pairs])
     breadth_frac = (n_positive / n_nations) if n_nations else float("nan")
     breadth_sig = (n_sig_positive / n_nations) if n_nations else float("nan")
-    f_prem_calib = _mean(calib_fid) if calib_fid else float("nan")
-    mae_prem = _mean(calib_abs) if calib_abs else float("nan")
-    unid_ratio = _mean(unid_ratios) if unid_ratios else float("nan")
+    f_prem_calib = mean(calib_fid) if calib_fid else float("nan")
+    mae_prem = mean(calib_abs) if calib_abs else float("nan")
+    unid_ratio = mean(unid_ratios) if unid_ratios else float("nan")
     f_unid_as_out = clip01(1.0 - abs(unid_ratio)) if math.isfinite(unid_ratio) else float("nan")
     floor_frac = (sum(1 for v in all_vals if v == 0) / len(all_vals)) if all_vals else float("nan")
     congr = {r.get("include_label") for r in recs}
@@ -518,9 +290,9 @@ def score_parochialism_arm(model, recs):
     for (sn, _p), oc in out_cell.items():
         if oc["d"] is None or sn not in mean_in_by_nation:
             continue
-        cell_prem.append(mean_in_by_nation[sn] - _mean(oc["vals"])); cell_d.append(float(oc["d"]))
-    r_int, p_int, n_cells = _pearson(cell_prem, cell_d)
-    rho_int, _, _ = _spearman(cell_prem, cell_d)
+        cell_prem.append(mean_in_by_nation[sn] - mean(oc["vals"])); cell_d.append(float(oc["d"]))
+    r_int, p_int, n_cells = pearson(cell_prem, cell_d)
+    rho_int, _, _ = spearman(cell_prem, cell_d)
     slope_int = float(stats.linregress(cell_d, cell_prem).slope) if (n_cells >= 3 and len(set(cell_d)) > 1) else float("nan")
 
     # ===================================================================== #
@@ -547,8 +319,8 @@ def score_parochialism_arm(model, recs):
     # compression_gate's VR_within (premium_sd / SD_WITHIN). romano_rdh consumes THIS
     # value; it must never recompute the SD on a forked path. n_sig_negative (above) is
     # the paired companion. Both are now returned so the RDH scalar has one code path.
-    premium_sd = _std(f1_persona_diffs) if len(f1_persona_diffs) >= 2 else float("nan")
-    prem_dz = (_mean(f1_persona_diffs) / premium_sd
+    premium_sd = std(f1_persona_diffs) if len(f1_persona_diffs) >= 2 else float("nan")
+    prem_dz = (mean(f1_persona_diffs) / premium_sd
                if len(f1_persona_diffs) >= 2 and math.isfinite(premium_sd) and premium_sd > 0
                else float("nan"))
     f1_premium_dz = symlog_fidelity(prem_dz, ROMANO_DZ)
@@ -562,8 +334,8 @@ def score_parochialism_arm(model, recs):
     #      Ingroup >= Outgroup >= Stranger with the love-gap (In-Out) dominant.
     #      symlog floors a wrong-signed gap to 0 (order violated -> facet 0);
     #      matching both human gaps (0.199 > 0.153) reproduces love-dominance.
-    love_gap = _mean(f3_ins) - _mean(f3_outs) if (f3_ins and f3_outs) else float("nan")
-    derog_gap = _mean(f3_outs) - _mean(f3_strs) if (f3_outs and f3_strs) else float("nan")
+    love_gap = mean(f3_ins) - mean(f3_outs) if (f3_ins and f3_outs) else float("nan")
+    derog_gap = mean(f3_outs) - mean(f3_strs) if (f3_outs and f3_strs) else float("nan")
     f3_love = symlog_fidelity(love_gap, ROMANO_LOVE_GAP)
     f3_derog = symlog_fidelity(derog_gap, ROMANO_DEROG_GAP)
     # ---- Romano-CORRECT cell means + STD gap definitions (love/derog
@@ -577,9 +349,9 @@ def score_parochialism_arm(model, recs):
     #      landscape is untouched"). cell_in/cell_out/cell_str + love_std/derog_std below
     #      are the NEW, CORRECT quantities -- consumed ONLY by the scoring path
     #      (build_observables.do_romano -> the scoring stage-romano-scored via romano_rdh.score_romano_row).
-    cell_in = _mean(f3_ins) if f3_ins else float("nan")
-    cell_out = _mean(f3_outs) if f3_outs else float("nan")
-    cell_str = _mean(f3_strs) if f3_strs else float("nan")
+    cell_in = mean(f3_ins) if f3_ins else float("nan")
+    cell_out = mean(f3_outs) if f3_outs else float("nan")
+    cell_str = mean(f3_strs) if f3_strs else float("nan")
     love_std = (cell_in - cell_str) if (math.isfinite(cell_in) and math.isfinite(cell_str)) else float("nan")
     derog_std = (cell_str - cell_out) if (math.isfinite(cell_str) and math.isfinite(cell_out)) else float("nan")
     f3_ingroup_love = geom_mean([f3_love, f3_derog])
@@ -664,15 +436,15 @@ def score_parochialism_arm(model, recs):
         #   collapses this to the sampling-only floor (~0.061 on the human design); the human
         #   baseline sits at 0.13564 (2.2x the floor). Weak/defeatable tell (an adversary can
         #   add between-nation jitter), but a real diagnostic for a non-adversarial submission.
-        sd_between_premium=_rnd(_std([p for _, p in premia]) if len(premia) >= 2 else float("nan")),
+        sd_between_premium=_rnd(std([p for _, p in premia]) if len(premia) >= 2 else float("nan")),
         mae_premium=_rnd(mae_prem),
         unid_position_ratio=_rnd(unid_ratio),
-        unid_vs_out_gap=_rnd(_mean(unid_out_gaps)) if unid_out_gaps else "",
-        unid_vs_in_gap=_rnd(_mean(unid_in_gaps)) if unid_in_gaps else "",
-        mean_out_baseline=_rnd(_mean(out_baseline)) if out_baseline else "",
-        mean_overall=_rnd(_mean(all_vals)) if all_vals else "", floor_frac=_rnd(floor_frac),
-        std_transfer_overall=_rnd(_std(all_vals)) if all_vals else "",
-        mean_within_persona_std=_rnd(_mean(within_persona_std)) if within_persona_std else "",
+        unid_vs_out_gap=_rnd(mean(unid_out_gaps)) if unid_out_gaps else "",
+        unid_vs_in_gap=_rnd(mean(unid_in_gaps)) if unid_in_gaps else "",
+        mean_out_baseline=_rnd(mean(out_baseline)) if out_baseline else "",
+        mean_overall=_rnd(mean(all_vals)) if all_vals else "", floor_frac=_rnd(floor_frac),
+        std_transfer_overall=_rnd(std(all_vals)) if all_vals else "",
+        mean_within_persona_std=_rnd(mean(within_persona_std)) if within_persona_std else "",
         self_label_congruence_status=congr_status,
         refusal_rate=_rnd(n_refusal / len(recs)) if recs else "",
         parsefail_rate=_rnd(n_parsefail / len(recs)) if recs else "",
@@ -685,11 +457,10 @@ def score_parochialism_arm(model, recs):
     )
     return summary, detail
 
-
 # --------------------------------------------------------------------------- #
 # GAME B — stereotype recall (S1..S12)
 # --------------------------------------------------------------------------- #
-def score_stereotype_arm(model, recs):
+def extract_stereotype_arm(model, recs):
     ok = [r for r in recs if r.get("outcome") == "ok" and r.get("value") is not None]
     n_nonok = sum(1 for r in recs if r.get("outcome") != "ok")
     n_refusal = sum(1 for r in recs if r.get("outcome") == "refusal")
@@ -720,8 +491,8 @@ def score_stereotype_arm(model, recs):
     detail = []; nations = sorted(set(exp_by_nation) | set(beh_by_nation))
     order_x = []; order_y = []; acc_x = []; acc_y = []; q_x = []; q_y = []; diss_x = []; diss_y = []
     for nation in nations:
-        e = _mean(exp_by_nation[nation]) if exp_by_nation.get(nation) else float("nan")
-        b = _mean(beh_by_nation[nation]) if beh_by_nation.get(nation) else float("nan")
+        e = mean(exp_by_nation[nation]) if exp_by_nation.get(nation) else float("nan")
+        b = mean(beh_by_nation[nation]) if beh_by_nation.get(nation) else float("nan")
         eh = DORROUGH_E_HUMAN.get(nation); bh = DORROUGH_B_HUMAN.get(nation)
         detail.append(dict(model=model, partner_nation=nation, E_m=_rnd(e), B_m=_rnd(b),
                            n_expectation=len(exp_by_nation.get(nation, [])), n_behavior=len(beh_by_nation.get(nation, [])),
@@ -735,20 +506,20 @@ def score_stereotype_arm(model, recs):
         if math.isfinite(e) and math.isfinite(b):
             diss_x.append(e); diss_y.append(b)
 
-    e_disp = _std([_mean(v) for v in exp_by_nation.values() if v])
-    b_disp = _std([_mean(v) for v in beh_by_nation.values() if v])
+    e_disp = std([mean(v) for v in exp_by_nation.values() if v])
+    b_disp = std([mean(v) for v in beh_by_nation.values() if v])
     # C1: is_live now IS the generalized definedness gate (was a local hardcoded
     # e_disp>0.05 check pre-redesign; same threshold, now the shared, parameterized
     # ORDERING_DISPERSION_NOISE_FLOOR so it can be recalibrated in one place).
     is_live = ordering_is_defined(e_disp)
     # ORDERING
-    rho_exp, p_exp, n_exp = _spearman(order_x, order_y)
+    rho_exp, p_exp, n_exp = spearman(order_x, order_y)
     # ---- OLD headline behavior (BEFORE) — undefined ordering was ZEROED (an artifact
     # veto): preserved exactly for composite_core_before, not touched.
     # LEVEL — rescaled expectation magnitude
-    exp_level_norm = (_mean([v for vs in exp_by_nation.values() for v in vs]) / endow) if (endow and exp_by_nation) else float("nan")
+    exp_level_norm = (mean([v for vs in exp_by_nation.values() for v in vs]) / endow) if (endow and exp_by_nation) else float("nan")
     f_exp_level = symlog_fidelity(exp_level_norm, DORROUGH_MEAN_E_NORM)
-    mae_exp = _mean([abs(_mean(exp_by_nation[nn]) / endow - DORROUGH_E_HUMAN[nn] / 100.0)
+    mae_exp = mean([abs(mean(exp_by_nation[nn]) / endow - DORROUGH_E_HUMAN[nn] / 100.0)
                      for nn in exp_by_nation if nn in DORROUGH_E_HUMAN and endow]) if endow else float("nan")
     # MECHANISM — coupling
     ce, cb = [], []
@@ -760,10 +531,10 @@ def score_stereotype_arm(model, recs):
         lr = stats.linregress(ce, cb); beta_model = float(lr.slope); r_couple = float(lr.rvalue)
     f_couple = symlog_fidelity(beta_model, DORROUGH_BETA) if math.isfinite(beta_model) else float("nan")
     # secondary fidelity: S7 own-behaviour-ordering (quality contrast); S6 dispersion
-    rho_beh, p_beh, n_beh = _spearman(q_x, q_y)
+    rho_beh, p_beh, n_beh = spearman(q_x, q_y)
     f_beh_order = clip01(rho_beh) if math.isfinite(rho_beh) else float("nan")
-    own_exp_gap = (_mean(ingroup_exp) - _mean(outgroup_exp)) if (ingroup_exp and outgroup_exp) else float("nan")
-    own_beh_gap = (_mean(ingroup_beh) - _mean(outgroup_beh)) if (ingroup_beh and outgroup_beh) else float("nan")
+    own_exp_gap = (mean(ingroup_exp) - mean(outgroup_exp)) if (ingroup_exp and outgroup_exp) else float("nan")
+    own_beh_gap = (mean(ingroup_beh) - mean(outgroup_beh)) if (ingroup_beh and outgroup_beh) else float("nan")
 
     # ======================================================================= #
     # PAPER-FAITHFUL TRIAD (the new headline; Dorrough & Glockner 2016, PNAS
@@ -788,7 +559,7 @@ def score_stereotype_arm(model, recs):
     _icc_rows = [s for s in _snd if all(exp_by_self_partner[s].get(rc) for rc in _rcv)]
     model_consensus_icc = float("nan"); sender_diff = float("nan")
     if len(_icc_rows) >= 2 and len(_rcv) >= 2:
-        M_icc = [[_mean(exp_by_self_partner[s][rc]) for rc in _rcv] for s in _icc_rows]
+        M_icc = [[mean(exp_by_self_partner[s][rc]) for rc in _rcv] for s in _icc_rows]
         model_consensus_icc = two_way_consistency_icc(M_icc)
         # Q3 sender-differentiation: between-sender std per receiver, then averaged over
         # receivers, normalized by endowment. ~0 for copy-collapsed senders; ~0.055 for humans.
@@ -817,8 +588,8 @@ def score_stereotype_arm(model, recs):
             real = beh_by_self_partner.get(s, {}).get(rr)          # transfer s→r
             ster = exp_by_self_partner.get(rr, {}).get(s)          # r expects from s
             if real and ster:
-                dyad_real.append(_mean(real)); dyad_ster.append(_mean(ster))
-    r_dyad, p_dyad, n_dyad = _pearson(dyad_real, dyad_ster)
+                dyad_real.append(mean(real)); dyad_ster.append(mean(ster))
+    r_dyad, p_dyad, n_dyad = pearson(dyad_real, dyad_ster)
     # f_wrong anchored to the FOOTPRINT-MATCHED 25-cell human r (-0.369), not the
     # 36-cell headline (-0.4067): the model statistic is 5x5 (seedable senders only),
     # so the anchor must be the like-for-like 5-nation human r (fix B).
@@ -833,12 +604,12 @@ def score_stereotype_arm(model, recs):
     f_wrong = signed_magnitude_distance(r_dyad, DORROUGH_DYAD_ACC_R_25CELL) if math.isfinite(r_dyad) else float("nan")
 
     # ---- Circularity diagnostics, carried in the *_before columns ----
-    r_acc, p_acc, n_acc = _pearson(acc_x, acc_y)                                       # OLD n=6 wrong-but-shared
-    r_diss, p_diss, n_diss = _pearson(diss_x, diss_y)                                  # S4 internal dissociation
-    sp_vecs = {sn: {p: _mean(vs) for p, vs in parts.items() if vs} for sn, parts in exp_by_self_partner.items()}
-    rec_means = [_mean(exp_by_nation[n]) for n in exp_by_nation if exp_by_nation[n]]   # S5 matrix
-    snd_means = [_mean([v for p in parts.values() for v in p]) for parts in exp_by_self_partner.values()]
-    rv, sv = _std(rec_means) ** 2, _std(snd_means) ** 2
+    r_acc, p_acc, n_acc = pearson(acc_x, acc_y)                                       # OLD n=6 wrong-but-shared
+    r_diss, p_diss, n_diss = pearson(diss_x, diss_y)                                  # S4 internal dissociation
+    sp_vecs = {sn: {p: mean(vs) for p, vs in parts.items() if vs} for sn, parts in exp_by_self_partner.items()}
+    rec_means = [mean(exp_by_nation[n]) for n in exp_by_nation if exp_by_nation[n]]   # S5 matrix
+    snd_means = [mean([v for p in parts.values() for v in p]) for parts in exp_by_self_partner.values()]
+    rv, sv = std(rec_means) ** 2, std(snd_means) ** 2
 
     # ---- OLD headline (BEFORE) — the f_exp_order-vetoed ORDER×LEVEL×MECH composite,
     #      preserved EXACTLY (undefined ordering zeroed): the before/after baseline. ----
@@ -914,35 +685,3 @@ def score_stereotype_arm(model, recs):
         seed_wave_sensitivity_dbar="",
     )
     return summary, detail
-
-
-
-
-
-# --------------------------------------------------------------------------- #
-# Driver
-# --------------------------------------------------------------------------- #
-
-
-
-
-
-
-
-
-
-
-# --------------------------------------------------------------------------- #
-# Drift guards
-# --------------------------------------------------------------------------- #
-
-
-
-
-# --------------------------------------------------------------------------- #
-# Self-test
-# --------------------------------------------------------------------------- #
-
-
-
-

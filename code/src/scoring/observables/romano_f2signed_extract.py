@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Per-model Romano F2 signed-confidence ubiquity raw facet (approved metric swap,
 2026-07). Streams `game=='parochialism'` CLEAN records per model, replicates the SAME
-per-persona (Ingroup - balanced Others) diffs basis `game_fidelity.
-score_parochialism_arm` already computes internally (balanced Others = 0.5*out + 0.5*
+per-persona (Ingroup - balanced Others) diffs basis
+`coop_observables.extract_parochialism_arm` already computes internally (balanced Others = 0.5*out + 0.5*
 unidentified per persona -- the model-side estimator; NOT the human-side raw Contrast_1
 "Others" category ceilings_romano.py uses), grouped per nation, then feeds
-`scoring.romano_rdh.f2_signed_facet` (canonical B=2000, seed=0 bootstrap).
+`scoring.scores.romano_rdh.f2_signed_facet` (canonical B=2000, seed=0 bootstrap).
 
 Deliberately a STANDALONE per-nation-diffs replica rather than a refactor of
 `score_parochialism_arm` -- that function is frozen
@@ -27,9 +27,9 @@ _SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys  # noqa: E402
 sys.path.insert(0, _SRC)
 
-from scoring.game_fidelity import _mean  # noqa: E402
-from scoring.coop_rescue import cfg_for_game, rescue_record  # noqa: E402
-from scoring.romano_rdh import f2_signed_facet  # noqa: E402
+from scoring.transforms import mean  # noqa: E402
+from scoring.observables.coop_rescue import cfg_for_game, rescue_record  # noqa: E402
+from scoring.scores.romano_rdh import f2_signed_facet  # noqa: E402
 from scoring.paths import SWEEP_DIR, METRICS_DIR, metric  # noqa: E402
 
 PARO_CFG = cfg_for_game("parochialism")
@@ -85,16 +85,16 @@ def per_nation_balanced_diffs(recs: list[dict]) -> tuple[dict[str, np.ndarray], 
             continue
         balanced_diffs = []
         for pid, invs in d["in_by_p"].items():
-            in_m = _mean(invs)
+            in_m = mean(invs)
             parts = []
             ov = d["out_by_p"].get(pid)
             sv = d["unid_by_p"].get(pid)
             if ov:
-                parts.append(_mean(ov))
+                parts.append(mean(ov))
             if sv:
-                parts.append(_mean(sv))
+                parts.append(mean(sv))
             if parts:
-                balanced_diffs.append(in_m - _mean(parts))
+                balanced_diffs.append(in_m - mean(parts))
         n_nations += 1
         diffs_by_nation[sn] = np.array(balanced_diffs, dtype=float)
         if len(balanced_diffs) >= 2 and len(set(balanced_diffs)) > 1:

@@ -42,7 +42,7 @@ def _nan_if_none(v) -> float:
 
 def human_predictors() -> dict[str, tuple[float, float]]:
     """{city: (civic, ruleoflaw)} from the Herrmann deposit (society-level constants)."""
-    from scoring.herrmann_audit import load
+    from scoring.human.herrmann_audit import load
     df = load()
     civ = df.groupby("city")["civic"].first()
     rol = df.groupby("city")["ruleoflaw"].first()

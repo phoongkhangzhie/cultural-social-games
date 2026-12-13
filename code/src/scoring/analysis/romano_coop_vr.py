@@ -18,12 +18,10 @@ import sys
 
 import numpy as np
 
-_SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, _SRC)
-from scoring import romano_audit as R  # noqa: E402
+from scoring.human import romano_audit as R
+from scoring.paths import METRICS_DIR, REPO
 
-REPO = os.path.dirname(os.path.dirname(_SRC))
-RUNS = os.path.join(REPO, "results", "sweep-seed0-CLEAN")
+RUNS = os.environ.get("CSB_SWEEP_DIR") or os.path.join(str(REPO), "results", "sweep-seed0-CLEAN")
 VR_CSV = os.path.join(str(METRICS_DIR), "within-group-variance-VR.csv")
 
 ALIAS = {"Great Britain": "United Kingdom", "Hong Kong SAR": "Hong Kong", "Taiwan ROC": "Taiwan"}

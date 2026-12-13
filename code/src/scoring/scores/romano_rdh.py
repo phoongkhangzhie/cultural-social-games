@@ -21,7 +21,7 @@ from typing import Mapping, Sequence
 
 import numpy as np
 
-from scoring.game_fidelity import (  # reuse only the anchor-agnostic transforms
+from scoring.transforms import (  # reuse only the anchor-agnostic transforms
     clip01, symlog_fidelity, geom_mean, signed_magnitude_distance,
 )
 
@@ -386,7 +386,7 @@ def score_romano_row(
 
     # RE-ANCHORED : NO /CEIL_F1 or /CEIL_F3SOFT divisor -- `symlog_fidelity`
     # and `f3_love_soft` already peak at exactly 1 ONLY at an exact anchor match and are
-    # already bounded in (0,1] (see game_fidelity.symlog_fidelity /
+    # already bounded in (0,1] (see transforms.symlog_fidelity /
     # signed_magnitude_distance), so f1c/f3c are the facets themselves; clip01 wraps them
     # defensively (belt-and-suspenders -- never actually clips a value produced by these
     # two functions, both provably <=1).

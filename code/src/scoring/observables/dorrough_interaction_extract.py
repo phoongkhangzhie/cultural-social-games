@@ -18,7 +18,7 @@ records per model, building:
     (not model split A vs split B).
   - `r_dyad`: the sender-major/receiver-major TRANSPOSED dyad-accuracy correlation
     (reality = model transfer s->r; stereotype = r's expectation about receiving
-    from s) -- the SAME construction `game_fidelity.score_stereotype_arm`
+    from s) -- the SAME construction `coop_observables.extract_stereotype_arm`
     uses for its `f_wrong` facet (see that module's docstring). Feeds ONLY the
     report-only `dorrough_score.inverted_stereotype_sign_diagnostic` -- NEVER
     `score_ste`.
@@ -38,8 +38,8 @@ from scipy import stats
 _SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, _SRC)
 
-from scoring.dorrough_score import double_center, interaction_r, DC_HUMAN_FULL  # noqa: E402
-from scoring.ceilings_dorrough import _bootstrap_w  # noqa: E402  -- deliberate reuse,
+from scoring.scores.dorrough_score import double_center, interaction_r, DC_HUMAN_FULL  # noqa: E402
+from scoring.human.ceilings_dorrough import _bootstrap_w  # noqa: E402  -- deliberate reuse,
 from scoring.paths import SWEEP_DIR, METRICS_DIR, metric  # noqa: E402
 # see module docstring: this IS the persona-bootstrap-vs-fixed-anchor construction
 # _bootstrap_w already implements for the CEIL_combined_hardened derivation.
@@ -107,8 +107,9 @@ def model_cell_matrix(sender_vecs: dict) -> np.ndarray:
 def dyad_accuracy_r(records: list[dict]) -> float:
     """Sender-major reality (model transfer s->r) vs receiver-major stereotype (r's
     expectation about receiving from s) dyad correlation -- report-only input to
-    `inverted_stereotype_sign_diagnostic`, mirroring `game_fidelity.
-    score_stereotype_arm`'s f_wrong dyad construction (transposed alignment)."""
+    `inverted_stereotype_sign_diagnostic`, mirroring
+    `coop_observables.extract_stereotype_arm`'s f_wrong dyad construction
+    (transposed alignment)."""
     exp_by_self_partner: dict = defaultdict(lambda: defaultdict(list))
     beh_by_self_partner: dict = defaultdict(lambda: defaultdict(list))
     for r in records:

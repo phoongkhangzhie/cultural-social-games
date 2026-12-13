@@ -48,7 +48,7 @@ def build_herrmann():
     # CSV is used as the `n_valid` coverage-count proxy -- the TRUE outcome-blind per-pool
     # coverage recount (deduct pct_ok>=0.80 gate) is a separate follow-on
     # extraction task, not yet re-run (this port does not re-score the full roster).
-    from scoring.herrmann_hds import score_herrmann_row
+    from scoring.scores.herrmann_hds import score_herrmann_row
 
     modelside = _load_csv(os.path.join(_MRD, "herrmann-observables.csv"))
 
@@ -77,7 +77,7 @@ def build_herrmann():
 
 
 def build_romano():
-    from scoring.romano_rdh import score_romano_row
+    from scoring.scores.romano_rdh import score_romano_row
 
     modelside = _load_csv(os.path.join(_MRD, "romano-observables.csv"))
     # Approved F2 metric swap : continuous signed-confidence ubiquity. Per-model
@@ -152,7 +152,7 @@ def build_romano():
 
 
 def build_dorrough():
-    from scoring.dorrough_score import (
+    from scoring.scores.dorrough_score import (
         score_dorrough_row, score_ste, inverted_stereotype_sign_diagnostic, CEIL_HH,
     )
 

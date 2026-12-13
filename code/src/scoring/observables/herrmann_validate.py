@@ -13,8 +13,8 @@ from typing import Iterable, Mapping, Optional
 import numpy as np
 from scipy.stats import spearmanr
 
-from scoring import herrmann_audit as H
-from .herrmann_rows import to_dyad_rows
+from scoring.human import herrmann_audit as H
+from scoring.observables.herrmann_rows import to_dyad_rows
 
 # Pre-registered gate thresholds, RECOMPUTED on the FROZEN 14 simulated pools
 # (herrmann_audit on the human .dta restricted to those cities; see):

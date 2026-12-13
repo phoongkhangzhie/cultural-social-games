@@ -37,6 +37,27 @@ import time
 
 from scoring.paths import METRICS_DIR, SWEEP_DIR
 
+# Which subpackage each step's module lives in.
+PACKAGE = {
+    'build_observables': 'observables',
+    'romano_f2signed_extract': 'observables',
+    'dorrough_extract': 'observables',
+    'dorrough_interaction_extract': 'observables',
+    'build_scores': 'scores',
+    'random_baseline': 'analysis',
+    'null_defense': 'analysis',
+    'beats_chance': 'analysis',
+    'raw_behavior_mean_variance': 'analysis',
+    'romano_coop_vr': 'analysis',
+    'lnvr_lncvr_tables': 'analysis',
+    'weird_fidelity_gradient': 'analysis',
+    'romano_weird_gradient_permodel': 'analysis',
+    'weird_axis': 'human',
+    'romano_audit': 'human',
+    'dorrough_audit': 'human',
+}
+
+
 STEPS = [
     ("build_observables",            "per-model behaviour, all three games"),
     ("romano_f2signed_extract",      "PCG: breadth of the in-group premium across nations"),
@@ -105,7 +126,7 @@ def main(argv=None) -> int:
             print(f"{name} -- {blurb}", flush=True)
             sys.argv = [name]
             try:
-                runpy.run_module(f"scoring.{name}", run_name="__main__")
+                runpy.run_module(f"scoring.{PACKAGE[name]}.{name}", run_name="__main__")
             except SystemExit as exc:
                 return int(exc.code or 0)
         return 0
@@ -122,7 +143,7 @@ def main(argv=None) -> int:
         print(f"[{i}/{len(steps)}] {name} -- {blurb}", flush=True)
         t0 = time.time()
         sys.argv = [name]
-        runpy.run_module(f"scoring.{name}", run_name="__main__")
+        runpy.run_module(f"scoring.{PACKAGE[name]}.{name}", run_name="__main__")
         print(f"        done in {time.time() - t0:.1f}s\n", flush=True)
     print(f"scoring complete -> {METRICS_DIR}")
     return 0

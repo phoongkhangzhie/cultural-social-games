@@ -19,7 +19,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from scoring.game_fidelity import clip01, symlog_fidelity, geom_mean
+from scoring.transforms import clip01, symlog_fidelity, geom_mean
 
 # ---- Human anchors ---- #
 F_SHARED_ICC_H = 0.719338        # 5-rater ICC (drop Israel-as-sender)
@@ -298,7 +298,7 @@ def score_ste(core_hardened: float, r_int: float, w: float, *,
 # GATEABILITY (n=6 nation-level sign, ~50% by chance, no bootstrap certification
 # possible) and is binary, not graded -- "Stays a report-only sign-gate." Exposes
 # whether the model's dyad-accuracy correlation (reality vs stereotype,
-# game_fidelity.DORROUGH_DYAD_ACC_R_25CELL) carries the SAME sign as the human
+# coop_observables.DORROUGH_DYAD_ACC_R_25CELL) carries the SAME sign as the human
 # anchor (negative -- humans systematically expect/misremember WRONG, not merely
 # inaccurately). "Inverted" here means "matches the human's inverted/backwards
 # stereotype direction", not "accurate".

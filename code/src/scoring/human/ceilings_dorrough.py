@@ -18,9 +18,9 @@ import numpy as np
 from scipy import stats
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scoring.game_fidelity import symlog_fidelity, geom_mean, clip01, two_way_consistency_icc
-from scoring import dorrough_audit as D
-from scoring.dorrough_score import (
+from scoring.transforms import symlog_fidelity, geom_mean, clip01, two_way_consistency_icc
+from scoring.human import dorrough_audit as D
+from scoring.scores.dorrough_score import (
     F_SHARED_ICC_H, F_COUPLE_BETA_H, F_DISP_D_H, W_H_EXPECTATION,
     SENDER_DIFF_FLOOR, G_WITHIN_HARD_FLOOR,
     double_center, LAMBDA_INTERACTION, R_INT_FROZEN, R_CRIT_INTERACTION, _INT_VAR_FLOOR,

@@ -72,7 +72,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _SRC = os.path.dirname(_HERE)
 sys.path.insert(0, _SRC)
 
-from scoring import null_defense as nd  # noqa: E402
+from scoring.analysis import null_defense as nd  # noqa: E402
 
 from scoring.paths import METRICS_DIR as _MRD_P
 _MRD = str(_MRD_P)
@@ -126,7 +126,7 @@ def _slim(r: dict) -> dict:
 # The coop grids are the memory hog (422k parochialism records). Herrmann is small
 # (19.5k) so it keeps the denylist _slim; the coop games keep ONLY the fields the redraw
 # + shipped extractors read (verified against null_defense._extract_romano /
-# _romano_persona_cells / _extract_dorrough and scoring.coop_rescue.rescue_record). This
+# _romano_persona_cells / _extract_dorrough and scoring.observables.coop_rescue.rescue_record). This
 # takes struct RSS from ~3.5 G to well under budget. raw_response is intentionally NOT
 # kept: rescue reads it only when outcome != "ok", and every uniform draw is "ok".
 _ROMANO_KEEP = ("game", "self_nation", "persona_id", "partner_identity",

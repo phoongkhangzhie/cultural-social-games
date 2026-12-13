@@ -254,11 +254,11 @@ def romano_outgroup_set(partner_nation: str) -> list[str]:
 
 # Each persona plays 4 replicate in-nation and 4 replicate unidentified trials,
 # matching the human per-respondent footprint. Romano's raw data
-# (`scoring.romano_audit.load_nat_par`) has exactly 4 replicate Ingroup and 4
+# (`scoring.human.romano_audit.load_nat_par`) has exactly 4 replicate Ingroup and 4
 # replicate Stranger trials per subject (`Contrast_1` group sizes 4/8,
 # `Contrast_2` splits the 8 "Others" 4/4 outgroup/stranger), and each subject's
 # per-category value is the mean of those 4 before the within-subject d_z is
-# computed. `game_fidelity.score_parochialism_arm` aggregates over however many
+# computed. `coop_observables.extract_parochialism_arm` aggregates over however many
 # records exist per persona per category.
 #
 # out_nation is not replicated: every partner within the same fixed 8-nation

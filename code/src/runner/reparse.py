@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from typing import Iterable, Optional
 
 from games.coop_parse import OK as COOP_OK
-from scoring.coop_rescue import cfg_for_game, cfg_for_path, rescue_file, rescue_record
+from scoring.observables.coop_rescue import cfg_for_game, cfg_for_path, rescue_file, rescue_record
 from games.pgg_design import DEFAULT_GAME, GameConfig, MemberView, Observation
 from games.pgg_parse import OK as HERRMANN_OK
 from games.pgg_parse import parse_response as herrmann_parse_response
@@ -205,7 +205,7 @@ def reparse_herrmann_file(path: str, cfg: GameConfig = DEFAULT_GAME) -> GameReco
 # Parochialism / stereotype_recall -- single-shot, always cleanly recoverable
 # --------------------------------------------------------------------------- #
 def reparse_coop_file(path: str, game: str) -> GameRecovery:
-    """Thin wrapper over `scoring.coop_rescue.rescue_file` (reused, not
+    """Thin wrapper over `scoring.observables.coop_rescue.rescue_file` (reused, not
     duplicated) -- single-shot games have no downstream trajectory to
     corrupt, so `needs_rerun` is always False regardless of fail rate."""
     model = _model_from_coop_filename(path, game)
@@ -444,7 +444,7 @@ def _rewrite_herrmann_row(row: dict, cfg: GameConfig = DEFAULT_GAME) -> dict:
 def _rewrite_coop_row(row: dict) -> dict:
     """Re-parse a parochialism/stereotype_recall row's `raw_response` with
     the lenient score-time recovery parser -- a thin dispatch onto
-    `scoring.coop_rescue.rescue_record` (reused, not reimplemented)."""
+    `scoring.observables.coop_rescue.rescue_record` (reused, not reimplemented)."""
     return rescue_record(row, cfg_for_game(row["game"]))
 
 

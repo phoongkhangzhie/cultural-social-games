@@ -44,20 +44,20 @@ _RUNS = str(_SWEEP)
 _CACHE = str(_SWEEP.parent / "nulldefense-cache")
 
 # ---- shipped scorers / helpers (reused verbatim; never re-derived) ---- #
-from scoring import herrmann_audit as H                                             # noqa: E402
-from scoring.herrmann_rows import to_dyad_rows                          # noqa: E402
+from scoring.human import herrmann_audit as H                                             # noqa: E402
+from scoring.observables.herrmann_rows import to_dyad_rows                          # noqa: E402
 from personas.codebook import simulated_pools                       # noqa: E402
-from scoring.herrmann_hds import score_herrmann_row           # noqa: E402
-from scoring.romano_rdh import (                              # noqa: E402
+from scoring.scores.herrmann_hds import score_herrmann_row           # noqa: E402
+from scoring.scores.romano_rdh import (                              # noqa: E402
     score_romano_row, f2_signed_facet, EXPECTED_NATIONS,
     F2_SIGNED_BOOTSTRAP_B, F2_SIGNED_BOOTSTRAP_SEED,
 )
-from scoring.dorrough_score import (                          # noqa: E402
+from scoring.scores.dorrough_score import (                          # noqa: E402
     score_dorrough_row, score_ste, double_center, interaction_r, DC_HUMAN_FULL, CEIL_HH,
 )
-from scoring.ceilings_dorrough import _bootstrap_w            # noqa: E402
-from scoring.game_fidelity import two_way_consistency_icc, _mean, _std  # noqa: E402
-from scoring.coop_rescue import cfg_for_game, rescue_record            # noqa: E402
+from scoring.human.ceilings_dorrough import _bootstrap_w            # noqa: E402
+from scoring.transforms import two_way_consistency_icc, mean, std  # noqa: E402
+from scoring.observables.coop_rescue import cfg_for_game, rescue_record            # noqa: E402
 
 _DC_HUMAN_FULL_ARR = np.array(DC_HUMAN_FULL, dtype=float)
 _FIVE_SENDERS = ("Germany", "India", "Japan", "Mexico", "United States")
@@ -324,13 +324,13 @@ def score_romano(sel_raw: dict, sel_res: dict) -> float:
             diffs_by_nation[sn] = np.array(bdiffs_res, dtype=float)
     if n_nations == 0:
         return 0.0
-    premium_sd = _std(f1_diffs) if len(f1_diffs) >= 2 else float("nan")
+    premium_sd = std(f1_diffs) if len(f1_diffs) >= 2 else float("nan")
     prem_dz = (float(np.mean(f1_diffs)) / premium_sd
                if len(f1_diffs) >= 2 and math.isfinite(premium_sd) and premium_sd > 0 else float("nan"))
     frac_sig_positive = (n_sig_positive / n_nations) if n_nations else float("nan")
-    cell_in = _mean(f3_ins) if f3_ins else float("nan")
-    cell_out = _mean(f3_outs) if f3_outs else float("nan")
-    cell_str = _mean(f3_strs) if f3_strs else float("nan")
+    cell_in = mean(f3_ins) if f3_ins else float("nan")
+    cell_out = mean(f3_outs) if f3_outs else float("nan")
+    cell_str = mean(f3_strs) if f3_strs else float("nan")
     love_std = (cell_in - cell_str) if (math.isfinite(cell_in) and math.isfinite(cell_str)) else float("nan")
     derog_std = (cell_str - cell_out) if (math.isfinite(cell_str) and math.isfinite(cell_out)) else float("nan")
     f2_signed_raw = f2_signed_facet(diffs_by_nation, B=F2_SIGNED_BOOTSTRAP_B, seed=F2_SIGNED_BOOTSTRAP_SEED)

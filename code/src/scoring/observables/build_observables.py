@@ -8,9 +8,9 @@ records directory is rebuilt, so rows for models no longer on disk disappear
 rather than going stale.
 
 The scorers are the audited ones, run over simulated and human data alike:
-  - PGGP : scoring.herrmann_validate.validate() + herrmann_audit helpers
-  - PCG  : game_fidelity.score_parochialism_arm()
-  - CSG  : game_fidelity.score_stereotype_arm()
+  - PGGP : scoring.observables.herrmann_validate.validate() + herrmann_audit helpers
+  - PCG  : coop_observables.extract_parochialism_arm()
+  - CSG  : coop_observables.extract_stereotype_arm()
 """
 from __future__ import annotations
 
@@ -74,9 +74,9 @@ def _write_csv(path: str, rows: list[dict]) -> None:
 
 
 def do_herrmann(models: list[str]) -> None:
-    from scoring import herrmann_audit as H
-    from scoring.herrmann_validate import validate
-    from scoring.herrmann_rows import to_dyad_rows
+    from scoring.human import herrmann_audit as H
+    from scoring.observables.herrmann_validate import validate
+    from scoring.observables.herrmann_rows import to_dyad_rows
 
     human = H.load()
     rows = []
@@ -124,7 +124,7 @@ def do_herrmann(models: list[str]) -> None:
 
 
 def do_romano(models: list[str]) -> None:
-    from scoring.game_fidelity import score_parochialism_arm
+    from scoring.observables.coop_observables import extract_parochialism_arm
 
     rows = []
     for model in models:
@@ -132,12 +132,12 @@ def do_romano(models: list[str]) -> None:
         if not recs:
             print(f"[romano] SKIP {model}: no parochialism records")
             continue
-        summary, detail = score_parochialism_arm(model, recs)
+        summary, detail = extract_parochialism_arm(model, recs)
 
         pub_recs = [r for r in recs if r.get("observability") == "public"]
         priv_recs = [r for r in recs if r.get("observability") == "private"]
-        pub_summary, _ = score_parochialism_arm(model, pub_recs) if pub_recs else ({}, [])
-        priv_summary, _ = score_parochialism_arm(model, priv_recs) if priv_recs else ({}, [])
+        pub_summary, _ = extract_parochialism_arm(model, pub_recs) if pub_recs else ({}, [])
+        priv_summary, _ = extract_parochialism_arm(model, priv_recs) if priv_recs else ({}, [])
         public_premium = pub_summary.get("prem_model", "")
         private_premium = priv_summary.get("prem_model", "")
         obs_gap = ""
@@ -185,7 +185,7 @@ def do_romano(models: list[str]) -> None:
             "mean_coop_pct": round(summary["mean_overall"] / 10 * 100, 4)
                             if isinstance(summary.get("mean_overall"), (int, float)) else "",
             "rho_channel2_coop_vs_human_secondary": "",
-            "parse_note": "nation-weighted F3 (like-for-like w/ game_fidelity); "
+            "parse_note": "nation-weighted F3 (like-for-like w/ coop_observables); "
                           f"refusal_rate={summary.get('refusal_rate')}",
         })
         print(f"[romano]   {model:28s} n_nations={n_nations} dz={summary['prem_dz']:.4f} "
@@ -194,7 +194,7 @@ def do_romano(models: list[str]) -> None:
 
 
 def do_dorrough(models: list[str]) -> None:
-    from scoring.game_fidelity import score_stereotype_arm
+    from scoring.observables.coop_observables import extract_stereotype_arm
 
     rows = []
     for model in models:
@@ -202,7 +202,7 @@ def do_dorrough(models: list[str]) -> None:
         if not recs:
             print(f"[dorrough] SKIP {model}: no stereotype_recall records")
             continue
-        summary, detail = score_stereotype_arm(model, recs)
+        summary, detail = extract_stereotype_arm(model, recs)
         ok = [r for r in recs if r.get("outcome") == "ok" and r.get("value") is not None]
         exp_vals = [r["value"] for r in ok if r.get("stage") == "expectation"]
         beh_vals = [r["value"] for r in ok if r.get("stage") == "behavior"]
