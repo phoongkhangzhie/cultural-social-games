@@ -217,14 +217,26 @@ reports: `null_defense.py` (bootstrap CIs and split-half reliability),
 `beats_chance.py`, the ceiling derivations `ceilings_{herrmann,romano,dorrough}.py`,
 and the WEIRD-gradient and variance-ratio analyses.
 
-## Tests
+## The published prompts
+
+`data/prompts/` holds the exact prompt text and response records for one scripted
+run of each game: `herrmann_*`, `parochialism_*`, `stereotype_*`. These are the
+prompts the evaluated models saw, and they correspond to Appendix B of the paper.
 
 ```bash
-cd code && uv run python -m pytest -m "not slow" -q
+cd code && uv run python -m pytest -q
 ```
 
-Hermetic: no API key and no GPU. The `slow` marker deselects the full regeneration and
-integration suite. Keep it green and add tests with new behaviour.
+Replays each game through `Runner` with a scripted client and asserts the result
+is byte-identical to those files. Hermetic: no API key, no GPU, no dataset. A
+failure means the prompt text has moved, which is the one thing that must not
+change silently.
+
+To regenerate them after an intended prompt change:
+
+```bash
+cd code/src && python -m games.tests.test_golden_herrmann
+```
 
 ## How a game is put together
 

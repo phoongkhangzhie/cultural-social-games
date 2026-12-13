@@ -14,6 +14,6 @@ it with their own payoff configuration, over the types and design cells in
 `coop_design.py`.
 
 Every game runs through `Runner` and is asserted byte-identical against the
-recorded transcripts in `games/tests/golden/`.
+published prompts in `data/prompts/`.
 """
 from __future__ import annotations

@@ -28,7 +28,7 @@ flags, and the layout.
 
 ```bash
 cd code && uv sync
-cd code && uv run python -m pytest -m "not slow" -q
+cd code && uv run python -m pytest -q
 ```
 
 ## Data

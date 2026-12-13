@@ -18,7 +18,8 @@ from personas.examples import make
 
 from .scripted_client import ScriptedClient
 
-_GOLDEN_DIR = os.path.join(os.path.dirname(__file__), "golden")
+_GOLDEN_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "data", "prompts")
 _PROMPTS_PATH = os.path.join(_GOLDEN_DIR, "stereotype_prompts.txt")
 _RECORDS_PATH = os.path.join(_GOLDEN_DIR, "stereotype_records.json")
 

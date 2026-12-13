@@ -275,7 +275,7 @@ def regenerate_weird_axis(personas_frozen_path: str,
     (an external scale, joined by hand, never recomputed here), and
     `iw_dist_from_us` is left empty (the module no longer computes it).
     """
-    from personas.tests._frozen_personas_loader import load_frozen_personas_by_game
+    from personas.frozen_personas import load_frozen_personas_by_game
 
     by_game = load_frozen_personas_by_game(personas_frozen_path)
     published = {(r["game"], r["country"]): r["published_american_scale_cfst"]
