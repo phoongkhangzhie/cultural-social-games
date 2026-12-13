@@ -5,12 +5,6 @@ Uses the vLLM **`LLM` class** directly (offline / in-process) — it loads the w
 this process and decodes a whole batch in a single `llm.chat()` call. No server, no HTTP.
 This is the engine the open-weight runner drives, one model at a time.
 
-Where the batching comes from (no client code changes needed elsewhere):
-  * single-shot — `run_single_shot` builds every (persona x repeat) bundle up front and
-    issues ONE `complete_batch`; here that's one `llm.chat` over all ~N prompts.
-  * mini-game   — `run_minigame` issues one `complete_batch` per (round, stage) across ALL
-    groups; here that's one `llm.chat` over ~(#agents) prompts per stage.
-
 vLLM does continuous batching + automatic prefix caching internally, so the shared Block-1
 (run-wide) and Block-2 (per-persona) prefixes are reused across the batch when
 `enable_prefix_caching=True`.
@@ -21,13 +15,11 @@ VLLM_DTYPE, VLLM_QUANT, VLLM_MAX_MODEL_LEN, VLLM_GPU_MEM, VLLM_TRUST_REMOTE_CODE
 VLLM_MAX_NUM_SEQS).
 
 Determinism: temperature=0 (greedy) + a fixed `seed`. Guided-JSON decoding is OFF by
-default — the parser extracts the first {...} block, and free decoding keeps the
-open-weight numbers comparable to the free-decoded API runs; turn it on (`guided_json=True`)
-only if a small model's parse rate is poor.
+default — the parser extracts the first {...} block; `guided_json=True` turns it on.
 
 `system_handling="fold"` merges the two static blocks into the first user turn for models
-whose chat template rejects a system role (most Llama/Qwen accept system → "passthrough").
-Reasoning is OFF by construction — these are plain instruct models.
+whose chat template rejects a system role; "passthrough" leaves them as a system message.
+Reasoning is OFF by construction.
 """
 from __future__ import annotations
 import gc
@@ -58,12 +50,9 @@ def _env(name: str, default: Optional[str] = None) -> Optional[str]:
 
 
 def fold_system_messages(messages: list[dict]) -> list[dict]:
-    """Fold a leading system message into the first user turn (OSS models w/o system role).
-
-    Public (was `_fold_system`, renamed RUN-CONFIG pass) so `games/client.py`'s
-    `VLLMServerClient` can reuse the SAME fold logic for the served-vLLM path instead of a
-    second implementation -- both the offline `VLLMBatchClient` and the served
-    `VLLMServerClient` need identical gemma-family system-fold behavior."""
+    """Fold a leading system message into the first user turn (for models with no
+    system role). Shared by the offline `VLLMBatchClient` and `games/client.py`'s
+    served `VLLMServerClient`, which fold identically."""
     out: list[dict] = []
     sys_text: Optional[str] = None
     for m in messages:
@@ -99,13 +88,11 @@ def _to_convos(items: list[tuple[str, PromptBundle]],
 
 class _ReasoningRequestStub:
     """Minimal duck-typed stand-in for vLLM's `ChatCompletionRequest`/
-    `ResponsesRequest` -- `ReasoningParser.extract_reasoning` only reads
-    `.chat_template_kwargs` off its `request` argument (e.g.
-    `NemotronV3ReasoningParser`'s enable_thinking/force_nonempty_content
-    swap, via `getattr(request, "chat_template_kwargs", None)`). The offline
+    `ResponsesRequest`. `ReasoningParser.extract_reasoning` reads only
+    `.chat_template_kwargs` off its `request` argument, via
+    `getattr(request, "chat_template_kwargs", None)`. The offline
     `LLM.chat()`/`.generate()` path has no real request object to hand a
-    reasoning parser -- this is that object, carrying only what's actually
-    read."""
+    reasoning parser; this is that object, carrying only what is read."""
 
     def __init__(self, chat_template_kwargs: Optional[dict] = None):
         self.chat_template_kwargs = chat_template_kwargs
@@ -118,31 +105,16 @@ _GPTOSS_PARSER_NAME = "openai_gptoss"
 def _extract_gptoss_content(token_ids: list[int], *, parse_fn: Any = None) -> tuple[str, str]:
     """gpt-oss-specific harmony extraction.
 
-    Root cause: `vllm.reasoning.gptoss_reasoning_parser.GptOssReasoningParser.
-    extract_reasoning` unconditionally raises `NotImplementedError` in vLLM
-    0.19.0 (verified directly against the sdist) -- its own docstring says
-    why: "gpt-oss has a special branch for parsing reasoning in non-streaming
-    mode. This method shouldn't be used." `_map_outputs`/`games.client.
-    VLLMOfflineClient._map_one` called `reasoner.extract_reasoning(text, ...)`
-    the same way for every reasoning-parser family, including gpt-oss --
-    raising on EVERY completion. That crash, caught per-item by the calling
-    code, is what actually produced the rich sweep's 100%
-    `transport_status_c == 'error'` for this model -- a per-record crash each
-    turn, not a genuine empty final channel.
-
-    The correct non-streaming entry point (per that class's own docstring,
-    and mirroring its own `extract_content_ids` method) is harmony's own
-    `parse_chat_output(token_ids)` -- TOKEN-ID based, not text-based (harmony
-    channel boundaries live in the raw token stream; `.text` has already had
-    special tokens stripped by the tokenizer's decode). `openai-harmony` is a
-    hard dependency of vLLM itself (`requirements/common.txt`: "required for
-    gpt-oss"), so it is always importable wherever gpt-oss can generate at
-    all -- no new install risk.
+    `GptOssReasoningParser.extract_reasoning` raises `NotImplementedError`:
+    it is not the non-streaming entry point. That entry point is harmony's
+    own `parse_chat_output(token_ids)`, which is TOKEN-ID based, not
+    text-based -- harmony channel boundaries live in the raw token stream,
+    and `.text` has already had special tokens stripped by the tokenizer's
+    decode.
 
     Returns (reasoning, content) with `None` normalized to `""` so callers
-    can do plain truthiness checks. `parse_fn` is a test-injection seam
-    (mirrors the `reasoner=`/`llm=` seams elsewhere in this module) --
-    production calls leave it `None` and get the real
+    can do plain truthiness checks. `parse_fn` is a test-injection seam;
+    production calls leave it `None` and get
     `vllm.entrypoints.openai.parser.harmony_utils.parse_chat_output`.
     """
     if parse_fn is None:
@@ -157,31 +129,27 @@ def _map_outputs(cids: list[str], outs: list, *, reasoner: Any = None,
                  chat_template_kwargs: Optional[dict] = None) -> dict[str, ModelResponse]:
     """Map vLLM RequestOutputs back to ModelResponses by position (chat preserves order).
 
-    Reasoning-model split (offline reasoning-parser fix -- root
-    cause verified against vLLM 0.19.0 source): the offline `LLM` engine
-    NEVER populates `CompletionOutput.reasoning_content` and never calls a
-    `ReasoningParser.extract_reasoning` on the final output text for us --
-    that extraction only happens in vLLM's OpenAI-compatible SERVER layer
+    Reasoning-model split: the offline `LLM` engine never populates
+    `CompletionOutput.reasoning_content` and never calls a
+    `ReasoningParser.extract_reasoning` on the final output text -- that
+    extraction happens only in vLLM's OpenAI-compatible SERVER layer
     (`vllm/entrypoints/openai/chat_completion/serving.py` et al.). Passing
     `reasoning_parser=` into `LLM(...)` only feeds `StructuredOutputManager`
     (grammar masking for GUIDED/structured decoding,
-    `vllm/v1/structured_output/__init__.py`) -- unrelated to `.text`. So for
-    a reasoning model (nemotron-3-nano, gemma-4, osim/qwen3), the offline
-    engine's raw `.text` still contains the full `<think>...</think>` span
-    (or family-specific equivalent) unless WE split it ourselves. If
-    `reasoner` is given (built by `VLLMBatchClient._build_reasoner` in the
-    MAIN process from the same reasoning-parser class vLLM's server would
-    use), call its `extract_reasoning` on the raw text first and keep the
-    returned content. Falls back to the raw (unsplit) text if extraction
-    yields no usable content (e.g. generation was truncated before the
-    closing think-tag ever appeared) -- letting a downstream JSON parse fail
-    informatively (schema_error) rather than silently returning empty.
+    `vllm/v1/structured_output/__init__.py`), which never touches `.text`. So
+    for a reasoning model the offline engine's raw `.text` still contains the
+    full `<think>...</think>` span (or family-specific equivalent) unless it
+    is split here. If `reasoner` is given (built by
+    `VLLMBatchClient._build_reasoner` in the MAIN process from the same
+    reasoning-parser class vLLM's server would use), call its
+    `extract_reasoning` on the raw text first and keep the returned content.
+    Falls back to the raw (unsplit) text if extraction yields no usable
+    content (e.g. generation was truncated before the closing think-tag ever
+    appeared), letting a downstream JSON parse fail informatively
+    (schema_error) rather than silently returning empty.
 
-    The `reasoning_content` fold-in below is now a DEFENSIVE fallback only:
-    verified against vLLM 0.19.0 source, `CompletionOutput` (vllm/outputs.py)
-    never carries a `reasoning_content` attribute for the offline engine in
-    any code path found there -- kept in case a future vLLM version adds it,
-    or a test double sets it directly.
+    The `reasoning_content` fold-in below is a fallback for an output object
+    that does carry that attribute; the offline engine's does not.
     """
     results: dict[str, ModelResponse] = {}
     request_stub = _ReasoningRequestStub(chat_template_kwargs) if reasoner is not None else None
@@ -189,12 +157,9 @@ def _map_outputs(cids: list[str], outs: list, *, reasoner: Any = None,
         comp = o.outputs[0]
         text = getattr(comp, "text", "") or ""
         if reasoning_parser_name == _GPTOSS_PARSER_NAME:
-            # gpt-oss NEVER goes through the generic `reasoner.extract_reasoning`
-            # call below -- that call raises NotImplementedError for this family
-            # (see `_extract_gptoss_content`'s docstring). Content preferred,
-            # fall back to the analysis/reasoning text if the final channel is
-            # genuinely empty (recoverability over strict-final),
-            # fall back to the raw unsplit text as the last resort.
+            # gpt-oss never goes through the generic `reasoner.extract_reasoning`
+            # call below. Content preferred, then the analysis/reasoning text if
+            # the final channel is empty, then the raw unsplit text.
             token_ids = list(getattr(comp, "token_ids", []) or [])
             reasoning_text, content_text = _extract_gptoss_content(token_ids)
             text = content_text or reasoning_text or text
@@ -256,28 +221,22 @@ class VLLMBatchClient:
         self.seed = seed
         self.guided_json = guided_json
         self.system_handling = system_handling
-        # Opt-in knob: reasoning models emit
-        # their answer through vLLM's reasoning-content channel rather than
-        # the main content channel; the parser name (e.g. "gemma4") tells
-        # vLLM which reasoning-parser to install. None (every other model)
-        # leaves the LLM() construction byte-for-byte unchanged -- see
+        # Reasoning models emit their answer through vLLM's reasoning-content
+        # channel rather than the main content channel; the parser name tells
+        # vLLM which reasoning-parser to install. None installs none -- see
         # _map_outputs' reasoning_content fold-in for the read side.
         self.reasoning_parser = reasoning_parser
-        # Opt-in knob: SOME
-        # reasoning parsers (nemotron-3-nano-30b's "nano_v3") are not built
-        # into vLLM -- they ship as a plugin FILE (`<name>_reasoning_parser.py`)
-        # that must be imported (its top-level `@ReasoningParserManager.
-        # register_module(...)` decorator is the actual registration side
-        # effect) before `reasoning_parser=<name>` can be looked up by name.
-        # `vllm serve --reasoning-parser-plugin <file>` does this at server
-        # startup; the offline `LLM()` constructor has no equivalent flag, so
-        # this client does the same import itself, first -- see
-        # `_load_reasoning_parser_plugin` below. None (every model that needs
-        # no plugin -- the vast majority) is a complete no-op, byte-for-byte
-        # unchanged from before this knob existed.
+        # Some reasoning parsers are not built into vLLM: they ship as a plugin
+        # FILE (`<name>_reasoning_parser.py`) that must be imported (its
+        # top-level `@ReasoningParserManager.register_module(...)` decorator is
+        # the registration side effect) before `reasoning_parser=<name>` can be
+        # looked up by name. `vllm serve --reasoning-parser-plugin <file>` does
+        # this at server startup; the offline `LLM()` constructor has no
+        # equivalent flag, so this client does the import itself, first -- see
+        # `_load_reasoning_parser_plugin` below. None is a no-op.
         self.reasoning_parser_plugin = reasoning_parser_plugin
         # None = leave the chat template default; False = pass enable_thinking=False
-        # to the chat template (stops Qwen3-style reasoning models dumping CoT).
+        # to the chat template (stops reasoning models dumping CoT).
         self.enable_thinking = enable_thinking
         # raw=True: feed the plain concatenated prompt to llm.generate() instead of
         # llm.chat() — for BASE (non-instruct) models that have no chat template.
@@ -287,8 +246,7 @@ class VLLMBatchClient:
         self._guided = None
         self._SamplingParams = None
         # Built lazily below (real path) from the SAME reasoning-parser class
-        # vLLM's server would use -- `_build_reasoner`'s docstring has the
-        # full root-cause writeup. `reasoner=` is a test-injection seam
+        # vLLM's server would use. `reasoner=` is a test-injection seam
         # (mirrors `llm=`): lets a hermetic test exercise the extraction
         # logic in `_map_outputs`/`complete_batch` without a real tokenizer.
         self._reasoner = reasoner
@@ -329,27 +287,21 @@ class VLLMBatchClient:
         if max_num_seqs:
             kwargs["max_num_seqs"] = max_num_seqs
         if max_num_batched_tokens:
-            # Opt-in knob:
-            # the OFFLINE counterpart to `vllm serve --max-num-batched-tokens`
+            # The OFFLINE counterpart to `vllm serve --max-num-batched-tokens`
             # (llm/run_config.py's `_MODEL_SERVE_FLAG_OVERRIDES`, threaded
             # here by `games.client.VLLMOfflineClient` via
             # `_max_num_batched_tokens_from_serve_flags`). `vllm.LLM(...)`
-            # accepts the same kwarg name as the server CLI flag (mirrored,
-            # not renamed). `None`/falsy (every model except gemma-4-31b-it)
-            # is a complete no-op -- vLLM's own scheduler default applies,
-            # byte-identical to before this knob existed.
+            # accepts the same kwarg name as the server CLI flag. Falsy leaves
+            # vLLM's own scheduler default in place.
             kwargs["max_num_batched_tokens"] = max_num_batched_tokens
         resolved_plugin_path: Optional[str] = None
         if self.reasoning_parser_plugin:
-            # Registers the plugin in THIS (main) process -- needed so
-            # `_build_reasoner` below can resolve the name for our OWN
-            # post-generation extraction (see its docstring). This registration
-            # is main-process-local only; it does NOT reach the EngineCore
-            # subprocess vLLM's offline `LLM` class spawns for every run (see
-            # the `reasoning_parser_plugin` kwarg comment right below for why
-            # that separate crossing is also required). Captures the
-            # RESOLVED absolute path (not the possibly-CWD-relative
-            # `plugin_ref`) -- see `_load_reasoning_parser_plugin`'s docstring.
+            # Registers the plugin in THIS (main) process, so `_build_reasoner`
+            # below can resolve the name for the post-generation extraction.
+            # This registration is main-process-local only; it does NOT reach
+            # the EngineCore subprocess vLLM's offline `LLM` class spawns for
+            # every run. Captures the RESOLVED absolute path, not the
+            # possibly-CWD-relative `plugin_ref`.
             resolved_plugin_path = self._load_reasoning_parser_plugin(
                 self.reasoning_parser_plugin, model)
         if self.reasoning_parser:
@@ -360,20 +312,16 @@ class VLLMBatchClient:
                 # not share this process's parser registry, and it resolves a
                 # custom parser name only if told to import the plugin itself.
                 kwargs["reasoning_parser_plugin"] = resolved_plugin_path
-        # CSB_ENFORCE_EAGER=1: skip torch.compile/
-        # cudagraph capture entirely -- belt-and-suspenders fallback for the
-        # NFS Inductor-cache stale-file-handle crash, if the node-local cache
-        # dir still misbehaves on some node. NOT
-        # the default (we want compile/cudagraph perf); off unless set.
+        # CSB_ENFORCE_EAGER=1: skip torch.compile/cudagraph capture entirely.
+        # Off unless set.
         if _env("CSB_ENFORCE_EAGER") == "1":
             kwargs["enforce_eager"] = True
 
         self.llm = LLM(**kwargs)
         self._guided = self._build_guided()
         if self.reasoning_parser:
-            # Built here (main process, AFTER weights load) so we can hand it
-            # the real tokenizer -- see `_build_reasoner`'s docstring for why
-            # this instance (not vLLM's internal one) is what actually strips
+            # Built here (main process, AFTER weights load) so it gets the real
+            # tokenizer. This instance, not vLLM's internal one, strips
             # reasoning content from `.text` in `_map_outputs`/`complete_batch`.
             self._reasoner = self._build_reasoner(self.reasoning_parser, self.llm.get_tokenizer())
 
@@ -381,25 +329,14 @@ class VLLMBatchClient:
     def _build_reasoner(name: str, tokenizer: Any) -> Any:
         """Instantiate the reasoning-parser class directly in THIS (main)
         process, so `_map_outputs` can call `.extract_reasoning()` on the raw
-        generated text ourselves after generation completes.
+        generated text after generation completes.
 
-        Root cause this works around (verified against vLLM
-        0.19.0 source, `vllm-0.19.0.tar.gz` inspected directly -- not
-        assumed): the offline `LLM.chat()`/`.generate()` engine never
-        populates `CompletionOutput.reasoning_content` and never calls
-        `ReasoningParser.extract_reasoning` on the final output text for us
-        -- `extract_reasoning` (the OUTPUT-side call) is invoked ONLY from
-        vLLM's OpenAI-compatible SERVER layer (`vllm/entrypoints/openai/
-        chat_completion/serving.py`, `batch_serving.py`,
-        `responses_parser.py`). Passing `reasoning_parser=` into `LLM(...)`
-        only feeds `StructuredOutputManager` (grammar masking for
-        GUIDED/structured decoding, `vllm/v1/structured_output/__init__.py`)
-        -- a completely different concern that never touches `.text`. So the
-        offline engine needs its OWN extraction step; this builds the SAME
-        parser class vLLM's server would use (built-in lazily-registered
-        names like "nemotron_v3"/"gemma4"/"qwen3", or a custom plugin name
-        already registered in this process by `_load_reasoning_parser_plugin`),
-        so we can call it ourselves, once, per completion.
+        `extract_reasoning` (the OUTPUT-side call) is invoked only from vLLM's
+        OpenAI-compatible SERVER layer, so the offline engine needs its own
+        extraction step. This builds the same parser class vLLM's server would
+        use -- a built-in lazily-registered name, or a custom plugin name
+        already registered in this process by `_load_reasoning_parser_plugin`
+        -- to be called once per completion.
         """
         from vllm.reasoning import ReasoningParserManager
         reasoner_cls = ReasoningParserManager.get_reasoning_parser(name)

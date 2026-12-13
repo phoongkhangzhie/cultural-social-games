@@ -1,15 +1,11 @@
 """
 Launch + wait-for-ready helpers for a real vLLM OpenAI-compatible SERVER process
-(the multi-turn transport is
-a served model, not the offline in-process engine). Pure process/HTTP plumbing, no
-game logic -- kept separate from `vllm_server_client.py` (the HTTP client) so either
-can be unit-tested without the other.
+(the multi-turn transport is a served model, not the offline in-process engine).
+Pure process/HTTP plumbing, no game logic.
 
-`launch_server_for_model` is the single source of truth
-for the cluster launch: it resolves a roster model name's per-family `vllm serve`
-flags from `llm/run_config.py` -- the SAME
-registry `games/client.py`'s `VLLMServerClient` reads for its message-prep policy --
-so the launch flags and the client policy can never silently drift apart.
+`launch_server_for_model` resolves a roster model name's per-family `vllm serve`
+flags from `llm/run_config.py` -- the same registry `games/client.py`'s
+`VLLMServerClient` reads for its message-prep policy.
 """
 from __future__ import annotations
 import subprocess
@@ -32,31 +28,18 @@ def launch_server(model_path: str, *, port: int = 8000,
                   log_path: Optional[str] = None) -> subprocess.Popen:
     """Spawns `vllm serve <model_path> ...` as a background process. The caller
     owns the process: call `wait_ready` to block until the server answers, and
-    terminate it (`proc.terminate(); proc.wait()`) when done. `--enable-prefix-
-    caching` is the key knob the multi-turn design leans on --
-    it mitigates the token-growth cost of a persona's growing conversation thread.
+    terminate it (`proc.terminate(); proc.wait()`) when done.
 
-    `served_model_name` -- WITHOUT this, vLLM registers the model under a name
+    `served_model_name` -- without this, vLLM registers the model under a name
     derived from `model_path` (often the full local path), and any client
-    request naming a DIFFERENT `model=` string 404s ("The model `X` does not
-    exist") even though the server is up and healthy -- confirmed live
-   . Pass the SAME string the client's `model=` field
-    will use (this project's convention: the short display name, e.g.
-    "qwen3-0.6b") so `vllm serve --served-model-name <that>` registers it under
-    the name the client actually requests.
+    request naming a different `model=` string 404s ("The model `X` does not
+    exist"). Pass the same string the client's `model=` field will use (this
+    project's convention: the short display name, e.g. "qwen3-0.6b").
 
     `trust_remote_code` -- defaults to True, mirroring `llm/vllm_backend.py`'s
-    offline `VLLMBatchClient` (VLLM_TRUST_REMOTE_CODE env, default "1") -- confirmed
-    load-bearing live: nemotron-3-nano-4b's custom `NemotronHForCausalLM`
-    modeling code 400s `vllm serve` with "contains custom code which must be executed"
-    without this flag, even though vLLM uses its own native kernel once trusted (not the
-    repo's Python). Without a default here, this SERVER launch path silently diverged from
-    the offline path's long-standing default.
-
-    NO `--data-parallel-size` knob:
-    this launcher never emits `--data-parallel-size`: a data-parallel server
-    did not reach readiness reliably, so each run uses one plain tp-only
-    server instead.
+    offline `VLLMBatchClient` (VLLM_TRUST_REMOTE_CODE env, default "1"). A model
+    whose repo ships custom modeling code is rejected by `vllm serve` without
+    it.
     """
     args = ["vllm", "serve", model_path,
            "--port", str(port),
@@ -85,18 +68,14 @@ def launch_server_for_model(model_path: str, model_name: str, *, port: int = 800
                             log_path: Optional[str] = None,
                             run_config: Optional[RunConfig] = None) -> subprocess.Popen:
     """`launch_server`, but with the per-family reasoning-parser/plugin flags composed in
-    from `llm/run_config.py` -- ONE call site for "serve this roster model correctly".
+    from `llm/run_config.py`.
 
-    `model_name` is looked up via `get_run_config` (FAIL LOUD -- ValueError -- on an
-    unmapped or explicitly-dropped model, same as the registry itself; an unmapped model
-    launched onto a real GPU is a forgotten config, not a "use defaults" case) unless the
-    caller already resolved/overrode a `run_config` explicitly. `served_model_name` is
-    always set to `model_name` (this project's serve/client naming convention -- see
-    `launch_server`'s docstring on why that flag is load-bearing).
+    `model_name` is looked up via `get_run_config`, which raises ValueError on an
+    unmapped or explicitly-dropped model, unless the caller already resolved or
+    overrode a `run_config` explicitly. `served_model_name` is always set to
+    `model_name` (this project's serve/client naming convention).
 
-    `extra_args` (if given) are appended AFTER the family's own `serve_flags` -- e.g. a
-    caller adding `--guided-json` for a family whose decoding needs it (a hardware/
-    decoding-layer concern, separate from this registry's reasoning-mode policy).
+    `extra_args` (if given) are appended AFTER the family's own `serve_flags`.
     """
     cfg = run_config or get_run_config(model_name)
     combined_extra = list(cfg.serve_flags) + list(extra_args or [])

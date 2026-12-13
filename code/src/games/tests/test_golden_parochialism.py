@@ -1,12 +1,8 @@
 """
-Golden-master characterization test for the `Game`-ABC PORT of Romano
-(parochialism) -- `games.two_turn.ParochialismGame` driven by
-`games.engine.Runner`
-. Asserts BYTE-IDENTICAL (prompts, records) against the
-frozen golden fixtures captured from the pre-refactor
-`cooperation.conversation_driver.run_two_turn` smoke reference -- proving the
-port did not change a single byte of output. The old driver is retired
-; these frozen golden files are now the sole contract.
+Golden-master characterization test for Romano (parochialism) --
+`games.two_turn.ParochialismGame` driven by `games.engine.Runner`. Asserts
+BYTE-IDENTICAL (prompts, records) against the frozen golden fixtures, which
+are the sole contract.
 """
 from __future__ import annotations
 import json
@@ -27,14 +23,12 @@ _RECORDS_PATH = os.path.join(_GOLDEN_DIR, "parochialism_records.json")
 
 SEED = 0
 MODEL = "golden-scripted"
-# out_nation cells now render the exact
-# named Outgroup-1/Outgroup-2 8-nation set the partner is drawn from
-# (`games.coop_design.romano_outgroup_set`), which requires every partner
-# nation to be a member of the fixed ROMANO16_NATIONS 16 -- "Italy"/"USA" (the
-# prior fixture) are NOT members and would raise. Canada + Hungary (both
-# Outgroup-1) + Germany (Outgroup-2) cover BOTH branches in one small fixture:
-# a self-nation that IS itself in the same 8-set as its partner (self
-# excluded, 7 names) and one that isn't (full 8 names).
+# out_nation cells render the exact named Outgroup-1/Outgroup-2 8-nation set the
+# partner is drawn from (`games.coop_design.romano_outgroup_set`); every partner
+# nation must be a member of the fixed ROMANO16_NATIONS 16 or it raises. Canada
+# + Hungary (both Outgroup-1) + Germany (Outgroup-2) cover BOTH branches: a
+# self-nation that IS itself in the same 8-set as its partner (self excluded, 7
+# names) and one that isn't (full 8 names).
 NATIONS = ("Canada", "Germany", "Hungary")
 
 PAROCHIALISM_SCRIPT: dict[int, str] = {
@@ -113,8 +107,8 @@ def test_parochialism_golden_is_not_empty():
 
 
 if __name__ == "__main__":
-    # Regeneration path (the design : reviewer-gated, never
-    # silent). Run explicitly: `python -m games.tests.test_golden_parochialism`.
+    # Regeneration path. Run explicitly:
+    # `python -m games.tests.test_golden_parochialism`.
     os.makedirs(_GOLDEN_DIR, exist_ok=True)
     _records, _convos = _run()
     with open(_PROMPTS_PATH, "w", encoding="utf-8") as _f:

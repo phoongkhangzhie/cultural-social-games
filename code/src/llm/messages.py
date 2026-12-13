@@ -6,8 +6,7 @@ surface takes (the static blocks merge into one system message, since these
 servers prefix-cache automatically), and `ModelResponse` is what comes back.
 
 Each game builds its own blocks -- see `games/pgg_prompt.py` and
-`games/coop_prompt.py` -- and both this package and `games/` share these three
-types, which is why they live here and depend on nothing.
+`games/coop_prompt.py`. Both this package and `games/` share these three types.
 """
 from __future__ import annotations
 from dataclasses import dataclass

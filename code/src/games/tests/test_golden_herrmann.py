@@ -1,21 +1,16 @@
 """
 Golden-master characterization test for Herrmann -- `games.herrmann.HerrmannGame`
-driven by `games.engine.Runner`
-. Asserts BYTE-IDENTICAL (prompts, records)
-against the frozen golden fixtures captured from the
-pre-refactor `herrmann.conversation_driver.run_herrmann_multiturn` smoke
-reference -- proving the port did not change a single byte of output. The
-old driver is retired; these frozen golden files are now
-the sole contract. A byte change here means the step FAILS.
+driven by `games.engine.Runner`. Asserts BYTE-IDENTICAL (prompts, records)
+against the frozen golden fixtures, which are the sole contract. A byte change
+here FAILS.
 
-Fixed sample (OQ-E, small-but-branch-covering): 4 mock (non-IVS) respondents
-forming ONE group, `n_rounds=3` (small for a fast hermetic test -- exercises the
-full N -> P-transition -> P(contribute, deduct) sequence structurally the same
-way n_rounds=10 would, just shorter). The `ScriptedClient` script below is a
-pure function of `turn_index` (== (stage, round) position, see
-`scripted_client.py`) and deliberately covers: normal contributions (incl. a
-0-transfer), one REFUSAL, one SCHEMA_ERROR, and a nonzero deduction (so V11's
-3x-income-hit feedback line is exercised on round 3).
+Fixed sample: 4 mock (non-IVS) respondents forming ONE group, `n_rounds=3`
+(exercises the full N -> P-transition -> P(contribute, deduct) sequence
+structurally the same way n_rounds=10 would, just shorter). The
+`ScriptedClient` script below is a pure function of `turn_index` (== (stage,
+round) position, see `scripted_client.py`) and covers: normal contributions
+(incl. a 0-transfer), one REFUSAL, one SCHEMA_ERROR, and a nonzero deduction
+(so V11's 3x-income-hit feedback line is exercised on round 3).
 """
 from __future__ import annotations
 import json
@@ -63,11 +58,8 @@ HERRMANN_SCRIPT: dict[int, str] = {
 
 
 def _fixed_personas() -> list[tuple[str, str, Respondent]]:
-    """4 mock respondents, ONE Herrmann pool ("GoldenCity") -> one fixed group
-    of 4 (build_fixed_groups chunks n_players=4 per pool). Deliberately NOT
-    real IVS data -- the golden master only needs a fixed, hermetic, reviewable
-    sample; it is not itself a validation of persona fidelity (that's the
-    scorers' job, (out of scope here)."""
+    """4 mock (non-IVS) respondents, ONE Herrmann pool ("GoldenCity") -> one
+    fixed group of 4 (build_fixed_groups chunks n_players=4 per pool)."""
     demo = [
         dict(age=34, sex="man", education="higher", town_size="city"),
         dict(age=27, sex="woman", education="middle", town_size="town"),
@@ -86,19 +78,11 @@ def _fixed_personas() -> list[tuple[str, str, Respondent]]:
 
 
 def _run():
-    """Drives `HerrmannGame` + `Runner` against the fixed
-    fixture -- must reproduce the SAME golden bytes the pre-refactor smoke
-    driver produced. Adapts `Runner`'s
-    `RunResult` (dataclass) to a `{"records", "conversations"}` dict shape.
-
-    NOTE on the `conversations` key shape: the frozen Step-0 golden capture
-    ran directly against the smoke driver's raw return value, which was keyed
-    by the driver's internal `(gid, agent_idx)` TUPLE (not `Conversation.convo_id`
-    -- the design describes the ideal as `convo_id`-keyed, but
-    the committed golden bytes are immutable per). `HerrmannGame`
-    itself correctly returns a `dict[str, Conversation]` (ABC contract, keyed
-    by `convo_id`); this adapter re-keys by `(gid, idx)` ONLY for the
-    byte-identity comparison against the pre-existing frozen fixture."""
+    """Drives `HerrmannGame` + `Runner` against the fixed fixture. Adapts
+    `Runner`'s `RunResult` (dataclass) to a `{"records", "conversations"}` dict
+    shape. `HerrmannGame` returns a `dict[str, Conversation]` keyed by
+    `convo_id` (ABC contract); this adapter re-keys by the `(gid, idx)` tuple
+    the frozen fixture is keyed by, for the byte-identity comparison."""
     client = ScriptedClient(HERRMANN_SCRIPT)
     game = HerrmannGame(_fixed_personas(), n_rounds=N_ROUNDS, model=MODEL, seed=SEED)
     result = Runner(client).run(game)
@@ -147,8 +131,8 @@ def test_herrmann_golden_is_not_empty():
 
 
 if __name__ == "__main__":
-    # Regeneration path (the design : reviewer-gated, never
-    # silent). Run explicitly: `python -m games.tests.test_golden_herrmann`.
+    # Regeneration path. Run explicitly:
+    # `python -m games.tests.test_golden_herrmann`.
     os.makedirs(_GOLDEN_DIR, exist_ok=True)
     _result = _run()
     with open(_PROMPTS_PATH, "w", encoding="utf-8") as _f:

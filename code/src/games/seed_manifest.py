@@ -1,33 +1,19 @@
 """
-Value-seed provenance manifest
- -- makes the IVS/WVS seed -> agent link a first-class,
-joinable artifact, instead of the only trace being `persona_id` + the rendered
-prose buried inside `system[1]` of the conversation.
+Value-seed provenance manifest: the IVS/WVS seed -> agent link as a joinable
+artifact.
 
 One entry per `persona_id`, written alongside a run's records (`games.engine`'s
 records / `HerrmannGame.plan()` / `TwoTurnGame.plan()`); every decision record
 already carries `persona_id`, so the manifest joins cleanly with no extra key.
 
-What's captured is the MAXIMAL FAITHFUL provenance actually reachable from a
-`personas.respondent.Respondent` at persona-build time -- nothing is
-fabricated to fill out the schema. In particular:
+The fields:
 
-  * `respondent_key` -- the upstream survey respondent id, IF the loader ever
-    populates one. Traced through `personas/load_ivs.py` and
-    `personas/build.py` : `_rows_to_respondents` /
-    `_rows_to_respondents_by_key` both call `normalize_from_row(row, ...)`
-    WITHOUT a `respondent_id=` kwarg, and `build_personas` only synthesises a
-    per-run label (`f"{pool}-{i}"`) for its OWN `persona_id`, never round-
-    tripping it back into `Respondent.respondent_id`. So `respondent_key` is
-    honestly `None` for every real (non-test-fixture) run today -- recording
-    `None` here (not a fabricated row index) is the point: a future loader
-    change that threads a real IVS row id through picks this field up for
-    free, with no manifest-side change needed.
+  * `respondent_key` -- the upstream survey respondent id if the loader
+    populates one, otherwise `None`.
   * `value_items` -- the raw IVS numeric codes on each item's native scale
     (`Respondent.values`), i.e. exactly what `personas.render.render_seed`
-    reads to build the "you answered N" clauses -- NOT a re-derived banded/
-    verbal form (that's `render_seed`'s job, already captured verbatim in
-    `block2`/`block2_sha256` below).
+    reads to build the "you answered N" clauses, NOT a re-derived banded/
+    verbal form.
   * `block2_sha256` -- binds the manifest entry (and, via `seed_digest`, every
     decision/herrmann record's `seed_block2_sha256`) to the EXACT rendered
     persona text this run used, independent of the manifest file itself.
@@ -42,9 +28,8 @@ from typing import Any, Optional
 
 def seed_digest(block2: str) -> str:
     """sha256 hex digest of the rendered persona seed text -- stamped onto
-    every decision/herrmann record as `seed_block2_sha256` (records.py, change
-    E) so a decision binds to the EXACT rendered persona, not just the
-    `persona_id` label."""
+    every decision/herrmann record as `seed_block2_sha256` so a decision binds
+    to the EXACT rendered persona, not just the `persona_id` label."""
     return hashlib.sha256(block2.encode("utf-8")).hexdigest()
 
 
@@ -84,8 +69,7 @@ def build_seed_entry(
 
 
 def write_seed_manifest(entries: list[dict], path: str) -> None:
-    """One JSON object per line, insertion order preserved (not sorted -- the
-    manifest is a lookup table, not a byte-identity-checked artifact)."""
+    """One JSON object per line, insertion order preserved (not sorted)."""
     parent = os.path.dirname(path)
     if parent:
         os.makedirs(parent, exist_ok=True)
@@ -95,8 +79,7 @@ def write_seed_manifest(entries: list[dict], path: str) -> None:
 
 
 def read_seed_manifest(path: str) -> list[dict]:
-    """Round-trip counterpart to `write_seed_manifest` -- used by tests to
-    prove the manifest joins to the emitted records by `persona_id`."""
+    """Round-trip counterpart to `write_seed_manifest`."""
     entries = []
     with open(path, encoding="utf-8") as fh:
         for line in fh:

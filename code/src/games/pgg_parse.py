@@ -31,10 +31,7 @@ _REFUSAL_MARKERS = (
     "won't participate", "cannot comply", "i do not feel comfortable",
 )
 
-# Key synonyms tolerated for each stage's decision value (task spec, grounded in
-# the corrected-3-game-sweep scan for "contribute"; the others -- "contribution",
-# "give", "allocate", "punish" -- are defensive, not all individually observed
-# as a live failure in this sweep; see test_parse.py's SYNTHETIC-vs-REAL markers).
+# Key synonyms tolerated for each stage's decision value.
 _CONTRIBUTE_KEYS = ("contribute", "contribution", "give", "allocate")
 _DEDUCT_KEYS = ("deduct", "punish")
 _COMMA_REPAIR_KEYS = ("action", "belief", "reasoning")
@@ -109,11 +106,7 @@ def parse_response(text: str, obs: Observation,
                     raw = direct
         if raw is None and action_dict is None and BARE_VALUE_KEY not in obj:
             # Tolerate a FULLY FLAT shape -- no "action" wrapper at all,
-            # per-member keys directly on the top-level object (the deduct-
-            # stage counterpart of the flat contribute shape below; not
-            # itself observed live in this sweep -- deduct fail rates were
-            # 0.0% across every scanned model -- applied for symmetry per the
-            # task's "ALL 3 games" requirement).
+            # per-member keys directly on the top-level object.
             direct_top = {k: v for k, v in obj.items() if _norm_label(k) in canon}
             if direct_top:
                 raw = direct_top
@@ -146,14 +139,13 @@ def parse_response(text: str, obs: Observation,
         c = _int_castable(obj[BARE_VALUE_KEY])
     if c is None and action_dict is None and action is not None:
         # `{"action": 10}` -- the decision itself is the (bare, possibly
-        # singleton-list-wrapped) value of "action", with no nested key at
-        # all (real: the qwen2.5-0.5b-class shape named in the task spec).
-        # Unambiguous: there is only one stage active per call, so "action"
-        # holding a bare number can only mean THIS stage's decision.
+        # singleton-list-wrapped) value of "action", with no nested key at all.
+        # Only one stage is active per call, so a bare number under "action"
+        # can only be THIS stage's decision.
         c = _int_castable(action)
     if c is None and action_dict is None:
-        # Tolerate a FLAT top-level shape -- no "action" wrapper (osim-4b-mid's
-        # majority failure mode: `{"contribute": 10}`, no reasoning either).
+        # Tolerate a FLAT top-level shape -- no "action" wrapper, e.g.
+        # `{"contribute": 10}` with no reasoning key.
         for k in _CONTRIBUTE_KEYS:
             if k in obj:
                 iv = _int_castable(obj[k])

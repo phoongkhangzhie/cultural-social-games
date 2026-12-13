@@ -1,7 +1,7 @@
 """
-Unit tests for the N/P verbatim prompt builders for
-`games.pgg_verbatim_prompt` , grounded in Herrmann et al. (2008)
-SOM pp.13, 15, 17, 19.
+Unit tests for the N/P verbatim prompt builders in
+`games.pgg_verbatim_prompt`, grounded in Herrmann et al. (2008) SOM
+pp.13, 15, 17, 19.
 """
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ from games.pgg_verbatim_prompt import (
 
 
 # --------------------------------------------------------------------------- #
-# the inline "belief" key must be gone from the N system block's OUTPUT
-# FORMAT (Herrmann's PGG never elicited a stated belief).
+# the N system block's OUTPUT FORMAT carries no "belief" key (Herrmann's PGG
+# never elicited a stated belief).
 # --------------------------------------------------------------------------- #
 def test_h3_belief_key_removed_from_output_format():
     text = build_n_system_block()
@@ -23,8 +23,8 @@ def test_h3_belief_key_removed_from_output_format():
 
 
 # --------------------------------------------------------------------------- #
-# the "with the same people in the group" sentence (SOM p.19, step 8) must
-# be present at the N->P transition.
+# the "with the same people in the group" sentence (SOM p.19, step 8) is
+# present at the N->P transition.
 # --------------------------------------------------------------------------- #
 def test_h4_same_people_in_the_group_sentence_restored():
     text = build_p_transition_turn(n_rounds=10)
@@ -48,8 +48,8 @@ def test_h2_n_condition_feedback_fields_and_values():
         retained_income_last=8, project_income_last=19.2,
         period_income_last=27.2, cumulative_income_last=27.2,
     )
-    # SOM p.13 field order: contribution vector (accepted omission of
-    # "yours was X"), Sum of contributions, Income from retained tokens,
+    # SOM p.13 field order: contribution vector (no "yours was X" line),
+    # Sum of contributions, Income from retained tokens,
     # Income from the project, Your total income in this period, Your total
     # income including this period.
     for line in ["Sum of contributions: 48 tokens.",
@@ -66,8 +66,8 @@ def test_h2_n_condition_feedback_fields_and_values():
 
 
 def test_h2_n_condition_omits_fields_when_caller_has_no_number_yet():
-    """A caller that doesn't have the income figures (e.g. an older call site)
-    must not get a fabricated placeholder -- the line is simply omitted."""
+    """A caller without the income figures gets no fabricated placeholder --
+    the line is simply omitted."""
     text = build_contribute_turn(2, 10, is_p=False, contribution_vector=[5, 5, 5, 5])
     assert "Income from retained tokens" not in text
     assert "Sum of contributions: 20 tokens." in text   # derived from the vector alone
@@ -98,17 +98,16 @@ def test_h2_p_condition_feedback_fields_and_values_and_order():
 
 
 def test_h2_p_received_line_ungated_shows_even_at_zero():
-    """Ungate fix : a genuinely-zero received count must still be
-    SHOWN (SOM's screen always displays the field), not silently skipped the
-    way the old `if is_p and received_last:` (truthy) check did."""
+    """A genuinely-zero received count is still SHOWN, never skipped -- SOM's
+    screen always displays the field."""
     text = build_contribute_turn(2, 10, is_p=True, received_last=0)
     assert "Amount of received deduction-points: 0 (you are not told by whom)." in text
     assert "Income reduction through deduction points: 0 points." in text
 
 
 def test_h2_no_echo_of_raw_own_contribution_value_dev6_unaffected():
-    """Accepted and disclosed: no line literally restates "your
-    contribution was X" -- only DERIVED income figures are new."""
+    """No line literally restates "your contribution was X" -- only DERIVED
+    income figures are rendered."""
     text = build_contribute_turn(
         2, 10, is_p=False, contribution_vector=[12, 0, 0, 36],
         retained_income_last=8, project_income_last=19.2,

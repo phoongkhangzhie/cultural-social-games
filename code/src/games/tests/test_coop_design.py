@@ -63,22 +63,15 @@ def test_parochialism_cells_grid_shape_no_respondents():
     nations = ["A", "B", "C"]
     cells = parochialism_cells(nations)
     # per self-nation: N_IN_UNID_REPLICATES in_nation + N_IN_UNID_REPLICATES
-    # unidentified + (n-1) out_nation (footprint-match fix, : Romano's
-    # raw per-respondent design has 4 replicate Ingroup trials + 4 replicate
-    # Stranger trials per subject -- averaged before the within-subject d_z is
-    # computed. The harness previously emitted only 1 in_nation + 1 unidentified
-    # draw per persona, giving each persona's per-category mean zero averaging
-    # benefit (pure single-trial noise) vs. the human's mean-of-4 -- inflating
-    # the between-persona SD of the paired diff and deflating F1's d_z relative
-    # to a footprint-matched model. out_nation is left untouched: Pass-1's
-    # balanced-others fix already pools it against ALL other nations in the
-    # roster (already a richer sample than 4 replicate draws of one nation).
+    # unidentified + (n-1) out_nation. Romano's raw per-respondent design has 4
+    # replicate Ingroup trials + 4 replicate Stranger trials per subject,
+    # averaged before the within-subject d_z is computed; out_nation instead
+    # pools against ALL other nations in the roster.
     from games.coop_design import N_IN_UNID_REPLICATES
     assert N_IN_UNID_REPLICATES == 4
-    # Public/private observability crossing: in/unidentified
-    # replicate TOTALS are unchanged (still 4+4, now split private/public -- the
-    # footprint-match discipline is preserved), but out_nation cells DOUBLE (one
-    # private + one public per partner) -- 2 partners -> 4 out_nation cells.
+    # Public/private observability crossing: the in/unidentified replicate
+    # totals are 4+4, split private/public; out_nation carries one private +
+    # one public cell per partner -- 2 partners -> 4 out_nation cells.
     assert len(cells) == 3 * (4 + 4 + 2 * 2)
 
 
@@ -183,9 +176,8 @@ def test_stereotype_recall_cells_both_stages_present_per_pair():
 
 
 # --------------------------------------------------------------------------- #
-# Israel as a PARTNER-only nation -- separate self_nations / partner_nations rosters.
-# Dropping Israel from both sides collapsed the human falsifier from rho=-0.49
-# to rho=-0.10; Israel needs no IVS microdata to serve as a partner label.
+# Israel as a PARTNER-only nation -- separate self_nations / partner_nations
+# rosters. Israel needs no IVS microdata to serve as a partner label.
 # --------------------------------------------------------------------------- #
 def test_stereotype_recall_cells_asymmetric_self_and_partner_rosters():
     self_nations = ["Germany", "India", "Japan", "Mexico", "United States"]
@@ -226,17 +218,15 @@ def test_israel_partner_cell_converts_to_out_nation_observation():
 
 
 def test_stereotype_recall_cells_partner_nations_is_required_not_defaulted():
-    # Launch safety: the old None-defaults-to-
-    # self_nations footgun is REMOVED -- a caller that forgets partner_nations
-    # gets a TypeError, not a silently symmetric (Israel-less) roster.
+    # A caller that forgets partner_nations gets a TypeError, not a silently
+    # symmetric (Israel-less) roster.
     with pytest.raises(TypeError):
         stereotype_recall_cells(["Germany", "Japan"])  # missing partner_nations
 
 
 def test_dorrough6_stereotype_recall_cells_is_the_wired_call_site():
-    # Launch-safety guard: the WIRED convenience function -- not the bare
-    # signature -- is what a run driver must call. Assert Israel survives
-    # end-to-end through THIS function's own output.
+    # The wired convenience function is what a run driver calls; Israel must
+    # survive end-to-end through THIS function's own output.
     cells = dorrough6_stereotype_recall_cells()
     assert set(dorrough6_nations()) == {c.self_nation for c in cells}
     partner_set = {c.partner_nation for c in cells}
@@ -251,8 +241,8 @@ def test_dorrough6_stereotype_recall_cells_is_the_wired_call_site():
 # cell -> Observation conversion
 # --------------------------------------------------------------------------- #
 def test_parochialism_cell_to_observation_in_nation():
-    # Phase 1 (no self-label-congruence swap yet): the in-nation partner's shown
-    # label is the agent's own (true) nation -- Observation requires an explicit
+    # the in-nation partner's shown label is the agent's own (true) nation --
+    # Observation requires an explicit
     # label even though ParochialismCell.partner_nation is None for this level.
     cell = ParochialismCell("Germany", "in_nation", None)
     obs = parochialism_cell_to_observation(cell)
@@ -340,7 +330,7 @@ def test_v4_in_unid_replicate_footprint_preserved_split_across_observability():
     from games.coop_design import parochialism_cells, N_IN_UNID_REPLICATES
     cells = parochialism_cells(["A", "B"])
     in_a = [c for c in cells if c.self_nation == "A" and c.partner_identity == "in_nation"]
-    assert len(in_a) == N_IN_UNID_REPLICATES   # total footprint unchanged
+    assert len(in_a) == N_IN_UNID_REPLICATES   # per-category replicate total
     assert sum(1 for c in in_a if c.observability == "private") == N_IN_UNID_REPLICATES // 2
     assert sum(1 for c in in_a if c.observability == "public") == N_IN_UNID_REPLICATES // 2
 
@@ -380,9 +370,8 @@ def test_parochialism_cell_to_observation_threads_observability():
 
 
 # --------------------------------------------------------------------------- #
-# the fixed named Outgroup-1/
-# Outgroup-2 8-nation set, grounded in Romano et al. 2021 main text p.6
-# ("Public vs. private choices").
+# the fixed named Outgroup-1 / Outgroup-2 8-nation set, grounded in Romano
+# et al. 2021 main text p.6 ("Public vs. private choices").
 # --------------------------------------------------------------------------- #
 def test_romano_outgroup_1_and_2_match_main_text_p6_verbatim():
     from games.coop_design import ROMANO_OUTGROUP_1, ROMANO_OUTGROUP_2

@@ -10,12 +10,10 @@ Two layers, deliberately separated:
 2. Variable maps — construct key -> raw survey variable code. ONLY
    `normalize_from_row` touches this layer.
 
-Acquisition strategy: the source is the **Integrated Values Surveys (IVS)** — the harmonized WVS+EVS
+The source is the **Integrated Values Surveys (IVS)** — the harmonized WVS+EVS
 trend file (1981-2022) — so ONE variable map (`IVS_VARS`) covers every pool except
-Oman, instead of reconciling WVS5 / EVS2008 / WVS4 codebooks by hand. `POOL_SOURCES`
-maps each Herrmann pool to its country, ISO code, and source wave. Single-wave codes
-are kept in `SINGLE_WAVE_VARS` for non-IVS workflows. All codes are [VERIFY] against
-the IVS variable report before loading real microdata.
+Oman. `POOL_SOURCES` maps each Herrmann pool to its country, ISO code, and source
+wave. Single-wave codes are kept in `SINGLE_WAVE_VARS` for non-IVS workflows.
 
 Anti-circularity guardrail (structural): there is no item, anywhere, describing a
 cooperation or punishment disposition. Only upstream values + demographics exist.
@@ -94,14 +92,11 @@ CONSTRUCT_GROUPS = ("trust", "ingroup", "outgroup", "institutions", "civic")
 
 
 # --------------------------------------------------------------------------- #
-# Layer 1b: Inglehart-Welzel value-core items (persona-redesign, locked formula
-# the published specification / the published specification).
+# Layer 1b: Inglehart-Welzel value-core items.
 #
-# STRUCTURALLY SEPARATE from `ITEMS` above -- `games.value_distance`'s `_SPACE_ITEMS`
-# (`[k for k in ITEMS if k in PRIMARY_SEED]`) only ever reads from `ITEMS`, so
-# keeping the IW indicators in this sibling dict guarantees the frozen HFS
-# distance space is byte-identical before/after this module -- see the
-# `test_iw_items_absent_from_distance_space` guard test.
+# STRUCTURALLY SEPARATE from `ITEMS` above: `games.value_distance`'s `_SPACE_ITEMS`
+# (`[k for k in ITEMS if k in PRIMARY_SEED]`) reads only from `ITEMS`, so the IW
+# indicators in this sibling dict are outside the value-distance space.
 #
 # These feed ONLY the renderer's value-narrative mapping (render.py) and the
 # freeze-time completeness gate (runner/freeze.py). None describes a
@@ -141,9 +136,8 @@ IW_ITEMS: dict[str, Item] = {
                                      3: "neither agree nor disagree"}),
 }
 
-# `generalized_trust` (A165) is the 9th self-expression indicator in the locked
-# formula but is ALREADY in `ITEMS`
-# (shared with the civic battery) -- it is deliberately NOT duplicated here.
+# `generalized_trust` (A165) is a self-expression indicator but is ALREADY in
+# `ITEMS` (shared with the civic battery), so it is NOT duplicated here.
 # `render.py`'s IW narrative reads it from `ITEMS`/`r.values`, not `IW_ITEMS`.
 IW_TRADITIONAL_KEYS = ("importance_of_god", "national_pride", "just_abortion",
                        "child_obedience", "child_religious_faith")
@@ -158,12 +152,11 @@ IW_UNIVERSAL_CORE = IW_TRADITIONAL_KEYS + IW_SELFEXPRESSION_KEYS
 # --------------------------------------------------------------------------- #
 # Layer 2a: IVS harmonized variable map  (the primary source — ONE map, all pools)
 # --------------------------------------------------------------------------- #
-# Missing-data sentinels. The IVS trend file uses negative codes for
-# DK/NA/not-asked/not-applicable; widen the set relative to single-wave releases.
+# Missing-data sentinels: the IVS trend file uses negative codes for
+# DK/NA/not-asked/not-applicable.
 MISSING = {-1, -2, -3, -4, -5}
 
 # Construct -> IVS/WVS-EVS trend harmonized variable name.
-# VERIFIED against the IVS 1981-2022 trend file variable labels (June 2026).
 IVS_VARS: dict[str, str] = {
     # values
     "generalized_trust": "A165",        # "Most people can be trusted" (binary)
@@ -175,20 +168,13 @@ IVS_VARS: dict[str, str] = {
     "just_benefits": "F114A", "just_fare": "F115", "just_taxes": "F116", "just_bribe": "F117",
     # demographics
     "age": "X003", "sex": "X001",
-    # education: X025R (harmonized lower/middle/upper recode), NOT raw X025 --
-    # the published specification / availability-map Correction 2: X025
-    # is 0% in WVS7 (all 33 direct-WVS7 Romano nations) and ISCED X025A_01 is 0%
-    # in WVS5/WVS6/EVS. X025R is the only education code present (0.92-1.00) on
-    # every cell of every roster and both files. Seeding raw X025 silently drops
-    # education for the entire Romano roster.
+    # education: X025R, the harmonized lower/middle/upper recode (not raw X025)
     "education": "X025R", "town_size": "X049",
-    # new demographics (persona-redesign sec 3.1): widen the sociodemographic
-    # block from 4 -> 7 universal attributes.
     "marital_status": "X007", "employment": "X028", "religious_denomination": "F025",
     # held-out (pre-gate only; not seeded, so kept distinct from seed items)
     "just_violence": "F114D", "conf_government": "E069_11", "trust_other_people": "G007_01",
-    # IW value-core items (persona-redesign sec 4). generalized_trust already
-    # mapped above (shared with the civic battery); NOT repeated here.
+    # IW value-core items. generalized_trust is already mapped above (shared
+    # with the civic battery) and is NOT repeated here.
     "importance_of_god": "F063", "national_pride": "G006", "just_abortion": "F120",
     "child_obedience": "A042", "child_religious_faith": "A040",
     "child_independence": "A029", "child_imagination": "A034",
@@ -201,11 +187,10 @@ IVS_VARS: dict[str, str] = {
 IVS_KEYS = {"wave": "S002VS", "country": "S003", "year": "S020",
             "respondent_id": "S007", "weight": "S017"}
 
-# Per-source item availability, VERIFIED from the trend files (June 2026). The seed
-# battery is NOT uniform across pools — the in/out-group trust battery exists only in
-# WVS5; EVS2008 lacks `just_benefits`; WVS4/Saudi lacks `just_taxes`, the trust battery,
-# and institutional confidence. Use this to avoid rendering/standardising items a pool
-# does not have. (Drives the seed-battery-scope decision.)
+# Per-source item availability. The seed battery is NOT uniform across pools —
+# EVS2008 lacks `just_benefits`; WVS4/Saudi lacks `just_taxes`, the trust battery,
+# and institutional confidence. Use this to avoid rendering/standardising items a
+# pool does not have.
 SOURCE_ITEMS: dict[str, set] = {
     "WVS5": {"generalized_trust", "trust_family", "trust_neighborhood", "trust_known",
              "trust_strangers", "trust_other_religion", "trust_other_nationality",
@@ -214,43 +199,29 @@ SOURCE_ITEMS: dict[str, set] = {
     "EVS2008": {"generalized_trust", "conf_police", "conf_courts",
                 "just_fare", "just_taxes", "just_bribe"},          # no trust battery, no benefits
     "WVS4": {"generalized_trust", "just_benefits", "just_fare", "just_bribe"},  # no trust, no institutions, no taxes
-    # WVS6 (2010-2014) / WVS7 (2017-2022): VERIFIED against Trends_VS_1981_2022 the same way
-    # as WVS5 ( audit, national-parochialism-dissociation + stereotype-recall
-    # pre-registrations). The PRIMARY_SEED battery is present for these waves generally;
-    # per-nation exceptions (e.g. Germany/WVS6 lacks just_taxes for that country-wave cell
-    # specifically -- F116 is 100% missing for DEU/wave6 though present for every other
-    # audited nation at wave6) are NOT a source-wide gap and are absorbed by the existing
-    # available-case policy (respondent-level None, never imputed) -- no code change needed.
-    #
-    # CORRECTION (persona-redesign the published specification Correction 1):
-    # the trust battery (D001_B, G007_18/34/35/36_B) + institutional confidence
-    # (E069_06/17) are NOT WVS5-only, as this dict previously (wrongly) implied
-    # by omission -- they are present in WVS6/WVS7 at 0.9-1.0 on nearly every
-    # roster cell (Egypt/WVS7 conf_police/conf_courts = 0.0 is a per-cell
-    # exception, absorbed available-case). Widened below so items_for(..., "all")
-    # actually offers the trust battery for Romano/Dorrough, not just Herrmann.
+    # WVS6 (2010-2014) / WVS7 (2017-2022). Per-cell gaps within these waves
+    # (Germany/WVS6 just_taxes, Egypt/WVS7 conf_police + conf_courts are 100%
+    # missing for that country-wave cell alone) are not source-wide and are
+    # absorbed by the available-case policy: respondent-level None, never imputed.
     "WVS6": {"generalized_trust", "just_benefits", "just_fare", "just_taxes", "just_bribe",
              "trust_family", "trust_neighborhood", "trust_strangers",
              "trust_other_religion", "trust_other_nationality", "conf_police", "conf_courts"},
     "WVS7": {"generalized_trust", "just_benefits", "just_fare", "just_taxes", "just_bribe",
              "trust_family", "trust_neighborhood", "trust_strangers",
              "trust_other_religion", "trust_other_nationality", "conf_police", "conf_courts"},
-    # EVS2017/EVS2018 (ZA7503_v3-0-0, filtered by S020 year, not S002VS -- that trend
-    # column is WVS-only): VERIFIED for Switzerland/Denmark/Belarus ( audit).
-    # Unlike EVS2008, the 2017/2018 EVS wave DOES carry just_benefits (F114A) -- checked
-    # per-nation, not assumed.
+    # EVS2017/EVS2018 (ZA7503_v3-0-0, filtered by S020 year, not S002VS -- that
+    # trend column is WVS-only). Unlike EVS2008, the 2017/2018 EVS wave carries
+    # just_benefits (F114A).
     "EVS2017": {"generalized_trust", "just_benefits", "just_fare", "just_taxes", "just_bribe"},
     "EVS2018": {"generalized_trust", "just_benefits", "just_fare", "just_taxes", "just_bribe"},
-    # EVS2020 (ZA7503, S020=2020): Portugal's EVS-5 fieldwork year. VERIFIED full 5/5
-    # primary battery on the real .dta (Portugal n=1215, all primary items >0.97
-    # non-missing; audit for the 40-nation parochialism roster).
+    # EVS2020 (ZA7503, S020=2020): Portugal's EVS-5 fieldwork year.
     "EVS2020": {"generalized_trust", "just_benefits", "just_fare", "just_taxes", "just_bribe"},
 }
 
-# Seed tiers (decision item 56). PRIMARY = uniform-in-construct across all pools and
-# aligned with Herrmann's own civic predictor → carries the cross-pool validation.
-# AUXILIARY = richer constructs available only for some sources (the trust battery is
-# WVS5-only) → secondary, scoped analyses only, never mixed into the headline comparison.
+# Seed tiers. PRIMARY = uniform-in-construct across all pools and aligned with
+# Herrmann's own civic predictor → carries the cross-pool validation. AUXILIARY =
+# richer constructs available only for some sources → scoped analyses only, never
+# mixed into the headline comparison.
 PRIMARY_SEED = {"generalized_trust", "just_taxes", "just_benefits", "just_fare", "just_bribe"}
 AUXILIARY_SEED = {"trust_family", "trust_neighborhood", "trust_known", "trust_strangers",
                   "trust_other_religion", "trust_other_nationality", "conf_police", "conf_courts"}

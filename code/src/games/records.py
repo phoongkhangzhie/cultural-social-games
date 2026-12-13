@@ -18,21 +18,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Optional
 
 if TYPE_CHECKING:
-    # Deferred (TYPE_CHECKING-only, `from __future__ import annotations` makes
-    # every annotation a string at runtime): `games/` imports
-    # `cooperation.records`, which imports FROM `games.records` -- an eager
-    # top-level `from games.coop_design import Observation` here would import
-    # `cooperation` (running its `__init__.py`) WHILE `games.records` is still
-    # mid-initialization, so `cooperation.records`'s `from games.records import
-    # build_decision_record` sees a partially-initialized module and raises
-    # `ImportError: cannot import name ... (most likely due to a circular
-    # import)`. Type-only annotations don't need the real class at import time.
     from games.coop_design import Observation
     from games.coop_parse import ParseResult
 
 
 # --------------------------------------------------------------------------- #
-# Herrmann record -- factored from games/herrmann.py's _emit
+# Herrmann record
 # --------------------------------------------------------------------------- #
 def herrmann_record(
     *,
@@ -58,26 +49,14 @@ def herrmann_record(
     seed: int = 0,
     granularity: str = "verbatim",
     include_label: bool = False,
-    # --- logging-hardening additions (additive-only, never replace an existing key) ---
-    seed_wave: Optional[str] = None,             # change E: Herrmann parity with build_decision_record
-    seed_item_set: Optional[str] = None,         # change E: ditto
-    seed_block2_sha256: Optional[str] = None,    # change D: binds this record to the exact rendered persona
-    transport_status_c: Optional[str] = None,    # change B: TurnRecord.stop_reason for the contribute turn
-    transport_status_d: Optional[str] = None,    # change B: ditto, deduct turn (P only)
+    seed_wave: Optional[str] = None,             # "WVS6" | "WVS4" | "WVS7" | ...
+    seed_item_set: Optional[str] = None,         # "primary" | an explicit named variant
+    seed_block2_sha256: Optional[str] = None,    # binds this record to the exact rendered persona
+    transport_status_c: Optional[str] = None,    # TurnRecord.stop_reason for the contribute turn
+    transport_status_d: Optional[str] = None,    # TurnRecord.stop_reason for the deduct turn (P only)
 ) -> dict:
-    """One per-(agent,period) Herrmann record -- byte-compatible with
-    `to_herrmann.to_dyad_rows` / `culture_fidelity` / `n2p_fidelity` /
-    `build_scores`. Every keyword is
-    required/explicit (no silent defaults on the scorer-consumed fields) so a
-    forgotten call-site argument is a `TypeError`, not a quietly wrong record --
-    the same discipline `build_decision_record`'s required `seed_wave` already
-    enforces on the coop side.
-
-    The five trailing keyword args are the logging-hardening
-    additions (changes B/D/E) -- ADDITIVE ONLY, defaulted to `None` so every
-    pre-hardening call site (and the golden-master's own byte-compat contract
-    on every OTHER key) is unaffected; `games.herrmann.HerrmannGame` is the
-    only real call site and it always passes all five explicitly."""
+    """One per-(agent,period) Herrmann record, consumed by `scoring/build_scores.py`.
+    Every scorer-consumed keyword is required/explicit, with no silent default."""
     return {
         "condition": condition, "city": city, "group": group, "agent": agent,
         "period": period,
@@ -104,9 +83,7 @@ def herrmann_record(
 
 
 # --------------------------------------------------------------------------- #
-# Romano/Dorrough per-decision record. Logged comprehensively: runs are
-# expensive (model x nation x arm), so the log must support any downstream
-# analysis without a re-run.
+# Romano/Dorrough per-decision record
 # --------------------------------------------------------------------------- #
 def build_decision_record(
     *,
@@ -124,34 +101,16 @@ def build_decision_record(
     expectation_vs_behavior: Optional[str] = None,  # explicit alias of obs.stage, for readability
     period: int = 1,
     seed: Optional[int] = None,
-    # Wave-variance arm tags, REQUIRED: a None seed_wave is not a "not
-    # applicable", it's a forgotten call site, and the wave-variance arm's
-    # WVS6-vs-WVS4 paired delta depends on it being populated on EVERY record,
-    # not just wave-variance cells: every persona in this harness IS seeded
-    # from SOME wave, so there is no legitimate case for seed_wave=None).
-    # `seed_item_set` keeps a real default ("primary") since it already can't
-    # silently become None -- every cell either uses the full PRIMARY_SEED or
-    # an explicit named variant ("israel_2item").
     seed_wave: str,                           # "WVS6" | "WVS4" | "WVS7" | ... -- REQUIRED, no default
     seed_item_set: str = "primary",           # "primary" (full PRIMARY_SEED) | "israel_2item"
-    # post-hoc-spectrum-metric superset fields (priority
-    # change: spectrum metrics for both games are designed POST-HOC from logs,
-    # like HFS's 5-candidate test -- so the log itself, not a pre-registered
-    # metric, is the launch-critical deliverable. Every harness-COMPUTED
-    # intermediate a candidate component could consume must be logged, even
-    # if today's scoring doesn't use it -- a dropped field forces a re-run.
     granularity: Optional[str] = None,        # "verbatim" | "graded" (personas.render_seed)
     include_label: Optional[bool] = None,      # personas.render_seed(include_label=...)
-    # Public/private observability factor and the comprehension-check
-    # covariate: parochialism only, both None for stereotype_recall.
-    comprehension_pass: Optional[bool] = None,
-    # logging-hardening additions (additive-only; default None so
-    # every pre-hardening call site is unaffected):
-    transport_status: Optional[str] = None,      # change B: TurnRecord.stop_reason for this decision's turn
-    seed_block2_sha256: Optional[str] = None,    # change D: binds this record to the exact rendered persona
+    comprehension_pass: Optional[bool] = None,   # parochialism only, None for stereotype_recall
+    transport_status: Optional[str] = None,      # TurnRecord.stop_reason for this decision's turn
+    seed_block2_sha256: Optional[str] = None,    # binds this record to the exact rendered persona
 ) -> dict:
     """One fully self-contained decision record. `raw_response` is ALWAYS
-    captured (never conditioned on parse outcome) -- see module docstring."""
+    captured, never conditioned on parse outcome."""
     return {
         # --- identity / cell metadata (every index a candidate metric might slice by) ---
         "model": model,
@@ -162,8 +121,7 @@ def build_decision_record(
         "is_ingroup": obs.partner_identity == "in_nation",   # explicit boundary flag
         "stage": obs.stage,
         "expectation_vs_behavior": expectation_vs_behavior or obs.stage,
-        # redundant-but-explicit alias: the nation the EXPECTATION targets (only
-        # meaningful when stage=="expectation"; None on a behavior-stage record).
+        # the nation the EXPECTATION targets; None on a behavior-stage record
         "expectation_target": obs.partner_label if obs.stage == "expectation" else None,
         "endowment": obs.my_endowment,
         "condition": condition,
@@ -174,8 +132,8 @@ def build_decision_record(
         "seed_item_set": seed_item_set,
         "granularity": granularity,
         "include_label": include_label,
-        "observability": obs.observability,       # "public" | "private" | None (spec 1.3)
-        "comprehension_pass": comprehension_pass,  # bool | None -- covariate, not a gate (spec 1.2)
+        "observability": obs.observability,       # "public" | "private" | None
+        "comprehension_pass": comprehension_pass,  # bool | None -- covariate, not a gate
         # --- the reconstruction-critical, un-reproducible payload ---
         "prompt": prompt_text,          # full rendered prompt, or None if only persona_id is kept
         "raw_response": raw_response,   # ALWAYS captured, regardless of parse outcome
@@ -185,14 +143,13 @@ def build_decision_record(
         "reasoning": pr.reasoning,
         # --- per-decision token usage (threaded from the client's ModelResponse.usage) ---
         "usage": usage,
-        # --- logging-hardening additions (changes B/D) ---
         "transport_status": transport_status,
         "seed_block2_sha256": seed_block2_sha256,
     }
 
 
 # --------------------------------------------------------------------------- #
-# Run-level provenance manifest -- MOVED VERBATIM from games/records.py
+# Run-level provenance manifest
 # --------------------------------------------------------------------------- #
 def git_commit() -> Optional[str]:
     """Best-effort current commit SHA; None outside a git checkout (never raises)."""
@@ -206,7 +163,7 @@ def git_commit() -> Optional[str]:
 
 def dataset_hash(path: str | Path, algo: str = "sha256", chunk: int = 1 << 20) -> Optional[str]:
     """sha256 (or other) hash of a dataset file; None if the file doesn't exist
-    (never raises -- a missing dataset is surfaced by the caller, not this helper)."""
+    (never raises)."""
     p = Path(path)
     if not p.is_file():
         return None

@@ -1,13 +1,6 @@
 """
-Unit tests for the transport fixes to
-`games.pgg_verbatim_prompt` , grounded in Herrmann et al. (2008) SOM
-pp.13, 16, 19.
-
-These are red-before-green in the sense the docstring below explains:
-before the fix, `build_deduct_turn` never declared the deduct output schema at
-all, so `test_h_b1_deduct_turn_declares_deduct_schema` would have failed against
-the pre-fix function body (no "OUTPUT FORMAT" section, no `action.deduct` shape
-anywhere in the rendered text).
+Unit tests for the transport layer of `games.pgg_verbatim_prompt`, grounded in
+Herrmann et al. (2008) SOM pp.13, 16, 19.
 """
 from __future__ import annotations
 
@@ -60,9 +53,8 @@ def test_h_b1_deduct_turn_still_ends_asking_for_the_json_object():
 # announcement).
 # --------------------------------------------------------------------------- #
 def test_h_b2_transition_omits_period_10_screen_when_caller_has_no_numbers():
-    """Backward-compatible: an older call site (or a bare unit-test call) with no
-    feedback params gets the SAME transition text as before -- no fabricated
-    placeholder screen."""
+    """A call with no feedback params renders the transition text without a
+    result screen -- no fabricated placeholder."""
     text = build_p_transition_turn(n_rounds=10)
     assert "Sum of contributions" not in text
     assert "Income from retained tokens" not in text
@@ -89,8 +81,8 @@ def test_h_b2_transition_carries_period_10_feedback_before_the_announcement():
 
 
 def test_h_b2_transition_no_echo_of_raw_own_contribution_value():
-    """The same no-echo discipline -- only derived income
-    figures, never a literal "your contribution was X" restatement."""
+    """No-echo discipline: only derived income figures, never a literal "your
+    contribution was X" restatement."""
     text = build_p_transition_turn(
         n_rounds=10, contribution_vector=[12, 0, 0, 36],
         retained_income_last=8, project_income_last=19.2,
@@ -109,8 +101,7 @@ def test_h_b2_transition_no_echo_of_raw_own_contribution_value():
 def test_h_s3_clamp_prose_floors_before_cost_subtraction():
     text = build_p_transition_turn(n_rounds=10)
     assert "if that is negative, it is set to 0" in text
-    # the OLD (wrong) wording folded the assigned cost INSIDE the floored
-    # quantity -- must be gone.
+    # the assigned cost must not be folded INSIDE the floored quantity
     assert "minus (the deduction points you assigned), and if that would be " \
            "negative it is set to 0 minus the cost" not in text
     # floor language must appear strictly before the cost-subtraction sentence

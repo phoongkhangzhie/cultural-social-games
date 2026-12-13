@@ -9,9 +9,7 @@ A game owns its own mechanics; the runner only drives this contract:
 
 `HerrmannGame` implements it for the repeated public-goods game; `TwoTurnGame`
 implements the shared act-then-expect flow that `ParochialismGame` and
-`StereotypeGame` specialise. Keeping the interface this thin means a game has
-nowhere to put behaviour except the generator body, where it reads as the
-game's own flow.
+`StereotypeGame` specialise.
 """
 from __future__ import annotations
 from abc import ABC, abstractmethod
@@ -42,9 +40,6 @@ class Turn:
     max_tokens: int = 1024
     temperature: float = 0.0
 
-    # `parse` returns (parsed, outcome), matching what `engine.step_batch`
-    # expects from its parse_fn.
-
 
 @dataclass
 class RunResult:
@@ -55,7 +50,7 @@ class RunResult:
 
 
 class Game(ABC):
-    """The shared vocabulary every game is ported onto. Deliberately thin:
+    """The shared vocabulary every game implements:
     `build_conversations` + a `plan` generator. Everything game-specific (how
     many turns, when to adjudicate, what a record looks like) lives in the
     generator body; the transport, batching, and record plumbing are the
@@ -90,6 +85,5 @@ class Game(ABC):
     def seed_manifest(self) -> list[dict]:
         """One value-seed entry per persona_id, populated by `build_conversations` -- a
         game that can't reach the raw Respondent at build time (see
-        `TwoTurnGame`'s optional `respondents_by_pid`) leaves this `[]`, which
-        is honest (no manifest to write), not a fabricated one."""
+        `TwoTurnGame`'s optional `respondents_by_pid`) leaves this `[]`."""
         return self._seed_manifest

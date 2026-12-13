@@ -12,9 +12,8 @@ This module holds the configuration and the observation an agent is shown for on
 decision, which becomes Block 3 of the prompt. The prompt text itself lives in
 `games/pgg_prompt.py`.
 
-Action labels are deliberately NEUTRAL ("deduct points") — the probe never uses the
-loaded words "punish"/"antisocial", matching Herrmann's own neutral framing and keeping
-the seed/stimulus free of the outcome term (anti-circularity).
+Action labels are NEUTRAL ("deduct points") — the probe never uses the words
+"punish"/"antisocial".
 """
 from __future__ import annotations
 from dataclasses import dataclass, field
@@ -55,7 +54,7 @@ class Observation:
 
     For a `deduct` decision the agent has already seen this round's contributions
     (its own = `my_contribution`, others = `others`) and may have been deducted from
-    in the previous round (`deducted_received_last_round`, the revenge lever).
+    in the previous round (`deductions_received_last_round`, the revenge lever).
     """
     stage: Stage
     round_number: int

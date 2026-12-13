@@ -1,19 +1,4 @@
 """
-RETIREMENT PENDING -- this metric feeds no scored output.
-
-Traced : the value computed here is attached to each out-nation
-ParochialismCell, written into every parochialism record (`games/records.py`),
-and read back once by `game_fidelity.score_parochialism_arm` to compute
-`f4_invariance`. That F4 value is then DISCARDED -- `build_observables` never
-extracts it, and the live Romano score is S_par = geom_mean(F1, F2_signed, F3),
-three facets, no F4 (see `scoring/romano_rdh.py`). No committed CSV and no
-paper number depends on it.
-
-Retiring it fully means dropping the cell annotation, the non-NaN launch guard
-in `parochialism_cells_for_launch`, and the record field -- which also removes
-the ONLY reason `games/coop_design.py` loads IVS respondent pools. Deferred
-because it touches the live game engine and the record schema.
-
 Value-distance metric: how far apart two agents are in value space.
 
 Distinct from the WEIRD axis in `scoring/weird_axis.py`, which measures a
@@ -32,18 +17,16 @@ The metric is defined for any group composition: it reduces to pairwise distance
 dyad, between-bloc separation for a 2+2 group, and dispersion for a single-society group
 (real respondents are never zero-distance).
 
-Missingness: missing items are NOT imputed to the mean (silent z=0 imputation
-shrinks distances, confounding data quality — e.g. Saudi/EVS item gaps — with genuine
-value similarity). Instead they are carried as NaN and distance is computed available-case
-as a per-dimension RMS over the items both respondents have, so a missing item neither
-shrinks nor inflates the distance.
+Missingness: missing items are NOT imputed to the mean. They are carried as NaN and
+distance is computed available-case as a per-dimension RMS over the items both
+respondents have, so a missing item neither shrinks nor inflates the distance.
 
-Cross-pool item policy (item 56b): the available-case behaviour here is the registered
+Cross-pool item policy: the available-case behaviour here is the registered
 *primary* analysis — pools keep `just_taxes`/`just_benefits` wherever present, so a pair
 is scored on the items it shares (4-vs-5-dim subsets, RMS-normalised to stay comparable).
 The pre-registered *robustness check* restricts to the strict intersection present in
-every pool — fit with `keys=common_seed(sources)` (see codebook) — and confirms the
-ordering/slope is stable. Default fit() uses the available-case primary seed.
+every pool — fit with `keys=common_seed(sources)` (see codebook). Default fit() uses the
+available-case primary seed.
 """
 
 from __future__ import annotations
@@ -56,8 +39,8 @@ from personas.codebook import PRIMARY_SEED, ITEMS
 from personas.respondent import Respondent
 
 # Default value space = the PRIMARY seed (civic justifiability + generalised trust):
-# uniform in construct across all pools, so cross-pool distances are comparable
-# (decision item 56). Pass `keys=` for auxiliary / WVS5-subset analyses.
+# uniform in construct across all pools, so cross-pool distances are comparable.
+# Pass `keys=` for auxiliary / WVS5-subset analyses.
 _SPACE_ITEMS = [k for k in ITEMS if k in PRIMARY_SEED]
 
 NAN = float("nan")

@@ -2,9 +2,9 @@
 
 A persona's own prior decisions live in its context as its own prior assistant
 turns; they are never re-injected or narrated back to it. Anything the game
-reveals arrives as a fresh user turn. The rule the transport exists to keep: a
-user turn may carry what the game shows the subject, never the subject's own
-action or a paraphrase of its own history.
+reveals arrives as a fresh user turn. The rule: a user turn may carry what the
+game shows the subject, never the subject's own action or a paraphrase of its
+own history.
 
 The module is deliberately silent about game content -- that lives in each
 game's prompt module. It only accumulates and replays the thread:
@@ -15,8 +15,7 @@ game's prompt module. It only accumulates and replays the thread:
         one synchronized batched turn across the conversations that are live;
         PGGP calls it per (condition, round, stage), PCG and CSG twice each
     Runner
-        drives a `Game.plan()` generator end to end, so no game re-implements
-        the yield-execute-send loop
+        drives a `Game.plan()` generator end to end
 """
 from __future__ import annotations
 import json
@@ -40,18 +39,14 @@ class Message:
 class TurnRecord:
     """Per-turn provenance -- the record-emission unit.
 
-    `stop_reason` (logging-hardening change B) is the TRANSPORT-level finish
-    reason threaded straight from `ModelResponse.stop_reason` -- e.g. "stop"/
-    "length" for a genuine model completion, or "error" when
-    `VLLMServerClient._call` exhausted its retries and never got a real reply.
-    `outcome` (parse-level: "ok"/"refusal"/"parse_error"/"schema_error") only
-    tells you what the PARSER made of the text; without `stop_reason` a dead
-    transport ("" text, retries exhausted) is indistinguishable from a model
-    that genuinely replied with empty/garbage text -- both would otherwise
-    just look like a parse-level refusal/schema_error. Record builders
-    (`games.records`) thread this through as `transport_status`/
-    `transport_status_c`/`transport_status_d` so a downstream scorer can drop
-    infra-failed turns instead of miscounting them as refusals."""
+    `stop_reason` is the TRANSPORT-level finish reason, threaded straight from
+    `ModelResponse.stop_reason` -- e.g. "stop"/"length" for a genuine model
+    completion, or "error" when `VLLMServerClient._call` exhausted its retries
+    and never got a real reply. `outcome` is parse-level
+    ("ok"/"refusal"/"parse_error"/"schema_error") and says only what the PARSER
+    made of the text. Record builders (`games.records`) thread `stop_reason`
+    through as `transport_status`/`transport_status_c`/`transport_status_d`, so
+    a downstream scorer can tell an infra-failed turn from a refusal."""
     turn_index: int
     stage: str
     round: Optional[int]
@@ -68,11 +63,9 @@ class Conversation:
     """One persona's accumulating message thread.
 
     `system` holds the two cached, byte-stable blocks -- persona FIRST, then
-    game rules+examples/output-format (prompt-block-reorder: the
-    persona's emic/relativism framing introduces the persona, so it leads;
-    each `Game.build_conversations()` seeds `system=[block2, block1]`) --
-    emitted once, never re-rendered turn-to-turn (cache discipline unchanged
-    from the single-shot transport). `messages` is the
+    game rules+examples/output-format; each `Game.build_conversations()` seeds
+    `system=[block2, block1]`. The blocks are emitted once, never re-rendered
+    turn-to-turn. `messages` is the
     growing alternating user/assistant array; `turns` is the parallel per-turn
     provenance log. `meta` is a free-form dict for driver-level bookkeeping
     (group id, agent index, persona id, ...) -- never sent to the model.
@@ -91,8 +84,7 @@ class Conversation:
 
     def full_thread_text(self) -> str:
         """Plain-text rendering of the WHOLE thread as of now -- used for the
-        `prompt_c`/`prompt_d`/`prompt` logging fields (a superset of the old
-        single-turn text, : strictly more reconstructable)."""
+        `prompt_c`/`prompt_d`/`prompt` logging fields."""
         parts = list(self.system)
         for m in self.messages:
             parts.append(f"[{m.role}] {m.content}")
@@ -142,23 +134,18 @@ def step_batch(
     `client` must expose `complete_conversation_batch(items: list[tuple[cid, Conversation]],
     *, temperature, max_tokens) -> dict[cid, ModelResponse]` -- the conversation-mode
     overload every real transport (vLLM server, Anthropic, OpenAI) implements
-    alongside the existing bundle-mode `complete_batch`. Because
-    every item in a batch is independent, batch parallelism is unchanged; only the
-    per-item payload grows into a whole conversation-so-far.
+    alongside the bundle-mode `complete_batch`. Every item in a batch is
+    independent.
 
     `parse_fn(convo, raw_text) -> (parsed, outcome)` gets the CONVERSATION too (not
     just the text) so a caller can resolve context that varies per-conversation (e.g.
     this round's re-randomised member labels) when parsing. Defaults to a no-op
     passthrough (parsed=None, outcome="ok") if not supplied.
 
-    Defensive per-cid lookup (logging-hardening change C): a well-behaved client
-    always returns one `ModelResponse` per submitted cid, but `complete_batch`/
-    `complete_conversation_batch` now isolate per-item exceptions (games/client.py)
-    rather than letting one bad item nuke the whole batch -- so `responses` is
-    trusted to be COMPLETE only in the happy path. `.get(...)` + a synthetic
-    error response turns a missing cid into a logged error turn (`stop_reason=
-    "missing_response"`), never a `KeyError` that would take the rest of this
-    turn's already-decided cids down with it.
+    `complete_batch`/`complete_conversation_batch` isolate per-item exceptions
+    (games/client.py), so `responses` may be missing a submitted cid. A missing
+    cid becomes a logged error turn (`stop_reason="missing_response"`), never a
+    `KeyError`.
     """
     items: list[tuple[str, Conversation]] = []
     for convo in live:
@@ -197,15 +184,11 @@ def step_batch(
 
 
 class JsonlCheckpointSink:
-    """Append-only JSONL checkpoint sink (logging-hardening change A): pass an
-    instance as `Runner(client, checkpoint_sink=...)` so each record is durably
-    written to disk as soon as the game emits it, not just at the terminal
-    `RunResult`. A kill at round N (OOM / preemption / an uncaught
-    exception) then leaves rounds 1..N-1 on disk -- the in-memory `game.records`
-    / returned `RunResult` are UNCHANGED either way (this is purely a side
-    channel), so passing `checkpoint_sink=None` (the default) makes this a
-    complete no-op -- the golden-master suite (which passes no sink) is
-    byte-for-byte unaffected.
+    """Append-only JSONL checkpoint sink: pass an instance as
+    `Runner(client, checkpoint_sink=...)` so each record is written to disk as
+    soon as the game emits it, not just at the terminal `RunResult`. A kill at
+    round N leaves rounds 1..N-1 on disk. The in-memory `game.records` and the
+    returned `RunResult` are the same either way; this is purely a side channel.
 
     Each call appends the given records (opened + flushed + fsync'd per call,
     not buffered across calls) so a hard kill immediately after a call still
@@ -229,20 +212,17 @@ class JsonlCheckpointSink:
 
 class Runner:
     """Drives a `games.base.Game`'s `plan()` generator end to end:
-    `game.build_conversations` seeds the threads, then the generator is driven by `.send`-ing back each yielded
-    `Turn`'s executed results, until it returns. Drives all three games --
-    `HerrmannGame` and `ParochialismGame`/`StereotypeGame`
-    via `TwoTurnGame` -- from `smoke_multiturn/run_smoke.py`
-   ."""
+    `game.build_conversations` seeds the threads, then the generator is driven
+    by `.send`-ing back each yielded `Turn`'s executed results, until it
+    returns. Drives all three games -- `HerrmannGame`, and
+    `ParochialismGame`/`StereotypeGame` via `TwoTurnGame`."""
 
     def __init__(self, client: Any, *, checkpoint_sink: Optional[Callable[[list[dict]], None]] = None):
-        """`checkpoint_sink(new_records: list[dict])` (logging-hardening change
-        A) is called with just the NEWLY emitted records after each Turn's
-        results are adjudicated -- generic across every game, because it only
-        watches `game.records` grow, never touches game-specific code. Default
-        `None` is a complete no-op (nothing is called; identical to the
-        pre-hardening `Runner`, so the golden master is unaffected). Real runs
-        pass a `JsonlCheckpointSink(path)` (or any callable)."""
+        """`checkpoint_sink(new_records: list[dict])` is called with just the
+        NEWLY emitted records after each Turn's results are adjudicated; it
+        only watches `game.records` grow, so it is generic across every game.
+        Default `None` calls nothing. Real runs pass a
+        `JsonlCheckpointSink(path)`, or any callable."""
         self.client = client
         self.checkpoint_sink = checkpoint_sink
 

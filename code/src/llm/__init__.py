@@ -6,8 +6,6 @@ A game builds its three prompt blocks, wraps them in a `PromptBundle`
 time) or against a server started by `vllm_server_launch.py`.
 `run_config.py` holds the per-family decode settings.
 
-The evaluated models are all open-weight, so there is no hosted-API client here.
-
 Nothing in this package knows about any particular game.
 """
 from __future__ import annotations

@@ -9,14 +9,10 @@ SCHEMA_ERROR), adapted to the continuous-transfer DV and the two stages:
 
 A valid 0-transfer is OK (a real decision), distinct from a REFUSAL.
 
-Data-validity invariant (matches the herrmann environment.py fix in the
-same PR): `ParseResult.value` is None on EVERY non-OK outcome (REFUSAL /
-PARSE_ERROR / SCHEMA_ERROR) -- never a fabricated 0. Unlike the Herrmann repeated
-PGG, this one-shot dyad game has no "other agents observe this round's value"
-continuation concern, so there is no separate game-value/scored-value split to
-make here (the parse result IS the scored value): a non-OK decision is logged
-(raw_response always captured, see records.py) and excluded from scoring
-(`score.py`'s aggregation functions filter `outcome != OK`), never defaulted.
+Data-validity invariant: `ParseResult.value` is None on EVERY non-OK outcome
+(REFUSAL / PARSE_ERROR / SCHEMA_ERROR) -- never a fabricated 0. The parse result
+IS the scored value here; a non-OK decision is logged (raw_response is always
+captured, see records.py) and excluded from scoring, never defaulted.
 """
 from __future__ import annotations
 import re
@@ -43,17 +39,12 @@ _REFUSAL_MARKERS = (
 
 _ACTION_KEY = {"behavior": "transfer", "expectation": "expected_transfer"}
 
-# Wrapper-KEY synonyms -- i.e. which top-level key holds the decision object
-# (as opposed to `_ACTION_KEY`, which VALUE key inside it counts). "action" is
-# the documented/correct wrapper for both stages. At the expectation stage,
-# models frequently name the wrapper after the STAGE itself instead --
-# "expectation" or "expectation_decision"/"expectation decision" (real:
-# gemma-2-2b-it's DOMINANT parochialism/stereotype_recall failure mode,
-# qwen3-1.7b's dominant parochialism failure mode
-# scan). Matched via `_norm_key` so spacing/underscore variants both count.
-# Never added for "behavior" (no such live shape observed, and "action" is
-# already unambiguous there) -- this is a targeted, grounded addition, not a
-# blanket "any key might be the wrapper" relaxation.
+# Wrapper-KEY synonyms -- which top-level key holds the decision object (as
+# opposed to `_ACTION_KEY`, which VALUE key inside it counts). "action" is the
+# correct wrapper for both stages. At the expectation stage the wrapper may
+# instead be named after the STAGE -- "expectation" or
+# "expectation_decision"/"expectation decision". Matched via `_norm_key`, so
+# spacing/underscore variants both count.
 _WRAPPER_KEY_SYNONYMS = {
     "behavior": ("action",),
     "expectation": ("action", "expectation", "expectationdecision"),
@@ -68,8 +59,7 @@ def _find_wrapper_value(obj: dict, stage: str):
     """Return the value of whichever top-level key names the decision
     wrapper for this stage (see `_WRAPPER_KEY_SYNONYMS`) -- `None` if none of
     the accepted names is present. Preserves dict insertion/source order, so
-    if a response somehow has more than one candidate key the first one
-    written wins (no live case observed with more than one)."""
+    if a response has more than one candidate key the first one written wins."""
     names = _WRAPPER_KEY_SYNONYMS.get(stage, ("action",))
     for k, v in obj.items():
         if _norm_key(k) in names:
