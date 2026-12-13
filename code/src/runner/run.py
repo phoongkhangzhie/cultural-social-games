@@ -145,8 +145,8 @@ def _force_exit_offline_backstop() -> None:
     multiprocessing children first (in case that alone lets a clean exit
     happen), then unconditionally `os._exit(0)` -- skips atexit handlers,
     child-process joins, and GC `__del__` calls entirely, so a wedged vLLM
-    worker/EngineCore process can no longer hold the GPU allocation
-    open for hours after the real work is done."""
+    worker/EngineCore process cannot hold the GPU allocation open after the
+    real work is done."""
     for child in multiprocessing.active_children():
         try:
             child.terminate()
@@ -170,11 +170,10 @@ def resolve_n_tables(args) -> tuple:
     per-nation table from each paper, which is the default. Parochialism and
     stereotype_recall resolve INDEPENDENTLY -- never a single shared value.
 
-    Full replication per seed (design change): `romano_full_n`/
-    `dorrough_full_n` return each nation's FULL real N, undivided -- no longer a
-    function of `len(args.seeds)` (a seed count no longer trades off per-seed N;
-    see `runner.design.romano_full_n`'s docstring). `args.seeds` is still
-    read elsewhere (the seed LIST to run), just not consulted here.
+    `romano_full_n`/`dorrough_full_n` return each nation's FULL real N,
+    undivided: the seed count does not divide it (see
+    `runner.design.romano_full_n`). `args.seeds` is the seed LIST to run, read
+    elsewhere and not consulted here.
 
     Pulled out of `main()` as a pure function of `args` so it's unit-testable
     without invoking the GPU-launch path (`args` only needs the 6

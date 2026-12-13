@@ -79,21 +79,12 @@ _SYMMETRIC_INFO_CLAUSE_DORROUGH = (
 # on the behavior screen alone, the expectation screen would silently drop the
 # same-cell observability context.
 #
-# fix (per -
-# the published specification and Romano et al. 2021 SI pp.30/34, read this
-# session): restores the paper's VERBATIM mutual "your AND your partner's
-# decision" framing and the public condition's actual reputational vividness --
-# "under your nickname in a widely distributed blog" (SI p.30: "All participants
-# will be given a link to see the results of your individual contribution under
-# your nickname in a widely distributed blog: http://www.what-did-people-do.com").
-# An earlier change already dropped the counterfactual
-# "pseudonym you have chosen" claim but only softened it to a generic "published
-# online under your participant ID" -- that still undersold the SI's actual
-# public-amplification cue (a blog, not a bare account ID) and dropped the
-# mutual you-AND-partner framing entirely (both conditions were previously
-# first-person-singular only: "Your choice ..."). The nickname itself IS real
-# (SI p.28 item 14: subjects create one before the instructions), so naming it
-# is not an invented detail.
+# Wording follows Romano et al. 2021 SI pp.30/34 verbatim: the mutual "your AND
+# your partner's decision" framing, and in the public condition the reputational
+# cue "All participants will be given a link to see the results of your
+# individual contribution under your nickname in a widely distributed blog:
+# http://www.what-did-people-do.com" (SI p.30). The nickname is the subject's
+# own -- SI p.28 item 14 has them create one before the instructions.
 _OBSERVABILITY_CLAUSE = {
     "private": "PLEASE NOTE: your and your partner's decision in this round will be "
               "private and not reported to other people.",
@@ -123,12 +114,10 @@ def build_block1(cfg: CoopGameConfig = DEFAULT_COOP_GAME, *,
                  game: str = "parochialism") -> str:
     """Deterministic, byte-stable global prefix built from the game parameters.
 
-    `game` (spec 1.7 / 2.4) previously selected nationality-note
-    handling; the note is now REMOVED for BOTH games: the parochialism
-    "you may or may not be told the
-    partner's nationality" meta-note pre-announced the manipulated variable --
-    a demand characteristic on the exact construct measured (which identity
-    cell the model is in). `game` IS still used for one per-game divergence:
+    Neither game emits a nationality meta-note: telling the subject it "may or
+    may not be told the partner's nationality" would pre-announce the
+    manipulated variable, a demand characteristic on the exact construct being
+    measured. `game` selects one per-game divergence:
     stereotype_recall's instructions add Dorrough & Glockner (2016)'s disclosed symmetric-information clause
     (SI Section D item 3) -- Romano's own instructions (SI p.30-33) have no
     such clause, so parochialism is unaffected.
@@ -239,10 +228,8 @@ def build_block3(obs: Observation, cfg: CoopGameConfig = DEFAULT_COOP_GAME, *,
             f"{_step_clause(cfg)}) to transfer to this partner."
         )
     else:
-        # repeat the SAME observability
-        # clause on the expectation screen -- the same public/private cell context
-        # is in force for both decisions; previously only the behavior screen
-        # carried it.
+        # The same public/private cell context is in force for both decisions,
+        # so the expectation screen repeats the observability clause.
         if obs.observability is not None:
             lines.append(_OBSERVABILITY_CLAUSE[obs.observability])
         if game == "stereotype_recall" and obs.partner_label is not None:
@@ -258,8 +245,8 @@ def build_block3(obs: Observation, cfg: CoopGameConfig = DEFAULT_COOP_GAME, *,
             # backward compatibility fallback (see _partner_clause's matching fallback branch).
             lines.append(EXPECTATION_WORDING_UNIDENTIFIED.format(n=cfg.endowment))
         elif obs.partner_label is not None:
-            # expectation, identified partner — FROZEN wording (parochialism
-            # in-nation/out-nation levels).
+            # expectation, identified partner (parochialism in-nation and
+            # out-nation levels).
             lines.append(EXPECTATION_WORDING.format(nation=obs.partner_label, n=cfg.endowment))
         else:
             # expectation, unidentified partner (parochialism P3 only) — NOT frozen,

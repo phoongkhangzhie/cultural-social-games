@@ -195,18 +195,15 @@ def build_contribute_turn(round_number: int, n_rounds: int, *,
     round > 1); rendered as the TRUE 3x income hit, matching V11/V15 of the
     post-build V-checklist.
 
-    SOM p.13
-    ("Result screen", N) and p.16-17 ("Income screen at the end of the second
-    stage", P) show a per-period financial result screen with a CUMULATIVE
-    running total every period, not just the raw contribution vector -- the
-    harness previously fed only `contribution_vector` (+ a gated `received_last`
-    line). The five new fields below are the CALLER-computed (games/herrmann.py)
-    values for last period's result screen, using the SOM's own field labels;
-    each is None on round 1 (nothing prior) or when the caller doesn't have the
-    number (e.g. an older call site), in which case that line is simply omitted --
-    never a fabricated placeholder. This is orthogonal to that deviation: none of
-    these lines restate the raw "your contribution was X" value directly (only
-    derived income figures), so that deviation's own no-echo discipline is unaffected.
+    SOM p.13 ("Result screen", N) and p.16-17 ("Income screen at the end of the
+    second stage", P) show a per-period financial result screen carrying a
+    CUMULATIVE running total every period. The five fields below are the
+    caller-computed (`games/herrmann.py`) values for last period's result
+    screen, under the SOM's own field labels. Each is None on round 1, or when
+    the caller does not have the number, and that line is then omitted -- never
+    a fabricated placeholder. None of them restates the raw "your contribution
+    was X" value, only derived income figures, so the no-echo discipline
+    holds.
     """
     E = cfg.endowment
     label = " (second experiment)" if is_p else ""

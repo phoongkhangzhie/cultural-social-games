@@ -155,9 +155,9 @@ _FAMILY_CONFIGS: dict[str, RunConfig] = {
         notes="Group A: predates hybrid thinking; no reasoning parser."),
     "qwen3_instruct2507": RunConfig(
         family="qwen3_instruct2507",
-        notes=("Group A: this Instruct-2507 variant only supports non-thinking mode -- the "
-               "HF card says enable_thinking=False 'is no longer required'. We send nothing "
-               "(thinking_off=False) rather than a harmless-but-unnecessary no-op flag.")),
+        notes=("Group A: Instruct-2507 supports non-thinking mode only; the HF card states "
+               "enable_thinking=False is not required, so we send nothing "
+               "(thinking_off=False).")),
     "qwen3_base": RunConfig(
         family="qwen3_base", thinking_off=True,
         serve_flags=("--reasoning-parser", "qwen3"),

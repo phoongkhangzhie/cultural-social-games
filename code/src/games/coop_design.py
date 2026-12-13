@@ -181,10 +181,8 @@ class ParochialismCell:
     # below always sets it explicitly for every cell it emits.
     observability: str = "private"
     # Count of eligible OTHER-nation partners for this cell's self_nation, set
-    # ONLY on out_nation cells. No longer what drives rendering:
-    # `partner_group_nations`
-    # below now carries the actual named Outgroup-1/2 set, of which this is just the
-    # length -- kept for backward compatibility / any caller still counting eligible partners.
+    # ONLY on out_nation cells. Not what drives rendering: `partner_group_nations`
+    # below carries the named Outgroup-1/2 set, and this is its length.
     partner_pool_size: Optional[int] = None
     # the FULL named Outgroup-1 or
     # Outgroup-2 8-nation set (self EXCLUDED if self_nation is itself a member) that
@@ -254,31 +252,18 @@ def romano_outgroup_set(partner_nation: str) -> list[str]:
                      f"partner in the faithful design")
 
 
-# Match the human per-respondent footprint rather than re-anchoring the
-# metric, which keeps the F1 anchor faithful to the paper. Romano's raw data
-# (`scoring.romano_audit.load_nat_par`) has EXACTLY 4 replicate Ingroup
-# trials + 4 replicate Stranger trials per subject (`Contrast_1` group sizes
-# 4/8, `Contrast_2` splits the 8 "Others" 4/4 outgroup/stranger) -- each
-# subject's per-category value is the MEAN of 4 trials before the within-
-# subject d_z is computed. The harness previously emitted only 1 in_nation +
-# 1 unidentified draw per persona: each persona's per-category mean got zero
-# averaging benefit (pure single-trial noise) vs. the human's mean-of-4,
-# inflating the between-persona SD of the paired (Ingroup - balanced Others)
-# diff and deflating F1's d_z relative to a footprint-matched model. Fixing
-# this needs NO scorer change -- `game_fidelity.score_parochialism_arm`
-# already aggregates `in_by_p[pid]`/`unid_by_p[pid]` over however many records
-# exist per persona per category; it just never received more than 1.
-# out_nation was DELIBERATELY left untouched HERE (Pass-1's balanced-others
-# fix already pooled it against ALL other nations in the roster -- a richer,
-# more-averaged sample than 4 replicate draws of one nation would be) --
-# superseded by the dedup fix below (main text p.6
-# verbatim): the "pool against every other roster nation" reading was itself
-# an inflation once the render became generic/pool-based (every partner
-# within the SAME fixed 8-nation pool renders an IDENTICAL prompt at temp=0,
-# so pooling against ~14-15 of them added redundant compute, not real
-# averaging benefit). `parochialism_cells`' out_nation loop now dedupes to
-# (at most) one cell per fixed pool (Outgroup-1/Outgroup-2) x observability --
-# see that function's own docstring for the grounding and mechanics.
+# Each persona plays 4 replicate in-nation and 4 replicate unidentified trials,
+# matching the human per-respondent footprint. Romano's raw data
+# (`scoring.romano_audit.load_nat_par`) has exactly 4 replicate Ingroup and 4
+# replicate Stranger trials per subject (`Contrast_1` group sizes 4/8,
+# `Contrast_2` splits the 8 "Others" 4/4 outgroup/stranger), and each subject's
+# per-category value is the mean of those 4 before the within-subject d_z is
+# computed. `game_fidelity.score_parochialism_arm` aggregates over however many
+# records exist per persona per category.
+#
+# out_nation is not replicated: every partner within the same fixed 8-nation
+# pool renders an identical prompt at temperature 0, so `parochialism_cells`
+# dedupes to at most one cell per pool (Outgroup-1/Outgroup-2) x observability.
 N_IN_UNID_REPLICATES = 4
 
 
@@ -293,8 +278,8 @@ def parochialism_cells(nations: list[str],
     """Enumerate the strategy-method cells for every self-nation in `nations`:
     `N_IN_UNID_REPLICATES` in-nation cells, `N_IN_UNID_REPLICATES` unidentified
     cells (independent replicate draws, footprint-matched to Romano's 4-trial
-    per-subject design -- see `N_IN_UNID_REPLICATES`'s docstring), and the
-    out-nation cells (dedup fix below).
+    per-subject design -- see `N_IN_UNID_REPLICATES`), and the out-nation cells
+    (one per fixed pool x observability).
 
     `partner_nations`: the OUT-NATION partner roster,
     separate from `nations` (the self/seeded roster) -- mirrors
@@ -302,8 +287,8 @@ def parochialism_cells(nations: list[str],
     to `nations` for backward compatibility. Pass
     `romano16_available_nations(...)` for Romano's fixed-16 roster (V5).
 
-    dedup fix (grounded in main
-    text p.6, "Public vs. private choices" -- VERBATIM: "Since participants
+    Out-nation dedup, grounded in main text p.6, "Public vs. private choices"
+    (verbatim): "Since participants
     made two outgroup decisions for each observability level, we split the
     outgroup treatment into two sets of outgroup (Outgroup 1 = ...; Outgroup
     2 = ...)"): a subject makes EXACTLY ONE outgroup decision drawn from

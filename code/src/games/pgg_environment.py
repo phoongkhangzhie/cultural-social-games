@@ -451,9 +451,8 @@ def run_herrmann(client, personas, *, cfg: GameConfig = DEFAULT_GAME, n_rounds: 
                         obs = Observation(stage="deduct", round_number=rnd, total_rounds=told,
                                           my_id=rl_labels[a.idx], my_contribution=cur_contrib[g.gid][a.idx],
                                           others=others)
-                        # thread received_cumulative into the DEDUCT stage too --
-                        # previously only the contribute-stage call received it, so the
-                        # punishment decision could not condition on punishment received.
+                        # The deduct stage receives received_cumulative too, so the
+                        # punishment decision can condition on punishment received.
                         rc = recv_cumulative[g.gid][a.idx] if rnd > 1 else None
                         bundle = P.build_bundle(a.block2, obs, cfg, condition=cond,
                                                 received_cumulative=rc)
